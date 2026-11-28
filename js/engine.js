@@ -1,0 +1,194 @@
+/* Wishes – Vorschlags-Engine und Partner-Links.
+   Regelbasiert (keine KI): wählt aus der kuratierten Datenbank in db.js passende Ideen
+   nach Interessen, Budget, No-Gos und Last-Minute-Wunsch. */
+(function () {
+'use strict';
+
+const DB = window.GIFTMIND_DB;
+const CFG = window.GIFTMIND_CONFIG || {};
+
+/* Erlebnisse: als Gutschein zum Ausdrucken sofort verschenkbar (Last-Minute) */
+const EXPERIENCES = [
+  { title: 'Kochkurs', price: 79, q: 'kochkurs', tags: ['Kochen', 'Backen'] },
+  { title: 'Grillkurs', price: 89, q: 'grillkurs', tags: ['Grillen', 'Kochen'] },
+  { title: 'Weinprobe für zwei', price: 59, q: 'weinprobe', tags: ['Wein'] },
+  { title: 'Whisky-Tasting', price: 59, q: 'whisky tasting', tags: ['Whisky & Gin'] },
+  { title: 'Bierbraukurs', price: 69, q: 'bier brauen', tags: ['Bier & Craft Beer'] },
+  { title: 'Cocktailkurs', price: 59, q: 'cocktailkurs', tags: ['Cocktails'] },
+  { title: 'Barista-Kurs', price: 69, q: 'barista', tags: ['Kaffee'] },
+  { title: 'Wellness-Tag für zwei', price: 99, q: 'wellness für zwei', tags: ['Wellness', 'Beauty & Kosmetik'] },
+  { title: 'Massage-Gutschein', price: 59, q: 'massage', tags: ['Wellness', 'Meditation & Achtsamkeit'] },
+  { title: 'Fallschirm-Tandemsprung', price: 229, q: 'fallschirmsprung', tags: ['Sport', 'Reisen'] },
+  { title: 'Rennwagen selbst fahren', price: 149, q: 'rennwagen fahren', tags: ['Autos & Motorrad'] },
+  { title: 'Fotokurs', price: 89, q: 'fotokurs', tags: ['Fotografie'] },
+  { title: 'Kletterkurs für Einsteiger', price: 69, q: 'kletterkurs', tags: ['Klettern', 'Sport'] },
+  { title: 'Escape-Room-Abenteuer', price: 79, q: 'escape room', tags: ['Brettspiele', 'Gaming'] },
+  { title: 'Kurzurlaub für zwei', price: 149, q: 'kurzurlaub für zwei', tags: ['Reisen'] },
+  { title: 'Ballonfahrt', price: 199, q: 'ballonfahrt', tags: ['Reisen', 'Fotografie'] },
+  { title: 'Töpferkurs', price: 59, q: 'töpferkurs', tags: ['Töpfern', 'Kunst', 'DIY & Handwerk'] },
+  { title: 'Tanzkurs für zwei', price: 79, q: 'tanzkurs', tags: ['Tanzen'] },
+  { title: 'Flugsimulator erleben', price: 99, q: 'flugsimulator', tags: ['Technik', 'Gaming'] },
+  { title: 'Golf-Schnupperkurs', price: 79, q: 'golf schnupperkurs', tags: ['Golf'] },
+  { title: 'Stand-up-Paddling-Kurs', price: 49, q: 'stand up paddling', tags: ['Wassersport'] },
+  { title: 'Dinner in the Dark', price: 89, q: 'dinner in the dark', tags: ['Kochen', 'Theater & Kultur'] },
+  { title: 'Krimidinner', price: 69, q: 'krimidinner', tags: ['Theater & Kultur', 'Brettspiele'] },
+  { title: 'Reitstunde', price: 49, q: 'reiten', tags: ['Reiten', 'Haustiere'] },
+];
+
+/* Ideen, die fast immer passen (wenn keine Interessen bekannt sind) */
+const UNIVERSAL = [
+  { title: 'Kuschelsocken aus Wolle', price: 14 }, { title: 'Thermobecher für unterwegs', price: 18 },
+  { title: 'Gourmet-Salz-Set', price: 15 }, { title: 'Hochwertiges Notizbuch', price: 14 },
+  { title: 'Handwärmer zum Aufladen', price: 22 }, { title: 'Partyspiel für Freunde', price: 15 },
+  { title: 'Personalisierte Tasse', price: 16 }, { title: 'Duftkerze im Glas', price: 17 },
+  { title: 'Fotobuch mit gemeinsamen Momenten', price: 30 }, { title: 'Kuscheldecke', price: 29 },
+  { title: 'Feine Schokoladen-Auswahl', price: 12 }, { title: 'Mini-Bluetooth-Lautsprecher', price: 25 },
+  { title: 'Tee-Probierset', price: 16 }, { title: 'Rätselbuch für Erwachsene', price: 10 },
+  { title: 'Leselicht zum Klemmen', price: 13 }, { title: 'Pflanze im schönen Topf', price: 20 },
+  { title: 'Handcreme-Set', price: 15 }, { title: 'Kartenspiel-Klassiker', price: 9 },
+  { title: 'Popcorn-Kinoabend-Box', price: 19 }, { title: 'Schlüsselfinder', price: 25 },
+  { title: 'Kleiner Gewürz-Adventskalender', price: 25 }, { title: 'Bambus-Brotbox', price: 16 },
+];
+
+/* Kleine Ideen bis 15 € je Interesse – damit auch Wichtel-Budgets passende Treffer bekommen */
+const CHEAP = {
+  Sport: [{ title: 'Sport-Handtuch aus Mikrofaser', price: 12 }, { title: 'Faszienball', price: 9 }, { title: 'Trinkflasche mit Zeitmarkierung', price: 14 }],
+  Kochen: [{ title: 'Gewürzmischung im Glas', price: 7 }, { title: 'Kräutermühle', price: 12 }, { title: 'Silikon-Kochlöffel-Set', price: 14 }],
+  Lesen: [{ title: 'Lesezeichen aus Leder', price: 8 }, { title: 'Klemm-Leselicht', price: 13 }, { title: 'Taschenbuch-Bestseller', price: 12 }],
+  Technik: [{ title: 'Kabel-Organizer-Set', price: 10 }, { title: 'USB-C-Ladekabel geflochten', price: 12 }, { title: 'Handy-Ständer für den Schreibtisch', price: 13 }],
+  Reisen: [{ title: 'Kofferanhänger aus Leder', price: 10 }, { title: 'Reise-Steckdosenadapter', price: 14 }, { title: 'Nackenkissen für unterwegs', price: 15 }],
+  Musik: [{ title: 'Musik-Quiz-Kartenspiel', price: 13 }, { title: 'Plektren-Set', price: 8 }, { title: 'Kopfhörer-Halter für den Schreibtisch', price: 15 }],
+  Gaming: [{ title: 'Controller-Halterung', price: 12 }, { title: 'Gaming-Mauspad XXL', price: 15 }, { title: 'Pixel-Art-Tasse', price: 13 }],
+  Mode: [{ title: 'Lustige Socken', price: 8 }, { title: 'Haarklammer-Set', price: 10 }, { title: 'Stoffbeutel mit Print', price: 12 }],
+  Wellness: [{ title: 'Badebombe-Set', price: 9 }, { title: 'Schlafmaske aus Seide', price: 14 }, { title: 'Handcreme-Set', price: 13 }],
+  Garten: [{ title: 'Samen-Set für Blumenwiese', price: 8 }, { title: 'Pflanzenstecker zum Beschriften', price: 9 }, { title: 'Insektenhotel klein', price: 15 }],
+  Kaffee: [{ title: 'Kaffeebohnen aus kleiner Rösterei', price: 12 }, { title: 'Milchaufschäumer', price: 13 }],
+  Tee: [{ title: 'Tee-Ei aus Edelstahl', price: 8 }, { title: 'Tee-Probierset', price: 14 }],
+  Backen: [{ title: 'Ausstechformen-Set', price: 9 }, { title: 'Backpinsel-Set', price: 8 }],
+  Fotografie: [{ title: 'Handy-Objektiv-Set', price: 15 }, { title: 'Mini-Stativ', price: 13 }],
+  Brettspiele: [{ title: 'Kartenspiel-Klassiker', price: 10 }, { title: 'Würfel-Spiel für unterwegs', price: 12 }],
+  Haustiere: [{ title: 'Leckerli-Beutel', price: 10 }, { title: 'Spielzeug für Hund oder Katze', price: 9 }],
+  Zimmerpflanzen: [{ title: 'Mini-Kaktus im Topf', price: 8 }, { title: 'Pflanzensprüher', price: 10 }],
+};
+
+const BOOK_RE = /(buch|roman|bildband|manga|comic|lektüre|ratgeber)/i;
+const NOT_BOOK_RE = /(fotobuch|buchstütze|buchständer|lesezeichen|tagebuch|skizzenbuch|notizbuch|buchlicht|hörbuch|gipfelbuch|fangbuch)/i;
+const NOT_EXP_RE = /(set\b|-set|app|abo|pistole|roller|spinne|ball|online)/i;
+const EXPERIENCE_RE = /(kurs|workshop|tasting|tickets|eintrittskarte|konzertkarte|ballett-karten|führung|erlebnis|weinprobe|seminar|massage|10er-karte|reitstunde|probetraining|schnupper)/i;
+
+/* ---------- Partner-Links ---------- */
+function channel() {
+  try { return sessionStorage.getItem('gm-src') || ''; } catch (e) { return ''; }
+}
+function amazonUrl(q) {
+  const ch = channel();
+  const tag = (CFG.amazonTagsByChannel || {})[ch] || CFG.amazonTag;
+  return 'https://www.amazon.de/s?k=' + encodeURIComponent(q) + (tag ? '&tag=' + encodeURIComponent(tag) : '');
+}
+function awin(merchantKey, url) {
+  const mid = (CFG.awinMerchants || {})[merchantKey];
+  if (!CFG.awinAffId || !mid) return url;
+  return 'https://www.awin1.com/cread.php?awinmid=' + mid + '&awinaffid=' + encodeURIComponent(CFG.awinAffId) +
+    (channel() ? '&clickref=' + encodeURIComponent(channel()) : '') + '&ued=' + encodeURIComponent(url);
+}
+/* Liefert { url, shop } für eine Idee. Erlebnisse → Jochen Schweizer, Bücher → Thalia, sonst Amazon. */
+const SELF_MADE_RE = /(lesestunden|radtour mit picknick)/i;
+function linkFor(item) {
+  const q = item.q || item.title;
+  if (SELF_MADE_RE.test(item.title)) return { url: '', shop: '', diy: true };
+  if (item.experience || (EXPERIENCE_RE.test(item.title) && !NOT_EXP_RE.test(item.title))) {
+    return { url: awin('jochenschweizer', 'https://www.jochen-schweizer.de/search?q=' + encodeURIComponent(q)), shop: 'Jochen Schweizer' };
+  }
+  if (BOOK_RE.test(item.title) && !NOT_BOOK_RE.test(item.title)) {
+    return { url: awin('thalia', 'https://www.thalia.de/suche?sq=' + encodeURIComponent(q)), shop: 'Thalia' };
+  }
+  return { url: amazonUrl(q), shop: 'Amazon' };
+}
+
+/* ---------- No-Gos ---------- */
+function blockersFor(noGos) {
+  const out = [];
+  (noGos || []).forEach((tag) => {
+    const f = DB.NOGO_FILTERS[tag];
+    if (f) {
+      (f.categories || []).forEach((c) => out.push({ cat: c }));
+      (f.keywords || []).forEach((k) => out.push({ re: new RegExp(k, 'i') }));
+    } else {
+      String(tag).toLowerCase().replace(/^(keine?n?\s+|nichts\s+(mit|zum)\s+|nichts\s+|ohne\s+)/, '')
+        .split(/\s+/).filter((w) => w.length >= 4)
+        .forEach((w) => out.push({ re: new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }));
+    }
+  });
+  return out;
+}
+const blocked = (bl, item) => bl.some((b) => (b.cat && item.category === b.cat) || (b.re && b.re.test(item.title)));
+
+function shuffle(a) {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; }
+  return r;
+}
+
+function verbFor(tag) { return DB.INTEREST_VERB[tag] || ('sich für ' + tag + ' begeistert'); }
+
+/* ---------- Vorschläge ----------
+   opts: { name, interests[], noGos[], budget (max €), lastMinute, count, exclude: Set<title> } */
+function suggest(opts) {
+  const o = Object.assign({ name: '', interests: [], noGos: [], budget: 0, lastMinute: false, count: 6, exclude: new Set() }, opts);
+  const who = o.name ? o.name.trim() : 'die Person';
+  const max = Number(o.budget) || 0;
+  const bl = blockersFor(o.noGos);
+  const fitsBudget = (p) => !max || p <= max;
+  const cands = [];
+  const seen = new Set();
+  const push = (item, category, reason, extra) => {
+    const key = item.title.toLowerCase();
+    if (seen.has(key) || o.exclude.has(item.title)) return;
+    const it = Object.assign({ title: item.title, price: item.price, category, reason, q: item.q }, extra || {});
+    if (!fitsBudget(it.price) || blocked(bl, it)) return;
+    seen.add(key);
+    cands.push(it);
+  };
+
+  const interests = (o.interests || []).filter(Boolean);
+  if (o.lastMinute) {
+    EXPERIENCES.filter((e) => !interests.length || e.tags.some((t) => interests.includes(t)))
+      .forEach((e) => push(e, e.tags[0], 'Gutschein zum Ausdrucken – heute noch verschenkbar', { experience: true, lastMinute: true }));
+  }
+  interests.forEach((tag) => {
+    shuffle((DB.GIFT_POOL[tag] || []).concat(CHEAP[tag] || [])).forEach((item) => push(item, tag, 'Weil ' + who + ' ' + verbFor(tag)));
+    EXPERIENCES.filter((e) => e.tags.includes(tag)).forEach((e) => push(e, tag, 'Ein Erlebnis, weil ' + who + ' ' + verbFor(tag), { experience: true, lastMinute: true }));
+  });
+  shuffle(UNIVERSAL).forEach((item) => push(item, 'Allrounder', interests.length ? 'Allrounder – passt fast immer' : (max ? 'Passt fast immer – und bleibt im Budget' : 'Passt fast immer')));
+
+  /* Ranking: Interessen zuerst, dann Nähe zum Budget (Budget gut ausschöpfen), etwas Zufall */
+  const score = (it) => {
+    let s = Math.random() * 0.6;
+    if (it.category !== 'Allrounder') s += 2;
+    if (o.lastMinute && it.lastMinute) s += 2.5;
+    if (max) { const r = it.price / max; s += r >= 0.45 && r <= 1.1 ? 1 : r < 0.25 ? -0.6 : 0; }
+    return s;
+  };
+  cands.forEach((c) => { c._s = score(c); });
+  cands.sort((a, b) => b._s - a._s);
+
+  /* Abwechslung: begrenzte Anzahl Ideen pro Kategorie (bei wenigen Interessen mehr pro Interesse) */
+  const perLimit = interests.length <= 1 ? 4 : interests.length === 2 ? 3 : 2;
+  const out = []; const perCat = {};
+  for (const c of cands) {
+    if ((perCat[c.category] || 0) >= (c.category === 'Allrounder' ? 2 : perLimit)) continue;
+    perCat[c.category] = (perCat[c.category] || 0) + 1;
+    const l = linkFor(c);
+    out.push(Object.assign(c, l));
+    if (out.length >= o.count) break;
+  }
+  if (out.length < o.count) {
+    for (const c of cands) { if (out.includes(c)) continue; out.push(Object.assign(c, linkFor(c))); if (out.length >= o.count) break; }
+  }
+  return out;
+}
+
+const ALL_INTERESTS = DB.INTEREST_OPTIONS.concat(DB.INTEREST_EXTRA);
+
+window.GiftEngine = { suggest, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
+})();

@@ -1,0 +1,1450 @@
+/* Wishes – Geschenkfinder, Wichtel-Auslosung, Wunschzettel und Geschenkplaner.
+   Alle Daten bleiben im Browser (localStorage). Wichtel- und Wunschzettel-Links tragen
+   ihre Daten selbst im Link – es gibt keinen Server und kein Konto. */
+(function () {
+'use strict';
+
+const E = window.GiftEngine;
+const CFG = window.GIFTMIND_CONFIG || {};
+const KEY = 'giftmind2';
+const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const OCCASIONS = ['Weihnachten', 'Wichteln', 'Geburtstag', 'Jahrestag', 'Valentinstag', 'Muttertag', 'Vatertag', 'Hochzeit', 'Einfach so'];
+const RELATIONS = ['Mutter', 'Vater', 'Partner', 'Partnerin', 'Schwester', 'Bruder', 'Oma', 'Opa', 'Freundin', 'Freund', 'Kollegin', 'Kollege', 'Kind'];
+const BUDGETS = [10, 20, 30, 50, 100];
+const STATUS = { idee: 'Idee', gekauft: 'Gekauft', verschenkt: 'Verschenkt' };
+const HUBS = [
+  ['wichtelgeschenke-unter-10-euro', 'Wichtelgeschenke unter 10 €'],
+  ['wichtelgeschenke-unter-20-euro', 'Wichtelgeschenke unter 20 €'],
+  ['last-minute-geschenke', 'Last-Minute-Geschenke'],
+  ['erlebnisgeschenke', 'Erlebnisgeschenke'],
+  ['geschenk-fuer-papa-der-alles-hat', 'Geschenk für Papa, der alles hat'],
+  ['geschenk-fuer-mama', 'Geschenkideen für Mama'],
+  ['geschenke-fuer-freundin', 'Geschenke für die Freundin'],
+  ['geschenke-fuer-freund', 'Geschenke für den Freund'],
+];
+
+const $main = document.getElementById('main');
+const $toast = document.getElementById('toast');
+const $sheet = document.getElementById('sheet');
+
+/* ===================== Helfer ===================== */
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const arr = (a) => (Array.isArray(a) ? a : []);
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const base = () => location.origin + location.pathname;
+
+function parseDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!m) return null;
+  return { y: Number(m[1]), m: Number(m[2]) - 1, d: Number(m[3]) };
+}
+function daysUntil(month, day) {
+  const t = today();
+  let target = new Date(t.getFullYear(), month, day);
+  if (target < t) target = new Date(t.getFullYear() + 1, month, day);
+  return Math.round((target - t) / 86400000);
+}
+function daysUntilDate(iso) {
+  const p = parseDate(iso); if (!p) return null;
+  return Math.round((new Date(p.y, p.m, p.d) - today()) / 86400000);
+}
+const fmtDayMonth = (m, d) => d + '. ' + MONTHS[m];
+function fmtDate(iso) { const p = parseDate(iso); return p ? fmtDayMonth(p.m, p.d) + ' ' + p.y : ''; }
+function inDays(n) {
+  if (n == null) return '';
+  if (n === 0) return 'heute';
+  if (n === 1) return 'morgen';
+  if (n < 0) return 'vor ' + -n + (n === -1 ? ' Tag' : ' Tagen');
+  return 'in ' + n + ' Tagen';
+}
+const localIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const euro = (n) => (Number(n) ? Math.round(Number(n)) + ' €' : '');
+
+/* ===================== Daten ===================== */
+function normPerson(p) {
+  return Object.assign({ id: uid('p'), name: '', relation: '', birthday: '', interests: [], noGos: [], budget: '', notes: '', ideas: [] }, p,
+    { interests: arr(p.interests), noGos: arr(p.noGos), ideas: arr(p.ideas) });
+}
+function normalize(d) {
+  return { people: arr(d.people).map(normPerson), groups: arr(d.groups), wish: d.wish || null, saved: arr(d.saved), revealed: d.revealed || {}, part: d.part || {}, rint: d.rint || {}, v1Imported: !!d.v1Imported };
+}
+function importV1(d) {
+  try {
+    const raw = localStorage.getItem('giftmind-v1');
+    if (!raw) return;
+    const v = JSON.parse(raw);
+    arr(v.people).forEach((p) => d.people.push(normPerson({
+      id: p.id, name: p.name || '', relation: p.relation === 'Person' ? '' : (p.relation || ''), birthday: p.birthdayDate || '',
+      interests: p.interests, noGos: p.noGos, budget: p.budget || '', notes: p.notes || '',
+      ideas: arr(p.ownIdeas).map((i) => ({ id: i.id || uid('i'), title: i.title, status: i.status === 'idea' ? 'idee' : (i.status || 'idee'), url: i.url || '', price: i.price || '', note: i.note || '' })),
+    })));
+    arr(v.generalIdeas).forEach((g) => d.saved.push({ id: g.id || uid('s'), title: g.title, url: g.url || '', price: g.price || '' }));
+    d.v1Imported = true;
+  } catch (e) { /* alte Daten unlesbar – ignorieren */ }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return normalize(JSON.parse(raw));
+  } catch (e) { /* defekt */ }
+  const d = normalize({});
+  importV1(d);
+  return d;
+}
+let data = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (e) { toast('Speichern hat nicht geklappt. Ist der Speicher deines Browsers voll?'); return false; }
+}
+const person = (id) => data.people.find((p) => p.id === id);
+const group = (id) => data.groups.find((g) => g.id === id);
+
+/* ===================== Links mit eingebetteten Daten ===================== */
+const OBF = [103, 105, 102, 116, 109, 105, 110, 100];
+function encode(obj) {
+  const b = new TextEncoder().encode(JSON.stringify(obj));
+  let s = '';
+  b.forEach((x, i) => { s += String.fromCharCode(x ^ OBF[i % 8]); });
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decode(str) {
+  try {
+    let s = String(str).replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const b = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i) ^ OBF[i % 8];
+    return JSON.parse(new TextDecoder().decode(b));
+  } catch (e) { return null; }
+}
+const shareUrl = (route, src) => base() + (src ? '?src=' + src : '') + '#/' + route;
+
+/* ===================== Toast, Dialog, Teilen ===================== */
+let toastTimer = null; let toastUndo = null; let toastMs = 3000; let toastHash = '';
+/* action: Funktion (Knopf „Rückgängig“) oder { label, fn } */
+function toast(msg, action) {
+  clearTimeout(toastTimer);
+  const act = typeof action === 'function' ? { label: 'Rückgängig', fn: action } : action;
+  toastUndo = act ? act.fn : null;
+  $toast.innerHTML = '<span>' + esc(msg) + '</span>' + (act ? '<button type="button" class="toast-btn" data-act="undo">' + esc(act.label) + '</button>' : '') + '<button type="button" class="toast-x" data-act="toast-close" aria-label="Hinweis schließen">✕</button>';
+  $toast.classList.add('show');
+  toastHash = location.hash;
+  toastMs = act ? 8000 : 4000;
+
+  armToast();
+}
+function armToast() { clearTimeout(toastTimer); toastTimer = setTimeout(() => { $toast.classList.remove('show'); toastUndo = null; }, toastMs); }
+/* Solange man mit dem Hinweis interagiert, bleibt er stehen */
+$toast.addEventListener('focusin', () => clearTimeout(toastTimer));
+$toast.addEventListener('focusout', () => { if ($toast.classList.contains('show')) armToast(); });
+
+let sheetReturnFocus = null;
+function openSheet(title, bodyHtml) {
+  if ($sheet.hidden) { try { history.pushState({ gmSheet: 1 }, '', location.href); } catch (e) { /* egal */ } }
+  sheetReturnFocus = document.activeElement;
+  $sheet.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head"><h2 id="sheet-title">${esc(title)}</h2><button type="button" class="icon-btn" data-act="close-sheet" aria-label="Schließen">✕</button></div>
+    <div class="sheet-body">${bodyHtml}</div></div>`;
+  $sheet.hidden = false;
+  const first = $sheet.querySelector('.sheet-body button, .sheet-body a, .sheet-body input');
+  (first || $sheet.querySelector('.icon-btn')).focus();
+}
+function closeSheet() {
+  $sheet.hidden = true; $sheet.innerHTML = '';
+  if (sheetReturnFocus && document.contains(sheetReturnFocus)) sheetReturnFocus.focus();
+}
+let confirmFn = null;
+function confirmSheet(title, text, label, fn) {
+  confirmFn = fn;
+  openSheet(title, `<p>${esc(text)}</p><div class="row gap"><button type="button" class="btn btn-danger" data-act="confirm-yes">${esc(label)}</button><button type="button" class="btn btn-ghost" data-act="close-sheet">Abbrechen</button></div>`);
+  const cancel = $sheet.querySelector('.sheet-body [data-act="close-sheet"]'); if (cancel) cancel.focus();
+}
+$sheet.addEventListener('click', (e) => { if (e.target === $sheet) closeSheet(); });
+/* Zurück-Geste schließt zuerst ein offenes Fenster; übrig gebliebene Hilfs-Einträge werden übersprungen */
+window.addEventListener('popstate', (e) => {
+  if (!$sheet.hidden) { closeSheet(); return; }
+  if (e.state && e.state.gmSheet) history.back();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$sheet.hidden) closeSheet();
+  if (e.key === 'Tab' && !$sheet.hidden) {
+    const f = [...$sheet.querySelectorAll('button, a[href], input, select, textarea')];
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    ta.remove(); return ok;
+  }
+}
+/* Rückgabe: 'shared' (Teilen-Dialog abgeschlossen), 'whatsapp' (WhatsApp geöffnet – unklar, ob gesendet), 'cancel' */
+const canShare = () => !!navigator.share;
+async function shareLink(title, text, url) {
+  if (navigator.share) {
+    try { await navigator.share({ title, text, url }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+  }
+  const w = window.open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), '_blank');
+  if (!w) return 'blocked';
+  try { w.opener = null; } catch (e) { /* egal */ }
+  return 'whatsapp';
+}
+
+/* Link zum Selbst-Kopieren anzeigen (wenn Zwischenablage oder WhatsApp nicht klappt) */
+let sheetShare = null;
+function linkSheet(title, intro, url, shareText) {
+  openSheet(title, `<p>${esc(intro)}</p>
+    <label for="manual-url"><strong>Link</strong> (antippen und kopieren)</label>
+    <textarea id="manual-url" class="input url-field" rows="3" readonly>${esc(url)}</textarea>
+    <div class="row gap wrap">${navigator.share ? '<button type="button" class="btn" data-act="sheet-share">Teilen …</button>' : ''}<a class="btn btn-ghost" href="mailto:?body=${encodeURIComponent(shareText + '\n' + url)}">Per E-Mail</a><a class="btn btn-ghost" href="sms:?&body=${encodeURIComponent(shareText + ' ' + url)}">Per SMS</a></div>`);
+  const ta = document.getElementById('manual-url'); if (ta) { ta.addEventListener('focus', () => ta.select()); ta.focus(); ta.select(); }
+  sheetShare = { title, text: shareText, url };
+}
+function download(name, mime, content) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ===================== Bausteine ===================== */
+let draft = {};
+const chipMore = {};
+function chipOptions(key) {
+  const sel = draft[key] || [];
+  const isNogo = key.endsWith('noGos');
+  const baseList = isNogo ? E.NOGO_OPTIONS : (chipMore[key] ? E.ALL_INTERESTS : E.BASE_INTERESTS);
+  const extra = sel.filter((s) => !baseList.includes(s));
+  return baseList.concat(extra);
+}
+function chipsInner(key) {
+  const sel = draft[key] || [];
+  const isNogo = key.endsWith('noGos');
+  return chipOptions(key).map((v) => `<button type="button" class="chip" aria-pressed="${sel.includes(v)}" data-act="chip" data-v="${esc(v)}">${esc(v)}</button>`).join('') +
+    (!isNogo ? `<button type="button" class="chip chip-more" data-act="chip-more" aria-expanded="${!!chipMore[key]}">${chipMore[key] ? 'Weniger anzeigen' : '+ Mehr Interessen'}</button>` : '');
+}
+function chipGroup(key, label, hint) {
+  const custom = key.endsWith('noGos') ? 'Eigenes No-Go' : 'Eigenes Interesse';
+  return `<fieldset class="field">
+    <legend>${esc(label)}</legend>${hint ? `<p class="hint">${esc(hint)}</p>` : ''}
+    <div class="chips" id="cg-${key}" data-key="${key}">${chipsInner(key)}</div>
+    ${key === 'f_interests' ? `<button type="button" class="inline-count" data-act="float-jump" data-target="f-res-h">${finder.results.length ? 'Zu deinen ' + finder.results.length + ' Ideen ↓' : 'Keine Treffer – Auswahl anpassen'}</button>` : ''}
+    <div class="row gap add-row"><label class="sr-only" for="add-${key}">${esc(custom)}</label>
+      <input id="add-${key}" class="input" placeholder="${esc(custom)}" data-enter="chip-add" data-key="${key}" autocomplete="off">
+      <button type="button" class="btn btn-ghost" data-act="chip-add" data-key="${key}">Hinzufügen</button></div>
+  </fieldset>`;
+}
+const isAffiliate = (u) => /(^https?:\/\/)?([\w-]+\.)*(amazon\.de|jochen-schweizer\.de|thalia\.de|awin1\.com)\//i.test(u || '');
+/* Hinweis direkt unter den Interessen, wenn sich Ergebnisse außerhalb des sichtbaren Bereichs ändern */
+function floatHint(targetId, text) {
+  const target = document.getElementById(targetId); if (!target) return;
+  const btn = document.querySelector('.inline-count[data-target="' + targetId + '"]'); if (!btn) return;
+  btn.textContent = text; btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse');
+}
+
+/* Wo ist eine Idee schon gemerkt? → Namen bzw. 'Ohne Person' */
+function savedWhere(title) {
+  const t = String(title).toLowerCase();
+  const out = data.people.filter((p) => p.ideas.some((i) => i.title.toLowerCase() === t)).map((p) => p.name);
+  if (data.saved.some((s) => s.title.toLowerCase() === t)) out.push('ohne Person');
+  return out;
+}
+function saveBtnLabel(title) {
+  const w = savedWhere(title);
+  return w.length ? '✓ Gemerkt' + (w.length === 1 && w[0] !== 'ohne Person' ? ' für ' + w[0] : '') : 'Merken';
+}
+function refreshSaveButtons(title) {
+  document.querySelectorAll('[data-act="save-idea"]').forEach((b) => {
+    if (b.dataset.title !== title) return;
+    b.textContent = saveBtnLabel(title);
+    b.setAttribute('aria-label', title + ': ' + saveBtnLabel(title));
+    b.classList.toggle('is-saved', savedWhere(title).length > 0);
+  });
+}
+function ideaCard(it, ctx) {
+  const saved = savedWhere(it.title).length > 0;
+  return `<li class="idea">
+    <div class="idea-top"><h3 class="idea-title">${esc(it.title)}</h3><span class="price">ca. ${euro(it.price)}</span></div>
+    <p class="muted small">${esc(it.reason)}${it.lastMinute ? ' · <span class="badge">Last Minute</span>' : ''}</p>
+    <div class="idea-actions">
+      ${it.diy ? '<span class="badge">Zum Selbermachen – einfach einen Gutschein schreiben</span>' : `<a class="btn btn-small shop-btn" href="${esc(it.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige · ${esc(it.shop)}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`}
+      <button type="button" class="btn btn-ghost btn-small${saved ? ' is-saved' : ''}" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}">${esc(saveBtnLabel(it.title))}</button>
+    </div>
+  </li>`;
+}
+const ideasList = (items, ctx, emptyText) => (items.length
+  ? `<ul class="ideas">${items.map((i) => ideaCard(i, ctx)).join('')}</ul>`
+  : `<p class="empty">${esc(emptyText || 'Keine passenden Ideen gefunden. Erhöhe das Budget oder entferne ein No-Go.')}</p>`);
+const adNote = '<p class="hint ad-note">Mit „Anzeige“ markierte Links sind Partner-Links: Kaufst du dort, bekommt Wishes eine kleine Provision. Für dich ändert sich der Preis nicht. <a href="werbehinweis.html">Mehr dazu</a></p>';
+
+function nextBirthday(p) {
+  const b = parseDate(p.birthday); if (!b) return null;
+  const n = daysUntil(b.m, b.d);
+  const turns = b.y > 1900 ? (today().getFullYear() + (new Date(today().getFullYear(), b.m, b.d) < today() ? 1 : 0)) - b.y : null;
+  return { days: n, label: fmtDayMonth(b.m, b.d), turns };
+}
+/* kurzer, stabiler Hash (FNV-1a) für Link-Schlüssel */
+function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + str.length.toString(36); }
+const partKey = (w) => (w.id || w.g || '') + '|' + String(w.f || '').toLowerCase();
+/* Weiß dieses Gerät (als Organisator), dass die Runde danach neu ausgelost wurde? */
+function partStale(r) {
+  const g = data.groups.find((x) => r.id && x.id.slice(-6) === r.id);
+  return !!(g && (g.drawnTs || 0) > (r.ts || 0));
+}
+function participations() {
+  return Object.values(data.part || {}).filter((r) => r && r.p);
+}
+function upcoming() {
+  const list = [];
+  data.people.forEach((p) => { const nb = nextBirthday(p); if (nb) list.push({ days: nb.days, text: p.name + ' hat Geburtstag', sub: nb.label + (nb.turns ? ' · wird ' + nb.turns : ''), href: '#/menschen/' + p.id }); });
+  data.groups.forEach((g) => { const n = daysUntilDate(g.date); if (n != null && n >= 0) list.push({ days: n, text: g.name, sub: 'Wichteln · ' + fmtDate(g.date), href: '#/wichteln/' + g.id }); });
+  participations().forEach((r) => {
+    const n = daysUntilDate(r.d); if (n != null && n < 0) return;
+    const sg = data.groups.find((x) => r.id && x.id.slice(-6) === r.id);
+    list.push({ days: n == null ? 998 : n, text: partStale(r) ? 'Dein Wichtel in „' + r.g + '“ – veraltet' : 'Du beschenkst ' + r.t, sub: partStale(r) ? 'Neu ausgelost – öffne deinen neuen Link (in der Runde unter „Link kopieren“)' : r.g + (r.d ? ' · ' + fmtDate(r.d) : '') + (r.b ? ' · bis ' + euro(r.b) : ''), href: partStale(r) && sg ? '#/wichteln/' + sg.id : '#/w/' + r.p, warn: partStale(r) }); });
+  return list.sort((a, b) => a.days - b.days);
+}
+const countBlock = (u) => `<span class="count${u.warn ? ' warn' : ''}" aria-hidden="true">${u.days >= 998 ? '<span>ohne</span><span>Datum</span>' : u.days === 0 ? '<b class="s">heute</b>' : `<b>${u.days}</b><span>${u.days === 1 ? 'Tag' : 'Tage'}</span>`}</span>`;
+const RIBBONS = '<span class="ribbon-v" aria-hidden="true"></span><span class="ribbon-h" aria-hidden="true"></span>';
+const initial = (name) => esc((name || '?').trim().charAt(0).toUpperCase() || '?');
+const footer = () => `<footer class="foot">
+  <details><summary class="foot-title">Geschenk-Ratgeber (${HUBS.length})</summary>
+  <ul class="foot-links">${HUBS.map(([s, t]) => `<li><a href="geschenke/${s}.html">${esc(t)}</a></li>`).join('')}</ul></details>
+  <p class="foot-legal"><a href="#/hilfe">Hilfe</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="werbehinweis.html">Werbehinweis</a></p>
+</footer>`;
+
+/* ===================== Ansichten ===================== */
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; const b = document.getElementById('install'); if (b) b.hidden = false; });
+
+function viewHome() {
+  const up = upcoming().slice(0, 3);
+  return {
+    title: 'Wishes – Geschenkfinder & Wichteln ohne Anmeldung',
+    tab: 'start',
+    html: `<section class="hero">
+      <span class="confetti c1" aria-hidden="true"></span><span class="confetti c2" aria-hidden="true"></span><span class="confetti c3" aria-hidden="true"></span>
+      <h1>Geschenke, die sitzen.</h1>
+      <p class="lead">Ideen finden, Wichteln auslosen, Wunschzettel teilen und Geburtstage im Blick behalten – ohne Anmeldung.</p>
+    </section>
+    <div class="home-sheet">
+    <div class="tiles">
+      <a class="tile tile-big t-stripes" href="#/finden">${RIBBONS}<span class="tile-label"><strong>Geschenk finden</strong><span class="small">Interessen und Budget wählen, sofort Ideen</span></span></a>
+      <a class="tile t-dots" href="#/wichteln/neu"><span class="tile-label"><strong>Wichteln auslosen</strong><span class="small">Eigener Link für alle</span></span></a>
+      ${data.wish ? `<a class="tile t-checks" href="#/z/${encode(data.wish)}"><span class="tile-label"><strong>Mein Wunsch&shy;zettel</strong><span class="small">Ansehen und teilen</span></span></a>` : `<a class="tile t-checks" href="#/wunschzettel"><span class="tile-label"><strong>Wunsch&shy;zettel teilen</strong><span class="small">Schreiben, Link schicken</span></span></a>`}
+    </div>
+    ${up.length ? `<section class="section"><h2>Demnächst</h2><ul class="list">${up.map((u) => `<li><a class="list-row" href="${u.href}">${countBlock(u)}<span class="grow"><strong>${esc(u.text)}</strong><span class="muted small">${esc(u.sub)}</span></span><span class="sr-only">${u.days >= 998 ? 'ohne Datum' : inDays(u.days)}</span></a></li>`).join('')}</ul></section>` : `
+    <section class="section card soft"><h2>Nie wieder einen Geburtstag vergessen</h2><p>Leg deine Menschen mit Geburtstag und Interessen an. Wishes zeigt dir rechtzeitig, wer als Nächstes dran ist, und schlägt passende Geschenke vor.</p><a class="btn" href="#/menschen/neu">Erste Person anlegen</a></section>`}
+    <section class="section"><h2>So funktioniert's</h2><ol class="steps">
+      <li><strong>Wähle, was die Person mag</strong> – Hobbys, Budget, No-Gos.</li>
+      <li><strong>Bekomme passende Ideen</strong> aus über 300 handverlesenen Geschenken.</li>
+      <li><strong>Merke dir Ideen</strong> für deine Menschen und hake ab, was gekauft ist.</li></ol>
+      <p class="hint">Deine Daten bleiben auf deinem Gerät. Kein Konto, keine Werbe-Cookies.</p>
+      <button type="button" class="btn btn-ghost" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>Wishes als App installieren</button>
+    </section>
+    ${footer()}
+    </div>`,
+  };
+}
+
+/* ---------- Geschenkfinder ---------- */
+const finder = { name: '', occasion: '', budget: 30, interests: [], noGos: [], lastMinute: false, shown: [], results: [], showNoGos: false };
+function finderResults(reshuffle) {
+  const exclude = new Set(reshuffle ? finder.results.map((r) => r.title) : []);
+  finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, lastMinute: finder.lastMinute, count: 6, exclude });
+  if (reshuffle && finder.results.length < 3) finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, lastMinute: finder.lastMinute, count: 6 });
+}
+function finderSummary() {
+  const parts = [];
+  const tip = draft.f_interests.length > 3 ? ' – Tipp: Mit 1–3 Interessen werden die Ideen gezielter.' : '';
+  if (draft.f_interests.length) parts.push(draft.f_interests.slice(0, 3).join(', ') + (draft.f_interests.length > 3 ? ' …' : ''));
+  if (finder.budget) parts.push('bis ' + finder.budget + ' €');
+  if (finder.lastMinute) parts.push('Last Minute');
+  return finder.results.length + ' Ideen' + (parts.length ? ' · ' + parts.join(' · ') : '') + tip;
+}
+function finderResultsHtml() {
+  return `<p class="result-summary" id="f-summary">${esc(finderSummary())}</p>
+    ${ideasList(finder.results, finder.name)}
+    ${finder.results.length ? '<div class="two-btns section-s"><button type="button" class="btn btn-ghost" data-act="f-more">Andere Ideen zeigen</button><a class="btn btn-ghost" href="#/finden?reset=1">Neue Suche</a></div>' : ''}`;
+}
+function updateFinder(reshuffle) {
+  finderResults(reshuffle);
+  const rb = document.getElementById('f-reset'); if (rb) rb.hidden = !(finder.name || draft.f_interests.length || draft.f_noGos.length || finder.lastMinute);
+  finder.key = JSON.stringify([finder.name, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute]);
+  const r = document.getElementById('f-results');
+  if (r) r.innerHTML = finderResultsHtml();
+  const j = document.getElementById('f-jump');
+  if (j) {
+    j.textContent = finder.results.length ? 'Zu deinen Ideen ↓' : 'Keine Treffer – Auswahl anpassen';
+  }
+  floatHint('f-res-h', finder.results.length ? finder.results.length + ' Ideen aktualisiert – ansehen ↓' : 'Keine Treffer – Auswahl anpassen');
+  const ic = document.querySelector('.inline-count'); if (ic && !finder.results.length) ic.textContent = 'Keine Treffer – Auswahl anpassen';
+}
+function viewFinder(q) {
+  if (q.reset) {
+    const prev = { name: finder.name, interests: finder.interests.slice(), noGos: finder.noGos.slice(), lastMinute: finder.lastMinute, budget: finder.budget };
+    Object.assign(finder, { name: '', interests: [], noGos: [], lastMinute: false, budget: 30, key: '' }); history.replaceState(null, '', '#/finden');
+    setTimeout(() => { window.scrollTo(0, 0); const fn = document.getElementById('f-name'); if (fn) fn.focus({ preventScroll: true }); }, 0);
+    if (prev.name || prev.interests.length || prev.noGos.length || prev.lastMinute) setTimeout(() => toast('Neue Suche gestartet', () => { Object.assign(finder, prev, { key: '' }); render(true); }), 0);
+  }
+  draft = { f_interests: finder.interests, f_noGos: finder.noGos };
+  if (q.person) {
+    const p = person(q.person);
+    if (p) {
+      finder.name = p.name; draft.f_interests = finder.interests = p.interests.slice(); draft.f_noGos = finder.noGos = p.noGos.slice();
+      if (Number(p.budget)) finder.budget = Number(p.budget);
+    }
+  }
+  const key = JSON.stringify([finder.name, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute]);
+  if (key !== finder.key || !finder.results.length) { finderResults(false); finder.key = key; }
+  const budgetBtns = BUDGETS.map((b) => `<button type="button" class="chip" aria-pressed="${finder.budget === b}" data-act="f-budget" data-v="${b}">bis ${b} €</button>`).join('') +
+    `<button type="button" class="chip" aria-pressed="${!finder.budget}" data-act="f-budget" data-v="0">egal</button>`;
+  return {
+    title: 'Geschenkfinder – Wishes',
+    tab: 'finden',
+    html: `<div class="row gap wrap head-row"><h1 class="grow">Geschenk finden</h1><a class="btn btn-ghost btn-small" id="f-reset" href="#/finden?reset=1" ${finder.name || finder.interests.length || finder.noGos.length || finder.lastMinute ? '' : 'hidden'}>Neue Suche</a></div>
+    <p class="lead">Wähle aus, was die Person mag. Die Ideen passen sich sofort an.</p>
+    <div class="finder">
+      ${data.people.length ? `<div class="field"><p class="label-like" id="f-people-l">Für jemanden aus deiner Liste?</p><div class="chips" role="group" aria-labelledby="f-people-l">${data.people.map((p) => `<a class="chip" href="${q.person === p.id ? '#/finden?reset=1' : '#/finden?person=' + p.id}" ${q.person === p.id || (finder.name && finder.name.trim().toLowerCase() === p.name.toLowerCase()) ? 'aria-current="true"' : ''}>${esc(p.name)}</a>`).join('')}</div><p class="hint">Übernimmt Interessen, No-Gos und Budget aus dem Profil.</p></div>` : ''}
+      <div class="field"><label for="f-name">Für wen? <span class="opt">(optional)</span></label>
+        <input id="f-name" class="input" placeholder="z. B. Mama oder Jonas" value="${esc(finder.name)}" data-live="f-name" autocomplete="off"><p class="hint" id="f-match"></p></div>
+      <fieldset class="field"><legend>Budget</legend><div class="chips" role="group">${budgetBtns}</div></fieldset>
+      ${chipGroup('f_interests', 'Was mag die Person?', 'Am besten 1–3 Interessen wählen – dann werden die Ideen gezielter.')}
+      <div class="field switch-row"><label class="switch"><input type="checkbox" data-live="f-last" ${finder.lastMinute ? 'checked' : ''}><span>Last Minute – muss heute noch klappen</span></label>
+        <p class="hint">Zeigt zuerst Erlebnis-Gutscheine zum Ausdrucken.</p></div>
+      <details class="field" ${finder.noGos.length ? 'open' : ''}><summary>No-Gos angeben <span class="opt">(optional)</span></summary>${chipGroup('f_noGos', 'Was geht gar nicht?', '')}</details>
+    </div>
+    <section class="section" aria-labelledby="f-res-h"><h2 id="f-res-h">Deine Ideen</h2>
+      <div id="f-results" aria-live="polite">${finderResultsHtml()}</div>
+      ${adNote}
+    </section>`,
+  };
+}
+
+/* ---------- Wichteln ---------- */
+function viewWichtelList() {
+  return {
+    title: 'Wichteln online auslosen – Wishes',
+    tab: 'wichteln',
+    html: `<h1>Wichteln & Wunschzettel</h1>
+    <p class="lead">Lose eure Wichtelrunde online aus – ohne Anmeldung. Jede Person bekommt einen eigenen Link und sieht nur, wen sie beschenkt.</p>
+    ${readDrafts()['#/wichteln/neu'] ? '<div class="card soft section-s"><p>Du hast eine angefangene Wichtelrunde.</p><div class="two-btns"><a class="btn btn-small" href="#/wichteln/neu">Entwurf fortsetzen</a><button type="button" class="btn btn-ghost btn-small" data-act="draft-new">Neu beginnen</button></div></div>' : `<a class="btn wide" href="#/wichteln/neu">Neue Wichtelrunde starten</a>`}
+    ${data.groups.length ? `<section class="section"><h2>Deine Runden</h2><ul class="list">${data.groups.slice().reverse().map((g) => {
+      const sent = Object.values(g.sent || {}).filter(Boolean).length;
+      return `<li><a class="list-row" href="#/wichteln/${g.id}"><span class="swatch" aria-hidden="true"></span><span class="grow"><strong>${esc(g.name)}</strong><span class="muted small">${g.people.length} Personen${g.date ? ' · ' + esc(fmtDate(g.date)) : ''}</span></span><span class="pill">${sent}/${g.people.length} Links verschickt</span></a></li>`;
+    }).join('')}</ul></section>` : ''}
+    ${participations().length ? `<section class="section"><h2>Hier machst du mit</h2><ul class="list">${participations().map((r) => `<li><a class="list-row" href="#/w/${r.p}"><span class="swatch sw-checks" aria-hidden="true"></span><span class="grow">${partStale(r) ? `<strong>Dein Wichtel in „${esc(r.g)}“ – veraltet</strong><span class="small warn-text">Die Runde wurde neu ausgelost – öffne deinen neuen Link.</span>` : `<strong>Du beschenkst ${esc(r.t)}</strong><span class="muted small">${esc(r.g)}${r.d ? ' · ' + esc(fmtDate(r.d)) : ''}${r.b ? ' · bis ' + euro(r.b) : ''}</span>`}</span><span class="pill">${partStale(r) ? 'veraltet' : 'Ideen'}</span></a></li>`).join('')}</ul></section>` : ''}
+    <section class="section"><h2>So geht's</h2><ol class="steps">
+      <li><strong>Namen eintragen</strong>, Budget und Datum festlegen.</li>
+      <li><strong>Auslosen</strong> – auf Wunsch ziehen sich Paare nicht gegenseitig.</li>
+      <li><strong>Links verschicken</strong>, z. B. per WhatsApp. Jede Person deckt ihren Wichtel selbst auf und bekommt passende Geschenkideen.</li></ol></section>
+    ${data.wish ? `<section class="section card soft"><h2>Mein Wunschzettel</h2>${readDrafts()['#/wunschzettel'] ? '<p class="warn-text">Du hast ungespeicherte Änderungen – tippe auf „Bearbeiten“, um weiterzumachen.</p>' : ''}<p>${arr(data.wish.w).filter((x) => x && x.t).length} ${arr(data.wish.w).filter((x) => x && x.t).length === 1 ? 'Wunsch' : 'Wünsche'} · Stand: ${esc(fmtDate(data.wish.at) || 'unbekannt')}</p>
+      <div class="row gap wrap"><button type="button" class="btn" data-act="z-share">${canShare() ? 'Link teilen' : 'Per WhatsApp teilen'}</button><button type="button" class="btn btn-ghost" data-act="z-copy">Link kopieren</button><a class="btn btn-ghost" href="#/z/${encode(data.wish)}">Ansehen</a><a class="btn btn-ghost" href="#/wunschzettel">Bearbeiten</a></div></section>`
+    : `<section class="section card soft"><h2>Wunschzettel für die Gruppe</h2><p>Schreib auf, was du dir wünschst, und poste den Link in eure Gruppe. So weiß dein Wichtel Bescheid.</p><a class="btn btn-ghost" href="#/wunschzettel">Wunschzettel erstellen</a></section>`}`,
+  };
+}
+function nameRow(i, v) {
+  return `<li class="row gap name-row"><label class="sr-only" for="wn-${i}">Name ${i + 1}</label>
+    <input id="wn-${i}" class="input" name="pname" value="${esc(v)}" placeholder="Name ${i + 1}" autocomplete="off" enterkeyhint="next" data-live="w-names">
+    <button type="button" class="icon-btn" data-act="w-remove" aria-label="Name ${i + 1} entfernen">✕</button></li>`;
+}
+function exclRow(i, pair, names) {
+  const opts = (sel, skip) => '<option value="">wählen</option>' + names.filter((n) => !skip || n !== skip).map((n) => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  return `<li class="row gap excl-row"><label class="sr-only" for="wx-a-${i}">Erste Person</label><select id="wx-a-${i}" class="input" name="xa" aria-label="${i + 1}. Ausschluss, erste Person">${opts(pair[0])}</select>
+    <span aria-hidden="true">⇄</span><label class="sr-only" for="wx-b-${i}">Zweite Person</label><select id="wx-b-${i}" class="input" name="xb" aria-label="${i + 1}. Ausschluss, zweite Person">${opts(pair[1], pair[0])}</select>
+    <button type="button" class="icon-btn" data-act="w-excl-remove" aria-label="${pair[0] && pair[1] ? 'Ausschluss ' + esc(pair[0]) + ' und ' + esc(pair[1]) + ' entfernen' : (i + 1) + '. Ausschluss entfernen'}">✕</button></li>`;
+}
+function viewWichtelNew(editId) {
+  const d = new Date(); const xmas = d.getFullYear() + '-12-24';
+  const g = editId ? group(editId) : null;
+  if (editId && !g) return viewNotFound('Diese Wichtelrunde gibt es auf diesem Gerät nicht (mehr).');
+  draft = { wNames: g ? g.people.slice() : ['', '', ''], wExcl: g ? (g.excl || []).map((x) => x.slice()) : [], wEdit: g ? g.id : '' };
+  const dateVal = g ? g.date : (d.getMonth() === 11 && d.getDate() > 24 ? '' : xmas);
+  return {
+    title: (g ? g.name + ' bearbeiten' : 'Neue Wichtelrunde') + ' – Wishes',
+    tab: 'wichteln',
+    after: () => refreshExcl(),
+    html: `<p class="crumb">${g ? `<a href="#/wichteln/${g.id}">← Zurück zur Runde</a>` : '<a href="#/wichteln">← Wichteln</a>'}</p><h1>${g ? esc(g.name) + ' bearbeiten' : 'Neue Wichtelrunde'}</h1>
+    ${g ? '<p class="hint">Nach dem Speichern wird neu ausgelost. Bereits verschickte Links zeigen dann weiter die alte Auslosung – du schickst danach allen den neuen Link.</p>' : ''}
+    <form data-form="wichtel" novalidate>
+      <div id="w-errors"></div>
+      <div class="field"><label for="w-name">Name der Runde <span class="opt">(optional)</span></label><input id="w-name" class="input" name="gname" value="${esc(g ? g.name : '')}" placeholder="z. B. Familienwichteln ${d.getFullYear()}" autocomplete="off"></div>
+      <div class="row gap wrap">
+        <div class="field grow"><label for="w-date">Wann wird beschert? <span class="opt">(optional)</span></label><input id="w-date" type="date" class="input" name="gdate" min="${localIso()}" value="${esc(dateVal)}"></div>
+        <div class="field grow"><label for="w-budget">Budget pro Geschenk <span class="opt">(optional)</span></label><div class="input-unit"><input id="w-budget" type="number" inputmode="numeric" min="1" step="1" class="input" name="gbudget" value="${esc(g ? g.budget : 20)}"><span>€</span></div></div>
+      </div>
+      <fieldset class="field"><legend>Wer macht mit?</legend><p class="hint">Mindestens 3 Personen. Trag dich selbst auch ein, wenn du mitmachst. Tipp: Du kannst auch eine Liste mit mehreren Namen einfügen.</p>
+        <ol class="name-list" id="w-names">${draft.wNames.map((v, i) => nameRow(i, v)).join('')}</ol>
+
+        <button type="button" class="btn btn-ghost" data-act="w-add">+ Weitere Person</button></fieldset>
+      <details class="field" ${draft.wExcl.length ? 'open' : ''}><summary>Paare ausschließen <span class="opt" id="excl-count">${draft.wExcl.length ? '(' + draft.wExcl.length + ')' : '(optional)'}</span></summary>
+        <p class="hint">Diese Personen ziehen sich nicht gegenseitig – praktisch für Paare.</p>
+        <ul class="excl-list" id="w-excl"></ul>
+        <button type="button" class="btn btn-ghost" data-act="w-excl-add">+ Ausschluss hinzufügen</button></details>
+      <button type="submit" class="btn wide">${g ? 'Weiter: Prüfen und neu auslosen' : 'Weiter: Prüfen und auslosen'}</button>
+      <p class="hint">Fragen? Schau in die <a href="#/hilfe">Hilfe</a>.</p>
+    </form>`,
+  };
+}
+/* Wer gerade auf „Absenden“ tippt, soll den Knopf nicht durch nachrutschende Fehlermeldungen verfehlen:
+   In dem Moment übernimmt die Prüfung beim Absenden. */
+let submitPressing = false;
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.closest && e.target.closest('button[type="submit"], .btn')) { submitPressing = true; setTimeout(() => { submitPressing = false; }, 700); }
+}, true);
+/* Sofort-Prüfung beim Verlassen eines Feldes: doppelte Namen, Budget */
+function checkWichtelInline() {
+  if (submitPressing) return;
+  const seen = {};
+  document.querySelectorAll('#w-names input').forEach((i) => {
+    const k = i.value.trim().toLowerCase();
+    if (k && seen[k]) setFieldError(i, '„' + i.value.trim() + '“ steht schon in der Liste. Ergänze z. B. den Nachnamen.');
+    else if (document.getElementById('err-' + i.id)) clearFieldError(i);
+    if (k) seen[k] = 1;
+  });
+  checkBudget(document.getElementById('w-budget'));
+}
+function checkBudget(b) {
+  if (!b || submitPressing) return;
+  if (b.value !== '' && !(Number(b.value) >= 1)) setFieldError(b, 'Das Budget muss mindestens 1 € sein – oder lass das Feld leer.');
+  else if (document.getElementById('err-' + b.id)) clearFieldError(b);
+}
+/* „Ben, Clara, David“ in einem Feld → drei Zeilen */
+function splitNameField(input) {
+  if (!document.contains(input)) return;
+  const parts = input.value.split(/[\r\n,;]+/).map((x) => x.trim()).filter(Boolean);
+  if (parts.length < 2) { input.value = parts[0] || ''; return; }
+  const names = readNames(); const i = [...document.querySelectorAll('#w-names input')].indexOf(input);
+  names.splice(i, 1, ...parts);
+  while (names.length > 3 && !names[names.length - 1].trim()) names.pop();
+  document.getElementById('w-names').innerHTML = names.map((v, k) => nameRow(k, v)).join('');
+  refreshExcl();
+  checkWichtelInline();
+  const empty = [...document.querySelectorAll('#w-names input')].find((x) => !x.value.trim());
+  (empty || document.querySelector('[data-act="w-add"]')).focus();
+  toast('„' + parts.join('“, „') + '“ auf ' + parts.length + ' Felder aufgeteilt');
+}
+function readNames() { return [...document.querySelectorAll('#w-names input')].map((i) => i.value); }
+function readExcl() { return [...document.querySelectorAll('#w-excl li')].map((li) => [li.querySelector('[name=xa]').value, li.querySelector('[name=xb]').value]); }
+function refreshExcl() {
+  const ul = document.getElementById('w-excl'); if (!ul) return;
+  const cnt = document.getElementById('excl-count'); if (cnt) cnt.textContent = draft.wExcl.length ? '(' + draft.wExcl.length + ')' : '(optional)';
+  if (draft.wExcl.length) { const det = ul.closest('details'); if (det) det.open = true; }
+  const names = readNames().map((n) => n.trim()).filter(Boolean);
+  ul.innerHTML = draft.wExcl.map((p, i) => exclRow(i, p, names)).join('');
+}
+function draw(names, excl) {
+  const bad = (a, b) => a === b || excl.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  for (let attempt = 0; attempt < 5000; attempt++) {
+    const perm = names.slice();
+    for (let i = perm.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    if (names.every((n, i) => !bad(n, perm[i]))) { const out = {}; names.forEach((n, i) => { out[n] = perm[i]; }); return out; }
+  }
+  return null;
+}
+function wichtelPayload(g, giver) {
+  return encode({ v: 1, id: g.id.slice(-6), g: g.name, d: g.date, b: g.budget, f: giver, t: g.pairs[giver], at: g.drawnAt || '', ts: g.drawnTs || 0 });
+}
+function viewWichtelGroup(id) {
+  const g = group(id);
+  if (!g) return viewNotFound('Diese Wichtelrunde gibt es auf diesem Gerät nicht (mehr).');
+  const sent = g.sent || {};
+  const allSent = g.people.every((n) => sent[n]);
+  return {
+    title: g.name + ' – Wichteln – Wishes',
+    tab: 'wichteln',
+    html: `<p class="crumb"><a href="#/wichteln">← Wichteln</a></p>
+    <h1>${esc(g.name)}</h1>
+    <p class="muted">${g.people.length} Personen${g.budget ? ' · bis ' + euro(g.budget) : ''}${g.date ? ' · ' + esc(fmtDate(g.date)) + ' (' + inDays(daysUntilDate(g.date)) + ')' : ''}</p>
+    ${(g.excl || []).length ? `<p class="muted small">Ausschlüsse: ${g.excl.map(([a2, b2]) => esc(a2) + ' ⇄ ' + esc(b2)).join(', ')}</p>` : ''}
+    <div class="card success" role="status"><strong>${allSent ? '✓ Alle Links sind verschickt.' : '✓ Ausgelost!'}</strong> ${allSent ? 'Jetzt heißt es: Geschenke besorgen.' : 'Schicke jetzt jeder Person ihren persönlichen Link. Nur sie sieht, wen sie beschenkt. Hake ab, wem du ihn geschickt hast.'}</div>
+    <p class="result-summary">${Object.keys(sent).filter((n) => sent[n]).length} von ${g.people.length} Links verschickt</p>
+    <ul class="list send-list">${g.people.map((n) => `<li class="send-row">
+      <div class="row gap"><span class="avatar" aria-hidden="true">${initial(n)}</span><strong class="grow">${esc(n)}${(g.stale || []).includes(n) && !sent[n] ? '<span class="stale">⚠ hat noch einen alten Link – bitte neu senden</span>' : ''}</strong>
+        <label class="check small"><input type="checkbox" data-live="w-sent" data-g="${g.id}" data-n="${esc(n)}" ${sent[n] ? 'checked' : ''}><span>verschickt</span><span class="sr-only"> (Link an ${esc(n)})</span></label></div>
+      <div class="send-btns"><button type="button" class="btn btn-small" data-act="w-send" data-g="${g.id}" data-n="${esc(n)}" aria-label="${canShare() ? 'Teilen' : 'Per WhatsApp'}: Link für ${esc(n)}">${canShare() ? 'Teilen' : 'Per WhatsApp'}</button>
+      <button type="button" class="btn btn-ghost btn-small" data-act="w-copy" data-g="${g.id}" data-n="${esc(n)}" aria-label="Link kopieren für ${esc(n)}">Link kopieren</button></div></li>`).join('')}</ul>
+    <p class="hint">Machst du selbst mit? Öffne nur deinen eigenen Link – sonst ist die Überraschung weg.</p>
+    <section class="section card soft"><h2>Nachricht für eure Gruppe</h2>
+      <p id="w-groupmsg">${esc(groupMessage(g))}</p>
+      <button type="button" class="btn btn-ghost" data-act="w-copymsg" data-g="${g.id}">Text kopieren</button></section>
+    <section class="section"><h2>Runde verwalten</h2><div class="row gap wrap">
+      <a class="btn btn-ghost" href="#/wichteln/${g.id}/bearbeiten">Bearbeiten</a>
+      <button type="button" class="btn btn-ghost" data-act="w-redraw" data-g="${g.id}">Neu auslosen</button>
+      <button type="button" class="btn btn-ghost danger-text" data-act="w-delete" data-g="${g.id}">Runde löschen</button></div></section>`,
+  };
+}
+const groupMessage = (g) => `🎅 Wir wichteln${g.date ? ' am ' + fmtDate(g.date) : ''}! Budget: ${g.budget ? 'bis ' + euro(g.budget) : 'frei'}. Jede:r bekommt gleich einen persönlichen Link, der verrät, wen ihr beschenkt. Tipp: Erstellt euren Wunschzettel und postet den Link hier: ${shareUrl('wunschzettel', 'wichteln')}`;
+
+/* ---------- Wichtel aufdecken (Empfänger-Link) ---------- */
+let revealState = { key: '', interests: [], results: [] };
+function viewReveal(payload) {
+  const w = decode(payload);
+  if (!w || !w.f || !w.t) return viewNotFound('Dieser Wichtel-Link ist unvollständig. Bitte die Person, die ausgelost hat, ihn noch einmal zu schicken.');
+  const key = 'r' + hashStr(payload);
+  const shown = !!data.revealed[key];
+  const newer = (data.part || {})[partKey(w)];
+  const orgG = data.groups.find((g) => w.id && g.id.slice(-6) === w.id);
+  const outdatedByOrg = !!(orgG && (orgG.drawnTs || 0) > (w.ts || 0));
+  const outdated = (newer && newer.p !== payload && (newer.ts || 0) > (w.ts || 0)) || outdatedByOrg;
+  const outdatedNote = outdated ? `<div class="card warn" role="alert"><strong>Achtung: Dieser Link ist veraltet.</strong> Die Runde wurde neu ausgelost. ${newer && newer.p !== payload && (newer.ts || 0) > (w.ts || 0) ? `<a href="#/w/${newer.p}">Zur aktuellen Auslosung</a>` : 'Bitte nutze den neuen Link.'}</div>` : '';
+  const ownGroup = data.groups.find((g) => g.id.slice(-6) === w.id);
+  if (revealState.key !== key) revealState = { key, interests: arr((data.rint || {})[key] || w.i).slice(), results: [] };
+  draft = { r_interests: revealState.interests };
+  const days = daysUntilDate(w.d);
+  const meta = `${w.b ? 'Budget: bis ' + euro(w.b) : ''}${w.b && w.d ? ' · ' : ''}${w.d ? 'Bescherung: ' + esc(fmtDate(w.d)) + (days != null && days >= 0 ? ' (' + inDays(days) + ')' : '') : ''}`;
+  if (!shown) {
+    return {
+      title: 'Dein Wichtel – Wishes', tab: 'wichteln',
+      html: `${outdatedNote}${ownGroup ? `<div class="card warn"><strong>Du hast diese Runde auf diesem Gerät ausgelost.</strong> Öffne nur deinen eigenen Link – sonst siehst du, wen ${esc(w.f)} beschenkt, und die Überraschung ist weg.</div>` : ''}<section class="reveal">${RIBBONS}<div class="reveal-card"><p class="reveal-hi">Hallo ${esc(w.f)}!</p>
+      <h1>Du wichtelst bei „${esc(w.g || 'Wichteln')}“</h1><p class="muted">${meta}</p>
+      <p>Bist du ${esc(w.f)}? Dann tippe auf den Knopf und finde heraus, wen du beschenkst.</p>
+      <button type="button" class="btn wide big" data-act="reveal" data-k="${esc(key)}">Aufdecken, wen ich beschenke</button></div></section>`,
+    };
+  }
+  revealState.results = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 6 });
+  return {
+    title: 'Dein Wichtel – Wishes', tab: 'wichteln',
+    html: `${outdatedNote}<section class="reveal">${RIBBONS}<div class="reveal-card"><p class="muted">${esc(w.g || 'Wichteln')} · für ${esc(w.f)}</p>
+      <p class="reveal-label">Du beschenkst</p><h1 class="reveal-name${String(w.t).length > 10 ? ' xs' : String(w.t).length > 6 ? ' sm' : ''}">${esc(w.t)}</h1><p class="muted">${meta}</p>
+      ${w.at ? `<p class="muted small">Ausgelost am ${esc(fmtDate(w.at))}. Wurde danach neu ausgelost, bekommst du einen neuen Link.</p>` : ''}</div></section>
+    <section class="section">${chipGroup('r_interests', 'Was mag ' + w.t + '?', 'Wähle aus, was du weißt – die Ideen passen sich an.')}
+      <button type="button" class="btn wide" id="r-jump" data-act="r-jump">Zu den Ideen für ${esc(w.t)} ↓</button></section>
+    <section class="section" aria-labelledby="r-h"><h2 id="r-h">Ideen für ${esc(w.t)}</h2>
+      <div id="r-results" aria-live="polite">${ideasList(revealState.results, w.t)}</div>
+      <button type="button" class="btn btn-ghost wide" data-act="r-more" data-p="${esc(payload)}">Andere Ideen zeigen</button>${adNote}</section>
+    <section class="section card soft"><h2>Hat ${esc(w.t)} einen Wunschzettel?</h2><p>Frag in eurer Gruppe nach dem Link. Und schreib am besten auch deinen eigenen – dann weiß dein Wichtel, was dir gefällt.</p>
+      <a class="btn" href="#/wunschzettel?name=${encodeURIComponent(w.f)}">Meinen Wunschzettel erstellen</a></section>
+    <section class="section"><div class="row gap wrap">
+      <button type="button" class="btn btn-ghost" data-act="r-save" data-p="${esc(payload)}">${esc(w.t)} in „Meine Menschen“ speichern</button>
+      <a class="btn btn-ghost" href="#/wichteln/neu">Eigene Wichtelrunde starten</a></div></section>`,
+  };
+}
+
+/* ---------- Wunschzettel ---------- */
+function wishRow(i, w) {
+  return `<li class="wish-row"><div class="row gap"><label class="sr-only" for="ww-${i}">Wunsch ${i + 1}</label>
+    <input id="ww-${i}" class="input" name="wt" value="${esc(w.t)}" placeholder="Wunsch ${i + 1}" autocomplete="off">
+    <button type="button" class="icon-btn" data-act="z-remove" aria-label="Wunsch ${i + 1} entfernen">✕</button></div>
+    <label class="sr-only" for="wu-${i}">Link zu Wunsch ${i + 1}</label><input id="wu-${i}" class="input input-s" name="wu" type="url" inputmode="url" value="${esc(w.u)}" placeholder="Link zum Produkt (optional)" autocomplete="off"></li>`;
+}
+function viewWishEdit(q) {
+  const w = data.wish ? JSON.parse(JSON.stringify(data.wish)) : { n: q.name || '', w: [], i: [], x: [], s: { k: '', sh: '' }, m: '' };
+  if (q.name && !w.n) w.n = q.name;
+  w.w = arr(w.w).filter((x) => x && x.t).concat([{ t: '', u: '' }]);
+  while (w.w.length < 3) w.w.push({ t: '', u: '' });
+  draft = { z_interests: arr(w.i).slice(), z_noGos: arr(w.x).slice() };
+  return {
+    title: (data.wish ? 'Wunschzettel bearbeiten' : 'Wunschzettel erstellen') + ' – Wishes', tab: 'wichteln',
+    html: `<p class="crumb"><a href="#/wichteln">← Wichteln & Wunschzettel</a></p><h1>${data.wish ? 'Wunschzettel bearbeiten' : 'Mein Wunschzettel'}</h1><p class="lead">${data.wish ? 'Ändere deine Wünsche. Danach bekommst du einen neuen Link zum Teilen.' : 'Schreib auf, was dir Freude macht. Danach bekommst du einen Link zum Teilen.'}</p>
+    <form data-form="wish" novalidate><div id="z-errors"></div>
+      <div class="field"><label for="z-name">Dein Name</label><input id="z-name" class="input" name="zname" value="${esc(w.n)}" placeholder="z. B. Anna" autocomplete="given-name"></div>
+      <fieldset class="field"><legend>Meine Wünsche</legend><ol class="wish-list" id="z-wishes">${arr(w.w).map((x, i) => wishRow(i, x)).join('')}</ol>
+        <button type="button" class="btn btn-ghost" data-act="z-add">+ Weiterer Wunsch</button></fieldset>
+      ${chipGroup('z_interests', 'Das mag ich', 'Hilft deinem Wichtel, wenn die Wünsche zu teuer sind.')}
+      <details class="field" ${arr(w.x).length ? 'open' : ''}><summary>No-Gos <span class="opt">(optional)</span></summary>${chipGroup('z_noGos', 'Bitte nicht schenken', '')}</details>
+      <div class="row gap wrap"><div class="field grow"><label for="z-size">Kleidergröße <span class="opt">(optional)</span></label><input id="z-size" class="input" name="zsize" value="${esc((w.s || {}).k)}" placeholder="z. B. M"></div>
+        <div class="field grow"><label for="z-shoe">Schuhgröße <span class="opt">(optional)</span></label><input id="z-shoe" class="input" name="zshoe" value="${esc((w.s || {}).sh)}" placeholder="z. B. 39"></div></div>
+      <div class="field"><label for="z-note">Noch ein Hinweis? <span class="opt">(optional)</span></label><textarea id="z-note" class="input" name="znote" rows="2" placeholder="z. B. Ich freue mich auch über Selbstgemachtes">${esc(w.m)}</textarea></div>
+      <button type="submit" class="btn wide">Speichern und Link teilen</button>
+      ${data.wish ? `<a class="btn btn-ghost wide" href="#/z/${encode(data.wish)}">Abbrechen</a>` : ''}
+    </form>`,
+  };
+}
+function wishShareSheet(wasEdit) {
+  const url = shareUrl('z/' + encode(data.wish));
+  openSheet(wasEdit ? 'Wunschzettel aktualisiert' : 'Dein Wunschzettel ist fertig', `<p>${wasEdit ? '<strong>Wichtig:</strong> Dein alter Link zeigt noch den alten Stand. Schick diesen neuen Link noch einmal in die Gruppe.' : 'Teile diesen Link mit deiner Gruppe oder Familie. Änderst du später etwas, schick einfach den neuen Link.'}</p>
+    <label class="sr-only" for="z-url">Dein Wunschzettel-Link</label><input id="z-url" class="input input-s url-field" readonly value="${esc(url)}">
+    <div class="row gap wrap"><button type="button" class="btn" data-act="z-share">${canShare() ? 'Link teilen' : 'Per WhatsApp teilen'}</button><button type="button" class="btn btn-ghost" data-act="z-copy">Link kopieren</button>
+    <a class="btn btn-ghost" href="${esc(url.slice(url.indexOf('#')))}" data-act="close-sheet-nav">Vorschau ansehen</a></div>`);
+}
+function viewWishView(payload) {
+  const w = decode(payload);
+  if (!w || !w.n) return viewNotFound('Dieser Wunschzettel-Link ist unvollständig. Bitte die Person, ihn noch einmal zu schicken.');
+  const wishes = arr(w.w).filter((x) => x && x.t);
+  const sugg = arr(w.i).length ? E.suggest({ name: w.n, interests: arr(w.i), noGos: arr(w.x), count: 4 }) : [];
+  const own = !!(data.wish && encode(data.wish) === payload);
+  const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '');
+  return {
+    title: 'Wunschzettel von ' + w.n + ' – Wishes', tab: 'wichteln',
+    html: `${own ? `<div class="card soft"><p>Das ist die Vorschau deines Wunschzettels – so sehen ihn andere.</p><div class="row gap wrap"><button type="button" class="btn btn-small" data-act="z-share">${canShare() ? 'Link teilen' : 'Per WhatsApp teilen'}</button><button type="button" class="btn btn-ghost btn-small" data-act="z-copy">Link kopieren</button><a class="btn btn-ghost btn-small" href="#/wunschzettel">Bearbeiten</a></div></div>` : ''}
+    <p class="muted">Wunschzettel${w.at ? ' · Stand: ' + esc(fmtDate(w.at)) : ''}</p><h1>${esc(w.n)} wünscht sich …</h1>
+    ${wishes.length ? `<ul class="list wish-view">${wishes.map((x) => `<li class="list-row"><span class="swatch sw-dots s" aria-hidden="true"></span><span class="grow"><strong>${esc(x.t)}</strong></span>${safeUrl(x.u) ? `<a class="btn btn-ghost btn-small" href="${esc(safeUrl(x.u))}" target="_blank" rel="noopener nofollow ugc">Ansehen<span class="sr-only">: ${esc(x.t)} (öffnet neues Fenster)</span></a>` : ''}</li>`).join('')}</ul>` : '<p class="empty">Noch keine konkreten Wünsche eingetragen.</p>'}
+    ${arr(w.i).length ? `<h2 class="h3">Das mag ${esc(w.n)}</h2><p class="tags">${arr(w.i).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</p>` : ''}
+    ${arr(w.x).length ? `<h2 class="h3">Bitte nicht</h2><p class="tags">${arr(w.x).map((t) => `<span class="tag tag-no">${esc(t)}</span>`).join('')}</p>` : ''}
+    ${(w.s && (w.s.k || w.s.sh)) ? `<p><strong>Größen:</strong> ${w.s.k ? 'Kleidung ' + esc(w.s.k) : ''}${w.s.k && w.s.sh ? ' · ' : ''}${w.s.sh ? 'Schuhe ' + esc(w.s.sh) : ''}</p>` : ''}
+    ${w.m ? `<p class="card soft">„${esc(w.m)}“</p>` : ''}
+    ${sugg.length ? `<details class="section"><summary>Weitere Ideen passend zu ${esc(arr(w.i).slice(0, 3).join(', '))}</summary>${ideasList(sugg, w.n)}${adNote}</details>` : ''}
+    <p class="hint">Hat ${esc(w.n)} etwas geändert? Dann gibt es einen neuen Link – frag im Zweifel kurz nach.</p>
+    ${own ? '' : `<section class="section"><div class="row gap wrap"><button type="button" class="btn btn-ghost" data-act="z-save" data-p="${esc(payload)}">${esc(w.n)} in „Meine Menschen“ speichern</button>
+      <a class="btn btn-ghost" href="#/wunschzettel">Eigenen Wunschzettel erstellen</a></div></section>`}`,
+  };
+}
+
+/* ---------- Menschen ---------- */
+function viewPeople() {
+  const people = data.people.slice().sort((a, b) => ((nextBirthday(a) || { days: 999 }).days - (nextBirthday(b) || { days: 999 }).days));
+  return {
+    title: 'Meine Menschen – Wishes', tab: 'menschen',
+    html: `<h1>Meine Menschen</h1>
+    <p class="lead">Geburtstage, Interessen und Geschenkideen für alle, die dir wichtig sind.</p>
+    <a class="btn wide" href="#/menschen/neu">+ Person hinzufügen</a>
+    ${data.v1Imported && people.length ? '<p class="hint">Deine Daten aus der alten Wishes-Version wurden übernommen.</p>' : ''}
+    ${people.length ? `<ul class="list section">${people.map((p) => { const nb = nextBirthday(p); const open = p.ideas.filter((i) => i.status !== 'verschenkt').length; return `<li><a class="list-row" href="#/menschen/${p.id}"><span class="avatar" aria-hidden="true">${initial(p.name)}</span><span class="grow"><strong>${esc(p.name)}</strong><span class="muted small">${esc([p.relation, open ? open + (open === 1 ? ' Idee' : ' Ideen') : ''].filter(Boolean).join(' · ') || 'Noch keine Ideen')}</span></span>${nb ? `<span class="pill"><span class="sr-only">Geburtstag </span>${inDays(nb.days)}</span>` : ''}</a></li>`; }).join('')}</ul>`
+      : '<div class="empty card">Noch niemand hier. Leg die erste Person an – Geburtstage und Ideen sammeln sich dann hier.</div>'}
+    ${data.saved.length ? `<section class="section"><h2>Gemerkte Ideen ohne Person</h2><ul class="list">${data.saved.map((s) => `<li class="list-row"><span class="grow"><strong>${esc(s.title)}</strong>${s.price ? `<span class="muted small">ca. ${euro(s.price)}</span>` : ''}</span>
+      <span class="row gap-s"><button type="button" class="btn btn-ghost btn-small" data-act="saved-assign" data-id="${s.id}">Zuordnen</button><button type="button" class="icon-btn" data-act="saved-del" data-id="${s.id}" aria-label="${esc(s.title)} löschen">✕</button></span></li>`).join('')}</ul></section>` : ''}
+    <section class="section"><h2>Deine Daten</h2>
+      <p>${data.people.length} ${data.people.length === 1 ? 'Person' : 'Personen'} · <a href="#/wichteln">${data.groups.length} ${data.groups.length === 1 ? 'Wichtelrunde' : 'Wichtelrunden'}</a> · ${data.wish ? '<a href="#/z/' + encode(data.wish) + '">1 Wunschzettel</a>' : '<a href="#/wunschzettel">noch kein Wunschzettel</a>'}</p><p class="hint">Alles ist nur auf diesem Gerät gespeichert. Wichtig: Löschst du die Browserdaten oder nutzt ein privates Fenster, ist alles weg. Sichere es deshalb gelegentlich – so kannst du es auch auf ein neues Handy übertragen.</p>
+      <div class="row gap wrap"><button type="button" class="btn btn-ghost" data-act="ics-all">Geburtstage in Kalender übernehmen</button>
+      <button type="button" class="btn btn-ghost" data-act="backup">Sicherung herunterladen</button>
+      <label class="btn btn-ghost file-btn">Sicherung einspielen<input type="file" accept="application/json,.json" data-live="restore" class="sr-only"></label></div></section>`,
+  };
+}
+function birthdayFields(p) {
+  const b = parseDate(p.birthday) || { y: 0, m: -1, d: 0 };
+  return `<fieldset class="field"><legend>Geburtstag <span class="opt">(optional)</span></legend><div class="row gap">
+    <label class="sr-only" for="p-bd">Tag</label><select id="p-bd" class="input" name="bd"><option value="">Tag</option>${Array.from({ length: 31 }, (_, i) => `<option ${b.d === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
+    <label class="sr-only" for="p-bm">Monat</label><select id="p-bm" class="input" name="bm"><option value="">Monat</option>${MONTHS.map((m, i) => `<option value="${i}" ${b.m === i ? 'selected' : ''}>${m}</option>`).join('')}</select>
+    <label class="sr-only" for="p-by">Jahr (optional)</label><input id="p-by" class="input" name="by" type="number" inputmode="numeric" placeholder="Jahr" min="1900" max="${today().getFullYear()}" value="${b.y > 1900 ? b.y : ''}"></div>
+    <p class="field-error" id="bd-err" role="alert"></p>
+    <p class="hint">Das Jahr ist freiwillig – dann zeigen wir an, wie alt die Person wird.</p></fieldset>`;
+}
+function viewPersonForm(id) {
+  const p = id ? person(id) : normPerson({ id: '' });
+  if (id && !p) return viewNotFound('Diese Person gibt es nicht (mehr).');
+  draft = { p_interests: p.interests.slice(), p_noGos: p.noGos.slice() };
+  return {
+    title: (id ? p.name + ' bearbeiten' : 'Person hinzufügen') + ' – Wishes', tab: 'menschen',
+    html: `<p class="crumb"><a href="${id ? '#/menschen/' + id : '#/menschen'}">← Zurück</a></p>
+    <h1>${id ? esc(p.name) + ' bearbeiten' : 'Person hinzufügen'}</h1>
+    <form data-form="person" data-id="${esc(id || '')}" novalidate><div id="p-errors"></div>
+      <div class="field"><label for="p-name">Name</label><input id="p-name" class="input" name="name" value="${esc(p.name)}" placeholder="z. B. Mama" autocomplete="off" required></div>
+      <div class="field"><label for="p-rel">Beziehung <span class="opt">(optional)</span></label><input id="p-rel" class="input" name="relation" list="rel-list" value="${esc(p.relation)}" placeholder="z. B. Mutter, Freundin" autocomplete="off">
+        <datalist id="rel-list">${RELATIONS.map((r) => `<option value="${r}">`).join('')}</datalist></div>
+      ${birthdayFields(p)}
+      ${chipGroup('p_interests', 'Interessen', '2–3 Interessen machen die Vorschläge deutlich besser.')}
+      <details class="field" ${p.noGos.length ? 'open' : ''}><summary>No-Gos <span class="opt">(optional)</span></summary>${chipGroup('p_noGos', 'Was geht gar nicht?', '')}</details>
+      <div class="field"><label for="p-budget">Budget pro Anlass <span class="opt">(optional)</span></label><div class="input-unit"><input id="p-budget" class="input" name="budget" type="number" inputmode="numeric" min="1" value="${esc(p.budget)}" placeholder="z. B. 50"><span>€</span></div></div>
+      <div class="field"><label for="p-notes">Notizen <span class="opt">(optional)</span></label><textarea id="p-notes" class="input" name="notes" rows="3" placeholder="z. B. hat erwähnt, dass die Kaffeemaschine kaputt ist">${esc(p.notes)}</textarea></div>
+      <div class="row gap"><button type="submit" class="btn grow">Speichern</button><a class="btn btn-ghost" href="${id ? '#/menschen/' + id : '#/menschen'}">Abbrechen</a></div>
+    </form>
+    ${id ? `<section class="section"><h2 class="h3">Person entfernen</h2><p class="hint">Löscht ${esc(p.name)} mit allen Ideen. Du kannst das direkt danach rückgängig machen.</p><button type="button" class="btn btn-ghost danger-text" data-act="person-del" data-p="${p.id}">${esc(p.name)} löschen</button></section>` : ''}`,
+  };
+}
+function viewPerson(id) {
+  const p = person(id);
+  if (!p) return viewNotFound('Diese Person gibt es nicht (mehr).');
+  const nb = nextBirthday(p);
+  const active = p.ideas.filter((i) => i.status !== 'verschenkt');
+  const given = p.ideas.filter((i) => i.status === 'verschenkt');
+  const ideaRow = (i) => `<li class="idea-row"><div class="row gap"><span class="grow"><strong class="idea-title">${esc(i.title)}</strong>${i.price ? `<span class="muted small block">ca. ${euro(i.price)}</span>` : ''}
+      ${i.url ? (isAffiliate(i.url)
+        ? `<span class="idea-actions"><a class="btn btn-small shop-btn" href="${esc(i.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige</span><span class="sr-only"> (öffnet neues Fenster)</span></a></span>`
+        : `<a class="btn btn-ghost btn-small" href="${esc(i.url)}" target="_blank" rel="noopener nofollow">Link öffnen<span class="sr-only"> (öffnet neues Fenster)</span></a>`) : ''}</span>
+      <button type="button" class="icon-btn" data-act="idea-del" data-p="${p.id}" data-i="${i.id}" aria-label="${esc(i.title)} löschen">✕</button></div>
+    <div class="seg" role="group" aria-label="Status von ${esc(i.title)}">${Object.keys(STATUS).map((s) => `<button type="button" class="seg-btn" aria-pressed="${i.status === s}" data-act="idea-status" data-p="${p.id}" data-i="${i.id}" data-s="${s}">${STATUS[s]}</button>`).join('')}</div></li>`;
+  return {
+    title: p.name + ' – Wishes', tab: 'menschen',
+    html: `<p class="crumb"><a href="#/menschen">← Meine Menschen</a></p>
+    <div class="person-head"><span class="avatar big" aria-hidden="true">${initial(p.name)}</span><div><h1>${esc(p.name)}</h1>${p.relation ? `<p class="muted">${esc(p.relation)}</p>` : ''}</div></div>
+    <div class="card facts">
+      <p><strong>Geburtstag:</strong> ${nb ? esc(nb.label) + ' – ' + inDays(nb.days) + (nb.turns ? ', wird ' + nb.turns : '') : '<span class="muted">nicht eingetragen</span>'}</p>
+      <p><strong>Budget:</strong> ${p.budget ? 'bis ' + euro(p.budget) : '<span class="muted">nicht festgelegt</span>'}</p>
+      <p><strong>Interessen:</strong> ${p.interests.length ? p.interests.map((t) => `<span class="tag">${esc(t)}</span>`).join(' ') : '<span class="muted">noch keine</span>'}</p>
+      ${p.noGos.length ? `<p><strong>No-Gos:</strong> ${p.noGos.map((t) => `<span class="tag tag-no">${esc(t)}</span>`).join(' ')}</p>` : ''}
+      ${p.notes ? `<p><strong>Notizen:</strong> ${esc(p.notes)}</p>` : ''}
+      <div class="row gap wrap"><a class="btn btn-ghost btn-small" href="#/menschen/${p.id}/bearbeiten">Bearbeiten</a>${nb ? `<button type="button" class="btn btn-ghost btn-small" data-act="ics-one" data-p="${p.id}">Geburtstag in Kalender</button>` : ''}</div>
+    </div>
+    <a class="btn wide" href="#/finden?person=${p.id}">Geschenkideen für ${esc(p.name)} finden</a>
+    <section class="section"><h2>Ideen für ${esc(p.name)}</h2>
+      <form data-form="idea" data-p="${p.id}" class="row gap"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="Neue Idee eintippen …" autocomplete="off"><button type="submit" class="btn">Hinzufügen</button></form>
+      ${active.length ? `<ul class="ideas-plain">${active.map(ideaRow).join('')}</ul>` : '<p class="empty">Noch keine Ideen. Trag ein, was dir spontan einfällt, oder lass dir oben welche vorschlagen.</p>'}
+      ${given.length ? `<details class="section"><summary>Schon verschenkt (${given.length})</summary><ul class="ideas-plain">${given.map(ideaRow).join('')}</ul></details>` : ''}
+    </section>
+`,
+  };
+}
+
+function viewHelp() {
+  const mail = CFG.feedbackMail ? `<p>Fragen oder Ideen? Schreib an <a href="mailto:${esc(CFG.feedbackMail)}">${esc(CFG.feedbackMail)}</a>.</p>` : '';
+  const qa = [
+    ['Wie funktioniert die Wichtel-Auslosung?', 'Du trägst alle Namen ein und tippst auf „Jetzt auslosen“. Danach schickst du jeder Person ihren eigenen Link. Wer den Link öffnet, sieht nur, wen er oder sie beschenkt – plus passende Geschenkideen. Ein Konto braucht niemand.'],
+    ['Kann ich als Organisator:in selbst mitmachen?', 'Ja. Trag dich einfach mit ein und öffne nur deinen eigenen Link. Die Zuordnung der anderen zeigt Wishes dir nicht an.'],
+    ['Wo werden meine Daten gespeichert?', 'Nur auf deinem Gerät, im Speicher deines Browsers. Wishes hat keinen Server, der deine Personen oder Ideen speichert. Wichtel- und Wunschzettel-Links enthalten die nötigen Angaben selbst.'],
+    ['Warum steht an manchen Links „Anzeige“?', 'Das sind Partner-Links zu Shops. Kaufst du dort, erhält Wishes eine kleine Provision. Der Preis für dich bleibt gleich. So bleibt Wishes kostenlos.'],
+    ['Woher kommen die Geschenkideen?', 'Aus einer handverlesenen Sammlung mit über 300 Ideen, sortiert nach Interessen, Preis und No-Gos. Die Auswahl ist regelbasiert, keine künstliche Intelligenz.'],
+    ['Wie bekomme ich meine Daten auf ein neues Handy?', 'Unter „Menschen“ → „Sicherung herunterladen“. Die Datei öffnest du auf dem neuen Gerät über „Sicherung einspielen“.'],
+    ['Kann ich meinen Wunschzettel später ändern?', 'Ja. Öffne „Wunschzettel“ (über die Wichteln-Seite), ändere deine Wünsche und tippe auf „Speichern und Link teilen“. Da der Link die Wünsche selbst enthält, bekommst du dabei einen neuen Link – schick ihn einfach noch einmal in die Gruppe. Jeder Wunschzettel zeigt, von wann er ist.'],
+    ['Was passiert mit alten Wichtel-Links nach dem Neu-Auslosen?', 'Jeder Link enthält die Person, die beschenkt wird. Alte Links lassen sich weiter öffnen, zeigen aber die alte Auslosung (mit ihrem Datum). Lost du neu aus oder änderst die Teilnehmer, ändert sich die Zuordnung – deshalb braucht jede Person dann ihren neuen Link. Wishes warnt dich vorher.'],
+    ['Was bedeuten Idee, Gekauft und Verschenkt?', '„Idee“ ist ein Einfall, „Gekauft“ heißt, das Geschenk liegt bereit, und „Verschenkt“ verschiebt es in die Liste „Schon verschenkt“. So schenkst du nichts doppelt.'],
+    ['Kann ich Wishes als App installieren?', 'Ja. Öffne das Browser-Menü und wähle „Zum Startbildschirm hinzufügen“ bzw. „App installieren“. Wishes funktioniert dann auch offline.'],
+  ];
+  return {
+    title: 'Hilfe – Wishes', tab: '',
+    html: `<p class="crumb"><a href="#/" data-act="back">← Zurück</a></p><h1>Hilfe</h1><div class="faq">${qa.map(([q, a]) => `<details class="card"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>${mail}${footer()}`,
+  };
+}
+function viewNotFound(msg) {
+  return { title: 'Nicht gefunden – Wishes', tab: '', html: `<h1>Hoppla</h1><p>${esc(msg || 'Diese Seite gibt es nicht.')}</p><a class="btn" href="#/">Zur Startseite</a>` };
+}
+
+/* ===================== Entwürfe (nichts geht verloren) ===================== */
+const DRAFT_KEY = 'giftmind2-drafts';
+const DRAFT_FORMS = 'form[data-form="wichtel"], form[data-form="person"], form[data-form="wish"]';
+const draftRoute = () => location.hash.split('?')[0] || '#/';
+function readDrafts() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}'); } catch (e) { return {}; } }
+function writeDrafts(d) { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) { /* egal */ } }
+function clearDraft() { const d = readDrafts(); delete d[draftRoute()]; writeDrafts(d); }
+let draftTimer = null; let draftSuspended = false;
+function scheduleDraftSave() {
+  if (draftSuspended) return;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    const f = document.querySelector(DRAFT_FORMS); if (!f) return;
+    const fields = {};
+    [...f.elements].forEach((el) => { if (el.name && !['pname', 'xa', 'xb', 'wt', 'wu'].includes(el.name) && el.type !== 'submit' && el.type !== 'button') fields[el.name] = el.value; });
+    const chips = {}; Object.keys(draft).forEach((k) => { if (/_(interests|noGos)$/.test(k)) chips[k] = draft[k]; });
+    const entry = { at: Date.now(), form: f.dataset.form, fields, chips };
+    if (document.getElementById('w-names')) { entry.names = readNames(); entry.excl = readExcl(); }
+    if (document.getElementById('z-wishes')) entry.wishes = readWishes();
+    const all = readDrafts(); all[draftRoute()] = entry; writeDrafts(all);
+  }, 300);
+}
+function restoreDraft() {
+  const f = document.querySelector(DRAFT_FORMS); if (!f) return;
+  const e = readDrafts()[draftRoute()]; if (!e || e.form !== f.dataset.form) return;
+  draftSuspended = true;
+  if (e.names) { document.getElementById('w-names').innerHTML = e.names.map((v, i) => nameRow(i, v)).join(''); draft.wExcl = e.excl || []; refreshExcl(); }
+  if (e.wishes) document.getElementById('z-wishes').innerHTML = e.wishes.map((x, i) => wishRow(i, x)).join('');
+  Object.keys(e.chips || {}).forEach((k) => { draft[k] = e.chips[k]; const box = document.getElementById('cg-' + k); if (box) box.innerHTML = chipsInner(k); });
+  ['bm', 'by'].concat(Object.keys(e.fields || {})).forEach((n) => { if (f.elements[n] && e.fields[n] != null) f.elements[n].value = e.fields[n]; });
+  if (f.elements.bm && f.elements.bm.value !== '') { const keep = e.fields.bd; limitDays(f); f.elements.bd.value = keep || ''; }
+  const note = document.createElement('div');
+  note.className = 'card soft draft-note row gap wrap';
+  note.innerHTML = '<span class="grow">Dein Entwurf von vorhin ist wiederhergestellt.</span><button type="button" class="btn btn-ghost btn-small" data-act="draft-discard">Verwerfen</button>';
+  f.parentNode.insertBefore(note, f);
+  draftSuspended = false;
+}
+
+/* ===================== Router ===================== */
+let lastRoute = null;
+function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = h.split('?');
+  const seg = path.split('/').filter(Boolean);
+  const q = Object.fromEntries(new URLSearchParams(qs || ''));
+  const [a, b, c] = seg;
+  if (!a) return viewHome();
+  if (a === 'finden') return viewFinder(q);
+  if (a === 'wichteln' && !b) return viewWichtelList();
+  if (a === 'wichteln' && b === 'neu') return viewWichtelNew('');
+  if (a === 'wichteln' && c === 'bearbeiten') return viewWichtelNew(b);
+  if (a === 'wichteln') return viewWichtelGroup(b);
+  if (a === 'w' && b) return viewReveal(b);
+  if (a === 'wunschzettel') return viewWishEdit(q);
+  if (a === 'z' && b) return viewWishView(b);
+  if (a === 'menschen' && !b) return viewPeople();
+  if (a === 'menschen' && b === 'neu') return viewPersonForm('');
+  if (a === 'menschen' && c === 'bearbeiten') return viewPersonForm(b);
+  if (a === 'menschen') return viewPerson(b);
+  if (a === 'hilfe') return viewHelp();
+  return viewNotFound();
+}
+function render(keepScroll) {
+  const v = route();
+  $main.innerHTML = v.html;
+  document.title = v.title;
+  document.querySelectorAll('.tabbar a').forEach((l) => {
+    if (l.dataset.tab === v.tab) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+  });
+  if (v.after) v.after();
+  restoreDraft();
+  const r = location.hash;
+  if (!keepScroll && r !== lastRoute) {
+    window.scrollTo(0, 0);
+    if (lastRoute !== null) $main.focus({ preventScroll: true });
+  }
+  lastRoute = r;
+}
+window.addEventListener('hashchange', () => {
+  if (!$sheet.hidden) closeSheet();
+  /* Hinweise (und ihr „Rückgängig“) gehören zur Ansicht, in der sie entstanden sind */
+  if (location.hash !== toastHash) { $toast.classList.remove('show'); toastUndo = null; }
+  render();
+});
+
+/* ===================== Aktionen ===================== */
+function toggleChip(btn) {
+  const box = btn.closest('.chips'); const key = box.dataset.key; const v = btn.dataset.v;
+  const list = draft[key] || (draft[key] = []);
+  const i = list.indexOf(v);
+  if (i >= 0) list.splice(i, 1); else list.push(v);
+  btn.setAttribute('aria-pressed', String(i < 0));
+  onDraftChange(key);
+}
+function addCustomChip(key) {
+  const input = document.getElementById('add-' + key); if (!input) return;
+  const v = input.value.trim(); if (!v) { input.focus(); toast('Tippe zuerst etwas ins Feld ein.'); return; }
+  const list = draft[key] || (draft[key] = []);
+  if (!list.some((x) => x.toLowerCase() === v.toLowerCase())) list.push(v);
+  input.value = '';
+  document.getElementById('cg-' + key).innerHTML = chipsInner(key);
+  onDraftChange(key);
+  toast('„' + v + '“ hinzugefügt');
+}
+function onDraftChange(key) {
+  if (key.startsWith('f_')) { finder.interests = draft.f_interests; finder.noGos = draft.f_noGos; updateFinder(false); }
+  if (key === 'r_interests') {
+    revealState.interests = draft.r_interests;
+    data.rint = data.rint || {}; data.rint[revealState.key] = draft.r_interests.slice(); save();
+    const w = decode(location.hash.split('/')[2] || '');
+    if (w) {
+      revealState.results = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 6 }); const r = document.getElementById('r-results'); if (r) r.innerHTML = ideasList(revealState.results, w.t);
+      const rj = document.getElementById('r-jump'); if (rj) { rj.textContent = revealState.results.length + ' Ideen für ' + w.t + ' aktualisiert ↓'; rj.classList.remove('pulse'); void rj.offsetWidth; rj.classList.add('pulse'); }
+    }
+  }
+}
+
+let pendingIdea = null;
+/* Kontext für neu angelegte Personen: was im Finder bzw. beim Wichteln schon ausgewählt war */
+function currentPrefill() {
+  const a = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
+  if (a === 'finden') return { interests: (draft.f_interests || []).slice(), noGos: (draft.f_noGos || []).slice(), budget: finder.budget || '' };
+  if (a === 'w') { const w = decode(location.hash.split('/')[2] || ''); return { interests: (draft.r_interests || []).slice(), noGos: [], budget: (w && w.b) || '' }; }
+  return { interests: [], noGos: [], budget: '' };
+}
+function saveIdeaSheet(idea, preferName) {
+  pendingIdea = idea;
+  const t = idea.title.toLowerCase();
+  const has = (p) => p.ideas.some((i) => i.title.toLowerCase() === t);
+  const match = data.people.find((p) => preferName && p.name.toLowerCase() === preferName.toLowerCase());
+  const people = match ? [match].concat(data.people.filter((p) => p !== match)) : data.people;
+  const inSaved = !idea.savedId && data.saved.some((s) => s.title.toLowerCase() === t);
+  const pf = currentPrefill();
+  const pfText = [pf.interests.length ? pf.interests.join(', ') : '', pf.budget ? 'Budget ' + pf.budget + ' €' : ''].filter(Boolean).join(' · ');
+  openSheet('„' + idea.title + '“ merken für …', `<ul class="list">${people.map((p) => (has(p)
+    ? `<li><div class="list-row is-done" aria-disabled="true"><span class="avatar" aria-hidden="true">${initial(p.name)}</span><span class="grow"><strong>${esc(p.name)}</strong><span class="small ok">✓ schon gemerkt</span></span></div></li>`
+    : `<li><button type="button" class="list-row as-btn" data-act="save-to" data-p="${p.id}"><span class="avatar" aria-hidden="true">${initial(p.name)}</span><span class="grow"><strong>${esc(p.name)}</strong>${p.relation ? `<span class="muted small">${esc(p.relation)}</span>` : ''}</span></button></li>`)).join('')}
+    ${idea.savedId ? '' : (inSaved
+      ? '<li><div class="list-row is-done" aria-disabled="true"><span class="avatar" aria-hidden="true">✦</span><span class="grow"><strong>Ohne Person</strong><span class="small ok">✓ schon gemerkt</span></span></div></li>'
+      : '<li><button type="button" class="list-row as-btn" data-act="save-to" data-p=""><span class="avatar" aria-hidden="true">✦</span><span class="grow"><strong>Ohne Person merken</strong><span class="muted small">Du kannst die Idee später jemandem zuordnen</span></span></button></li>')}</ul>
+    <form data-form="save-new" class="new-person"><label for="sn"><strong>Neue Person anlegen</strong></label>
+      <div class="row gap"><input id="sn" class="input" name="name" placeholder="Name, z. B. Oma" value="${match ? '' : esc(preferName || '')}" autocomplete="off"><button type="submit" class="btn">Anlegen</button></div>
+      ${pfText ? `<p class="hint">Übernimmt deine Auswahl: ${esc(pfText)}</p>` : ''}</form>`);
+}
+
+const actions = {
+  'undo': () => {
+    const fn = toastUndo; toastUndo = null; $toast.classList.remove('show'); if (fn) { fn(); setTimeout(() => toast('Wiederhergestellt'), 40); }
+    setTimeout(() => { const h = $main.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } }, 30);
+  },
+  'close-sheet': () => closeSheet(),
+  'sheet-share': async () => { if (sheetShare && navigator.share) { try { await navigator.share(sheetShare); } catch (e) { /* abgebrochen */ } } },
+  'toast-close': () => { clearTimeout(toastTimer); $toast.classList.remove('show'); toastUndo = null; },
+  'focus-field': (t) => { const el = document.getElementById(t.dataset.id); if (el) { const det = el.closest('details'); if (det) det.open = true; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); } },
+  'draft-new': () => {
+    const all = readDrafts(); const old = all['#/wichteln/neu']; delete all['#/wichteln/neu']; writeDrafts(all);
+    location.hash = '#/wichteln/neu';
+    toast('Neue Runde begonnen – alter Entwurf verworfen', () => { const d = readDrafts(); d['#/wichteln/neu'] = old; writeDrafts(d); render(true); });
+  },
+  'draft-discard': () => {
+    const all = readDrafts(); const key = draftRoute(); const old = all[key];
+    clearDraft(); render(true);
+    toast('Entwurf verworfen', () => { const d = readDrafts(); d[key] = old; writeDrafts(d); render(true); });
+  },
+  'back': () => { if (history.length > 1) history.back(); else location.hash = '#/'; },
+  'close-sheet-nav': (t) => { closeSheet(); location.hash = t.getAttribute('href'); },
+  'confirm-yes': () => { const fn = confirmFn; confirmFn = null; closeSheet(); if (fn) fn(); },
+  'install': async () => { if (!installEvent) return; installEvent.prompt(); installEvent = null; const b = document.getElementById('install'); if (b) b.hidden = true; },
+  'chip': (t) => toggleChip(t),
+  'chip-more': (t) => { const key = t.closest('.chips').dataset.key; chipMore[key] = !chipMore[key]; document.getElementById('cg-' + key).innerHTML = chipsInner(key); document.querySelector('#cg-' + key + ' .chip-more').focus(); },
+  'chip-add': (t) => addCustomChip(t.dataset.key),
+  'f-budget': (t) => {
+    finder.budget = Number(t.dataset.v);
+    t.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === t)));
+    updateFinder(false);
+  },
+  'f-more': () => { updateFinder(true); toast('Neue Ideen geladen'); },
+  'float-jump': (t) => { const h = document.getElementById(t.dataset.target); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); h.focus({ preventScroll: true }); } },
+  'r-jump': () => { const h = document.getElementById('r-h'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); h.focus({ preventScroll: true }); } },
+  'f-jump': () => { const h = document.getElementById('f-res-h'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); h.focus({ preventScroll: true }); } },
+  'save-idea': (t) => saveIdeaSheet({ title: t.dataset.title, price: t.dataset.price, url: t.dataset.url }, t.dataset.ctx),
+  'save-to': (t) => {
+    const idea = pendingIdea; if (!idea) return;
+    const pid = t.dataset.p; closeSheet();
+    if (pid) {
+      const p = person(pid); const newIdea = { id: uid('i'), title: idea.title, price: idea.price, url: idea.url, status: 'idee' };
+      p.ideas.push(newIdea); save();
+      toast('Für ' + p.name + ' gemerkt – zu finden unter „Menschen“', () => { p.ideas = p.ideas.filter((x) => x !== newIdea); save(); refreshSaveButtons(idea.title); });
+    } else { const sv = { id: uid('s'), title: idea.title, price: idea.price, url: idea.url }; data.saved.push(sv); save(); toast('Ohne Person gemerkt – zu finden unter „Menschen“', () => { data.saved = data.saved.filter((x) => x !== sv); save(); refreshSaveButtons(idea.title); }); }
+    if (idea.savedId) { data.saved = data.saved.filter((s) => s.id !== idea.savedId); save(); render(true); }
+    refreshSaveButtons(idea.title);
+    pendingIdea = null;
+  },
+  'saved-assign': (t) => { const s = data.saved.find((x) => x.id === t.dataset.id); if (!s) return; if (!data.people.length) { toast('Leg zuerst eine Person an.'); return; } saveIdeaSheet(Object.assign({}, s, { savedId: s.id }), ''); },
+  'saved-del': (t) => {
+    const idx = data.saved.findIndex((x) => x.id === t.dataset.id); if (idx < 0) return;
+    const [s] = data.saved.splice(idx, 1); save(); render(true);
+    toast('„' + s.title + '“ gelöscht', () => { data.saved.splice(idx, 0, s); save(); render(true); });
+  },
+
+  /* Wichteln */
+  'w-add': () => {
+    const names = readNames(); names.push('');
+    document.getElementById('w-names').innerHTML = names.map((v, i) => nameRow(i, v)).join('');
+    document.getElementById('wn-' + (names.length - 1)).focus();
+  },
+  'w-remove': (t) => {
+    const names = readNames();
+    const idx = [...document.querySelectorAll('#w-names li')].indexOf(t.closest('li'));
+    const before = names.slice(); const removed = names[idx];
+    if (names.length <= 3) { names[idx] = ''; } else names.splice(idx, 1);
+    document.getElementById('w-names').innerHTML = names.map((v, i) => nameRow(i, v)).join('');
+    refreshExcl();
+    if (removed && removed.trim()) toast('„' + removed.trim() + '“ entfernt', () => { const ul = document.getElementById('w-names'); if (!ul) return; ul.innerHTML = before.map((v, i) => nameRow(i, v)).join(''); refreshExcl(); });
+    const next = document.getElementById('wn-' + Math.min(idx, names.length - 1)); if (next) next.focus();
+  },
+  'w-excl-add': () => {
+    if (readNames().map((n) => n.trim()).filter(Boolean).length < 2) { toast('Trag zuerst mindestens zwei Namen ein.'); return; }
+    draft.wExcl = readExcl(); draft.wExcl.push(['', '']); refreshExcl();
+    const sel = document.getElementById('wx-a-' + (draft.wExcl.length - 1)); if (sel) sel.focus();
+  },
+  'w-excl-remove': (t) => {
+    const idx = [...document.querySelectorAll('#w-excl li')].indexOf(t.closest('li'));
+    draft.wExcl = readExcl(); const [gone] = draft.wExcl.splice(idx, 1); refreshExcl();
+    const addBtn = document.querySelector('[data-act="w-excl-add"]'); if (addBtn) addBtn.focus();
+    toast('Ausschluss entfernt', () => { draft.wExcl = readExcl(); draft.wExcl.splice(idx, 0, gone); refreshExcl(); });
+  },
+  'w-send': async (t) => {
+    const g = group(t.dataset.g); const n = t.dataset.n;
+    const url = shareUrl('w/' + wichtelPayload(g, n), 'wichteln');
+    const res = await shareLink('Dein Wichtel', `🎅 Hallo ${n}! Hier ist dein persönlicher Wichtel-Link für „${g.name}“. Nur du siehst, wen du beschenkst:`, url);
+    const markSent = () => { g.sent = Object.assign({}, g.sent, { [n]: true }); save(); render(true); };
+    if (res === 'shared') { markSent(); toast('Link für ' + n + ' geteilt und abgehakt'); }
+    else if (res === 'blocked') linkSheet('Link für ' + n, 'WhatsApp konnte nicht geöffnet werden (vielleicht blockiert dein Browser Pop-ups). Kopiere den Link und schick ihn ' + n + ' auf einem anderen Weg.', url, `🎅 Hallo ${n}! Dein Wichtel-Link für „${g.name}“:`);
+    else if (res === 'whatsapp') { const was = !!(g.sent || {})[n]; markSent(); toast('WhatsApp geöffnet – ' + n + ' als verschickt abgehakt', () => { g.sent = Object.assign({}, g.sent, { [n]: was }); save(); render(true); }); }
+  },
+  'w-copy': async (t) => {
+    const g = group(t.dataset.g); const n = t.dataset.n;
+    const ok = await copyText(shareUrl('w/' + wichtelPayload(g, n), 'wichteln'));
+    if (ok) { const was = !!(g.sent || {})[n]; g.sent = Object.assign({}, g.sent, { [n]: true }); save(); render(true); toast('Link für ' + n + ' kopiert und abgehakt – jetzt in eine Nachricht an ' + n + ' einfügen', () => { g.sent = Object.assign({}, g.sent, { [n]: was }); save(); render(true); }); }
+    else linkSheet('Link für ' + n, 'Automatisches Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn selbst – oder nutze einen der Knöpfe.', shareUrl('w/' + wichtelPayload(g, n), 'wichteln'), `🎅 Hallo ${n}! Dein Wichtel-Link für „${g.name}“:`);
+  },
+  'w-copymsg': async (t) => { const ok = await copyText(groupMessage(group(t.dataset.g))); toast(ok ? 'Text kopiert' : 'Kopieren hat nicht geklappt'); },
+  'w-redraw': (t) => {
+    const g0 = group(t.dataset.g); const sentN = new Set(Object.keys(g0.sent || {}).filter((n) => g0.sent[n]).concat(g0.stale || [])).size;
+    if (sentN && !t.dataset.ok) { confirmSheet('Wirklich neu auslosen?', sentN + (sentN === 1 ? ' Person hat' : ' Personen haben') + ' schon einen Link. Nach dem Neu-Auslosen zeigen alle bisherigen Links weiter die alte Auslosung, und du musst allen ' + g0.people.length + ' Personen einen neuen Link schicken.', 'Ja, neu auslosen', () => { t.dataset.ok = '1'; actions['w-redraw'](t); }); return; }
+    delete t.dataset.ok;
+    const g = g0; const pairs = draw(g.people, g.excl || []);
+    if (!pairs) { toast('Mit diesen Ausschlüssen ist keine Auslosung möglich.'); return; }
+    const old = { pairs: g.pairs, sent: g.sent, stale: g.stale };
+    g.stale = [...new Set((g.stale || []).concat(Object.keys(g.sent || {}).filter((n) => g.sent[n])))];
+    old.drawnAt = g.drawnAt; old.drawnTs = g.drawnTs; g.drawnAt = localIso(); g.drawnTs = Date.now();
+    g.pairs = pairs; g.sent = {}; save(); render(true);
+    toast('Neu ausgelost. Alte Links zeigen weiter die alte Auslosung – bitte allen den neuen Link schicken.', () => { g.pairs = old.pairs; g.sent = old.sent; g.stale = old.stale; g.drawnAt = old.drawnAt; g.drawnTs = old.drawnTs; save(); render(true); });
+  },
+  'w-delete': (t) => {
+    if (!t.dataset.ok) { const g0 = group(t.dataset.g); confirmSheet('„' + g0.name + '“ löschen?', 'Die Runde verschwindet von diesem Gerät. Bereits verschickte Links funktionieren weiter, du kannst die Runde aber nicht mehr verwalten.', 'Ja, löschen', () => { t.dataset.ok = '1'; actions['w-delete'](t); }); return; }
+    delete t.dataset.ok;
+    const idx = data.groups.findIndex((g) => g.id === t.dataset.g); if (idx < 0) return;
+    const [g] = data.groups.splice(idx, 1); save(); location.hash = '#/wichteln';
+    toast('„' + g.name + '“ gelöscht', () => { data.groups.splice(idx, 0, g); save(); location.hash = '#/wichteln/' + g.id; });
+  },
+  'reveal': (t) => {
+    const w = decode(location.hash.split('/')[2] || '');
+    data.revealed[t.dataset.k] = Date.now();
+    if (w && !t.dataset.org) {
+      data.part = data.part || {};
+      const k = partKey(w); const cur = data.part[k];
+      if (!cur || (w.ts || 0) >= (cur.ts || 0)) data.part[k] = { ts: w.ts || 0, id: w.id || '', g: w.g || 'Wichteln', t: w.t, d: w.d || '', b: w.b || '', p: location.hash.split('/')[2] };
+    }
+    save(); render(true); const h = document.querySelector('.reveal-name'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
+  },
+  'r-more': (t) => {
+    const w = decode(t.dataset.p); if (!w) return;
+    const ex = new Set(revealState.results.map((r) => r.title));
+    let res = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 6, exclude: ex });
+    if (res.length < 3) res = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 6 });
+    revealState.results = res; document.getElementById('r-results').innerHTML = ideasList(res, w.t); toast('Neue Ideen geladen');
+  },
+  'r-save': (t) => {
+    const w = decode(t.dataset.p); if (!w) return;
+    const exists = data.people.find((p) => p.name.toLowerCase() === w.t.toLowerCase());
+    if (exists) { exists.interests = [...new Set(exists.interests.concat(draft.r_interests || []))]; save(); toast(w.t + ' ist schon gespeichert – Interessen ergänzt'); return; }
+    const p = normPerson({ name: w.t, interests: (draft.r_interests || []).slice(), budget: w.b || '', notes: 'Wichtel bei „' + (w.g || 'Wichteln') + '“' });
+    data.people.push(p); save(); toast(w.t + ' gespeichert', () => { data.people = data.people.filter((x) => x !== p); save(); });
+  },
+
+  /* Wunschzettel */
+  'z-add': () => {
+    const rows = readWishes(); rows.push({ t: '', u: '' });
+    document.getElementById('z-wishes').innerHTML = rows.map((x, i) => wishRow(i, x)).join('');
+    document.getElementById('ww-' + (rows.length - 1)).focus();
+  },
+  'z-remove': (t) => {
+    const rows = readWishes(); const idx = [...document.querySelectorAll('#z-wishes li')].indexOf(t.closest('li'));
+    const before = rows.map((x) => Object.assign({}, x)); const gone = rows[idx];
+    if (rows.length <= 1) rows[0] = { t: '', u: '' }; else rows.splice(idx, 1);
+    document.getElementById('z-wishes').innerHTML = rows.map((x, i) => wishRow(i, x)).join('');
+    if (gone && gone.t.trim()) toast('„' + gone.t.trim() + '“ entfernt', () => { const ol = document.getElementById('z-wishes'); if (ol) ol.innerHTML = before.map((x, i) => wishRow(i, x)).join(''); });
+  },
+  'z-share': async () => { if (await shareLink('Mein Wunschzettel', '📝 Mein Wunschzettel – damit du weißt, worüber ich mich freue:', shareUrl('z/' + encode(data.wish)))) toast('Danke fürs Teilen!'); },
+  'z-copy': async () => { const u = shareUrl('z/' + encode(data.wish)); const ok = await copyText(u); if (ok) toast('Link kopiert – jetzt in die Gruppe einfügen'); else linkSheet('Dein Wunschzettel-Link', 'Automatisches Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn selbst.', u, '📝 Mein Wunschzettel:'); },
+  'z-save': (t) => {
+    const w = decode(t.dataset.p); if (!w) return;
+    const exists = data.people.find((p) => p.name.toLowerCase() === w.n.toLowerCase());
+    const wishes = arr(w.w).filter((x) => x && x.t).map((x) => ({ id: uid('i'), title: x.t, url: /^https?:\/\//i.test(x.u || '') ? x.u : '', status: 'idee', price: '' }));
+    if (exists) {
+      const titles = new Set(exists.ideas.map((i) => i.title.toLowerCase()));
+      exists.ideas.push(...wishes.filter((x) => !titles.has(x.title.toLowerCase())));
+      exists.interests = [...new Set(exists.interests.concat(arr(w.i)))]; exists.noGos = [...new Set(exists.noGos.concat(arr(w.x)))];
+      save(); toast(w.n + ' aktualisiert'); return;
+    }
+    const p = normPerson({ name: w.n, interests: arr(w.i), noGos: arr(w.x), ideas: wishes, notes: [w.s && w.s.k ? 'Kleidergröße ' + w.s.k : '', w.s && w.s.sh ? 'Schuhgröße ' + w.s.sh : '', w.m || ''].filter(Boolean).join(' · ') });
+    data.people.push(p); save(); toast(w.n + ' mit ' + wishes.length + ' Wünschen gespeichert', () => { data.people = data.people.filter((x) => x !== p); save(); });
+  },
+
+  /* Menschen */
+  'idea-status': (t) => {
+    const p = person(t.dataset.p); const i = p && p.ideas.find((x) => x.id === t.dataset.i); if (!i) return;
+    i.status = t.dataset.s; save(); render(true);
+    toast('„' + i.title + '“: ' + STATUS[i.status]);
+  },
+  'idea-del': (t) => {
+    const p = person(t.dataset.p); if (!p) return;
+    const idx = p.ideas.findIndex((x) => x.id === t.dataset.i); if (idx < 0) return;
+    const [i] = p.ideas.splice(idx, 1); save(); render(true);
+    toast('„' + i.title + '“ gelöscht', () => { p.ideas.splice(idx, 0, i); save(); render(true); });
+  },
+  'person-del': (t) => {
+    const idx = data.people.findIndex((p) => p.id === t.dataset.p); if (idx < 0) return;
+    const [p] = data.people.splice(idx, 1); save(); location.hash = '#/menschen';
+    toast(p.name + ' gelöscht', () => { data.people.splice(idx, 0, p); save(); render(true); });
+  },
+  'ics-one': (t) => { const p = person(t.dataset.p); download('geburtstag-' + p.name.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '-') + '.ics', 'text/calendar', ics([p])); toast('Kalenderdatei heruntergeladen – öffne sie, um den Termin zu übernehmen'); },
+  'ics-all': () => { if (!data.people.some((p) => p.birthday)) { toast('Trag zuerst bei einer Person einen Geburtstag ein.'); return; } download('wishes-geburtstage.ics', 'text/calendar', ics(data.people)); toast('Kalenderdatei heruntergeladen – öffne sie, um alle Geburtstage zu übernehmen'); },
+  'backup': () => { download('wishes-sicherung-' + localIso() + '.json', 'application/json', JSON.stringify(data, null, 1)); toast('Sicherung heruntergeladen'); },
+};
+
+function readWishes() { return [...document.querySelectorAll('#z-wishes li')].map((li) => ({ t: li.querySelector('[name=wt]').value, u: li.querySelector('[name=wu]').value })); }
+
+function ics(people) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const t = today();
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wishes//DE', 'CALSCALE:GREGORIAN'];
+  people.forEach((p) => {
+    const b = parseDate(p.birthday); if (!b) return;
+    let y = t.getFullYear(); if (new Date(y, b.m, b.d) < t) y++;
+    const name = String(p.name).replace(/[,;\\]/g, ' ');
+    lines.push('BEGIN:VEVENT', 'UID:' + p.id + '@giftmind', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+      'DTSTART;VALUE=DATE:' + y + pad(b.m + 1) + pad(b.d), 'RRULE:FREQ=YEARLY', 'SUMMARY:🎂 ' + name + ' hat Geburtstag',
+      'DESCRIPTION:Geschenkideen in Wishes: ' + base() + '#/menschen/' + p.id,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + name + ' hat in einer Woche Geburtstag', 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+
+/* Tag-Auswahl an den Monat anpassen (kein 31. Februar) */
+function limitDays(f) {
+  const m = f.bm.value; const sel = f.bd;
+  if (m === '') { const e0 = document.getElementById('bd-err'); if (e0) e0.textContent = ''; sel.removeAttribute('aria-invalid'); const c0 = Number(sel.value); sel.innerHTML = '<option value="">Tag</option>' + Array.from({ length: 31 }, (_, i) => `<option ${c0 === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join(''); return; }
+  const y = Number(f.by.value) || 2024; const max = new Date(y, Number(m) + 1, 0).getDate();
+  const cur = Number(sel.value);
+  sel.innerHTML = '<option value="">Tag</option>' + Array.from({ length: max }, (_, i) => `<option ${cur === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
+  const err = document.getElementById('bd-err');
+  if (cur > max) { if (err) err.textContent = 'Den ' + cur + '. gibt es im ' + MONTHS[Number(m)] + ' nicht. Bitte wähle den Tag neu.'; sel.setAttribute('aria-invalid', 'true'); sel.setAttribute('aria-describedby', 'bd-err'); }
+  else if (err) err.textContent = '';
+}
+
+/* ===================== Formulare ===================== */
+/* Fehlermeldung direkt am Feld (mit aria-describedby verknüpft) */
+function setFieldError(el, msg) {
+  if (!el || !el.id) return;
+  clearFieldError(el);
+  const p = document.createElement('p'); p.className = 'field-error'; p.id = 'err-' + el.id; p.textContent = msg;
+  const li = el.closest('li.name-row, li.excl-row');
+  if (li) li.appendChild(p);
+  else (el.closest('.input-unit') || (el.parentElement && el.parentElement.classList.contains('row') ? el.parentElement : el)).insertAdjacentElement('afterend', p);
+  el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', p.id);
+}
+function clearFieldError(el) {
+  if (!el) return;
+  const old = document.getElementById('err-' + el.id); if (old) old.remove();
+  el.removeAttribute('aria-invalid'); if ((el.getAttribute('aria-describedby') || '').startsWith('err-')) el.removeAttribute('aria-describedby');
+}
+function showErrors(boxId, errs, form) {
+  const box = document.getElementById(boxId);
+  form.querySelectorAll('[aria-invalid]').forEach((el) => clearFieldError(el));
+  form.querySelectorAll('.field-error[id^="err-"]').forEach((p) => p.remove());
+  if (!errs.length) { box.innerHTML = ''; return false; }
+  box.innerHTML = `<div class="card error" role="alert" tabindex="-1"><strong>Bitte prüfen (${errs.length}):</strong><ul>${errs.map((e) => `<li data-for="${e.el && e.el.id ? esc(e.el.id) : ''}">${e.el && e.el.id ? `<button type="button" class="link-btn" data-act="focus-field" data-id="${esc(e.el.id)}">${esc(e.msg)}</button>` : esc(e.msg)}</li>`).join('')}</ul></div>`;
+  errs.forEach((e) => { if (e.el) setFieldError(e.el, e.msg); });
+  box.firstElementChild.focus();
+  return true;
+}
+const forms = {
+  wichtel: (f) => {
+    const nameInputs = [...f.querySelectorAll('#w-names input')];
+    const names = nameInputs.map((i) => i.value.trim());
+    const errs = [];
+    const multi = nameInputs.find((i) => /[,;]/.test(i.value));
+    if (multi) { splitNameField(multi); return forms.wichtel(f); }
+    const filled = names.filter(Boolean);
+    if (filled.length < 3) errs.push({ msg: 'Trag mindestens 3 Namen ein (oder füge eine Liste mit Kommas ein).', el: nameInputs.find((i) => !i.value.trim()) });
+    const seen = {};
+    nameInputs.forEach((i) => { const k = i.value.trim().toLowerCase(); if (!k) return; if (seen[k]) errs.push({ msg: '„' + i.value.trim() + '“ steht doppelt in der Liste. Ergänze z. B. den Nachnamen.', el: i }); seen[k] = 1; });
+    readExcl().forEach(([a, b], k) => {
+      const el = document.getElementById('wx-' + (a ? 'b' : 'a') + '-' + k);
+      if (!a || !b) errs.push({ msg: 'Beim ' + (k + 1) + '. Ausschluss fehlt eine Person. Wähle beide aus oder entferne den Ausschluss.', el });
+      else if (a === b) errs.push({ msg: 'Beim ' + (k + 1) + '. Ausschluss steht zweimal ' + a + '. Wähle zwei verschiedene Personen.', el: document.getElementById('wx-b-' + k) });
+    });
+    const excl = readExcl().filter(([a, b]) => a && b && a !== b);
+    const budget = Number(f.gbudget.value) || 0;
+    if (f.gdate.value) {
+      const dd = daysUntilDate(f.gdate.value);
+      if (dd < 0) errs.push({ msg: 'Das Bescherungsdatum liegt in der Vergangenheit. Bitte prüfe Tag und Jahr.', el: f.gdate });
+      else if (dd > 400) errs.push({ msg: 'Das Bescherungsdatum liegt über ein Jahr in der Zukunft. Bitte prüfe das Jahr.', el: f.gdate });
+    }
+    if (f.gbudget.value !== '' && (!(Number(f.gbudget.value) >= 1) || Number(f.gbudget.value) > 10000)) errs.push({ msg: 'Das Budget muss mindestens 1 € sein – oder lass das Feld leer.', el: f.gbudget });
+    if (!errs.length) {
+      const pairs = draw(filled, excl);
+      if (!pairs) { const det = f.querySelector('#w-excl') && f.querySelector('#w-excl').closest('details'); if (det) det.open = true; errs.push({ msg: 'Mit diesen Ausschlüssen (' + excl.map(([a, b]) => a + ' ⇄ ' + b).join(', ') + ') ist keine Auslosung möglich. Entferne einen Ausschluss oder füge eine Person hinzu.', el: document.querySelector('#w-excl li:last-child select[name=xb]') }); }
+      else {
+        showErrors('w-errors', [], f);
+        const d = new Date();
+        const editing = draft.wEdit ? group(draft.wEdit) : null;
+        const fields = { name: f.gname.value.trim() || (editing ? editing.name : 'Wichteln ' + (f.gdate.value ? f.gdate.value.slice(0, 4) : d.getFullYear())), date: f.gdate.value || '', budget, people: filled, excl };
+        confirmFn = () => {
+          const fresh = draw(filled, excl); fields.drawnAt = localIso(); fields.drawnTs = Date.now();
+          if (editing) {
+            const before = JSON.parse(JSON.stringify(editing));
+            Object.assign(editing, fields, { pairs: fresh, sent: {}, stale: [...new Set((editing.stale || []).concat(Object.keys(editing.sent || {}).filter((n) => editing.sent[n])))].filter((n) => filled.includes(n)) });
+            if (save()) { clearTimeout(draftTimer); clearDraft(); location.hash = '#/wichteln/' + editing.id; toast('Gespeichert und neu ausgelost', () => { Object.assign(editing, before); save(); render(true); }); }
+          } else {
+            const g = Object.assign({ id: uid('g'), pairs: fresh, sent: {}, created: Date.now() }, fields);
+            data.groups.push(g);
+            if (save()) { clearTimeout(draftTimer); clearDraft(); location.hash = '#/wichteln/' + g.id; }
+          }
+        };
+        openSheet('Alles richtig?', `<dl class="summary">
+          <dt>Runde</dt><dd>${esc(fields.name)}</dd>
+          <dt>Bescherung</dt><dd>${fields.date ? esc(fmtDate(fields.date)) : 'kein Datum'}</dd>
+          <dt>Budget</dt><dd>${budget ? 'bis ' + euro(budget) : 'kein Budget'}</dd>
+          <dt>${filled.length} Personen</dt><dd>${filled.map(esc).join(', ')}</dd>
+          <dt>Ausschlüsse</dt><dd>${excl.length ? excl.map(([a, b]) => esc(a) + ' ⇄ ' + esc(b)).join(', ') : 'keine'}</dd></dl>
+          ${editing ? `<p class="card warn">Beim Speichern wird neu ausgelost.${Object.values(editing.sent || {}).some(Boolean) ? ' <strong>' + (Object.values(editing.sent).filter(Boolean).length === 1 ? 'Der bereits verschickte Link zeigt' : 'Die ' + Object.values(editing.sent).filter(Boolean).length + ' bereits verschickten Links zeigen') + ' dann weiter die alte Auslosung</strong> – schick danach allen den neuen Link.' : ''}</p>` : ''}
+          <div class="row gap wrap"><button type="button" class="btn" data-act="confirm-yes">${editing ? 'Jetzt neu auslosen' : 'Jetzt auslosen'}</button><button type="button" class="btn btn-ghost" data-act="close-sheet">Zurück zum Bearbeiten</button></div>`);
+        return;
+      }
+    }
+    showErrors('w-errors', errs, f);
+  },
+  wish: (f) => {
+    const name = f.zname.value.trim();
+    const errs = name ? [] : [{ msg: 'Trag deinen Namen ein, damit man weiß, von wem der Wunschzettel ist.', el: f.zname }];
+    const rows = [...document.querySelectorAll('#z-wishes li')];
+    const wishes = [];
+    rows.forEach((li, i) => {
+      const tEl = li.querySelector('[name=wt]'); const uEl = li.querySelector('[name=wu]');
+      const t = tEl.value.trim(); let u = uEl.value.trim();
+      if (u && !/^https?:\/\//i.test(u)) {
+        if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)) { u = 'https://' + u; uEl.value = u; }
+        else errs.push({ msg: 'Der Link bei Wunsch ' + (i + 1) + ' sieht nicht wie eine Webadresse aus (z. B. https://www.shop.de/produkt).', el: uEl });
+      }
+      if (u && !t) errs.push({ msg: 'Wunsch ' + (i + 1) + ' hat einen Link, aber noch keinen Namen.', el: tEl });
+      if (t) wishes.push({ t, u });
+    });
+    if (!wishes.length && !(draft.z_interests || []).length) errs.push({ msg: 'Trag mindestens einen Wunsch ein oder wähle aus, was du magst – sonst weiß dein Wichtel nicht weiter.', el: document.getElementById('ww-0') });
+    if (showErrors('z-errors', errs, f)) return;
+    const wasEdit = !!data.wish;
+    data.wish = { v: 1, at: localIso(), n: name, w: wishes, i: (draft.z_interests || []).slice(), x: (draft.z_noGos || []).slice(), s: { k: f.zsize.value.trim(), sh: f.zshoe.value.trim() }, m: f.znote.value.trim() };
+    if (save()) { clearTimeout(draftTimer); clearDraft(); wishShareSheet(wasEdit); }
+  },
+  person: (f) => {
+    const name = f.name.value.trim();
+    const errs = [];
+    if (!name) errs.push({ msg: 'Gib einen Namen ein.', el: f.name });
+    else if (data.people.some((x) => x.id !== f.dataset.id && x.name.trim().toLowerCase() === name.toLowerCase())) errs.push({ msg: '„' + name + '“ gibt es schon in deiner Liste. Ergänze z. B. den Nachnamen oder öffne die vorhandene Person.', el: f.name });
+    const bd = f.bd.value; const bm = f.bm.value; const by = f.by.value;
+    const bdErr = document.getElementById('bd-err');
+    if ((bd && bm === '') || (!bd && bm !== '')) errs.push({ msg: (bdErr && bdErr.textContent) || 'Wähle beim Geburtstag Tag und Monat aus – oder lass beides leer.', el: bd ? f.bm : f.bd });
+    if (bdErr) bdErr.textContent = '';
+    if (by && !bd && bm === '') errs.push({ msg: 'Du hast ein Geburtsjahr eingetragen – wähle auch Tag und Monat aus, sonst können wir den Geburtstag nicht speichern. Oder lass das Jahr leer.', el: f.bd });
+    if (f.budget.value !== '' && !(Number(f.budget.value) >= 1)) errs.push({ msg: 'Das Budget muss mindestens 1 € sein – oder lass das Feld leer.', el: f.budget });
+    if (by && (Number(by) < 1900 || Number(by) > today().getFullYear())) errs.push({ msg: 'Bitte ein Geburtsjahr zwischen 1900 und ' + today().getFullYear() + ' eingeben – oder das Feld leer lassen.', el: f.by });
+    if (bd && bm !== '') { const yy = Number(by) || 2000; const dt = new Date(yy, Number(bm), Number(bd)); if (dt.getMonth() !== Number(bm)) errs.push({ msg: 'Diesen Tag gibt es in dem Monat nicht.', el: f.bd }); }
+    if (showErrors('p-errors', errs, f)) return;
+    const pad = (n) => String(n).padStart(2, '0');
+    const birthday = bd && bm !== '' ? (by ? by : '0000') + '-' + pad(Number(bm) + 1) + '-' + pad(Number(bd)) : '';
+    const fields = { name, relation: f.relation.value.trim(), birthday, interests: (draft.p_interests || []).slice(), noGos: (draft.p_noGos || []).slice(), budget: f.budget.value, notes: f.notes.value.trim() };
+    let p = person(f.dataset.id);
+    if (p) Object.assign(p, fields); else { p = normPerson(fields); data.people.push(p); }
+    if (save()) { clearTimeout(draftTimer); clearDraft(); location.hash = '#/menschen/' + p.id; toast('Gespeichert'); }
+  },
+  idea: (f) => {
+    const title = f.title.value.trim(); if (!title) { setFieldError(f.title, 'Tippe zuerst eine Idee ein.'); f.title.focus(); return; }
+    const p = person(f.dataset.p); p.ideas.unshift({ id: uid('i'), title, status: 'idee', url: '', price: '' });
+    save(); render(true); toast('Idee hinzugefügt'); const inp = document.getElementById('i-new'); if (inp) inp.focus();
+  },
+  'save-new': (f) => {
+    const name = f.name.value.trim(); if (!name) { setFieldError(f.name, 'Bitte gib einen Namen ein.'); f.name.focus(); return; }
+    const existing = data.people.find((x) => x.name.trim().toLowerCase() === name.toLowerCase());
+    if (existing) {
+      const btn0 = document.createElement('button'); btn0.dataset.p = existing.id; actions['save-to'](btn0);
+      toast('„' + existing.name + '“ gab es schon – die Idee ist dort gemerkt');
+      return;
+    }
+    const pf = currentPrefill();
+    const p = normPerson({ name, interests: pf.interests, noGos: pf.noGos, budget: pf.budget ? String(pf.budget) : '' }); data.people.push(p); save();
+    const btn = document.createElement('button'); btn.dataset.p = p.id; actions['save-to'](btn);
+  },
+};
+
+/* ===================== Events ===================== */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-act]');
+  if (!t || t.disabled) return;
+  const fn = actions[t.dataset.act];
+  if (fn) { e.preventDefault(); fn(t, e); if (t.dataset.act !== 'draft-discard' && t.closest(DRAFT_FORMS)) scheduleDraftSave(); }
+});
+document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest(DRAFT_FORMS)) scheduleDraftSave(); });
+document.addEventListener('change', (e) => { if (e.target.closest && e.target.closest(DRAFT_FORMS)) scheduleDraftSave(); });
+document.addEventListener('submit', (e) => {
+  const f = e.target.closest('form[data-form]');
+  if (!f) return;
+  e.preventDefault();
+  forms[f.dataset.form](f);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const t = e.target.closest('[data-enter]');
+  if (t && t.dataset.enter === 'chip-add') { e.preventDefault(); addCustomChip(t.dataset.key); return; }
+  /* Im Wichtel-Formular und im Wunschzettel löst Enter nie das Absenden aus: zum nächsten Feld springen */
+  const wf = e.target.closest('form[data-form="wichtel"], form[data-form="wish"], form[data-form="person"]');
+  if (wf && e.target.tagName === 'INPUT') {
+    e.preventDefault();
+    if (e.target.name === 'wu') {
+      const rows = [...document.querySelectorAll('#z-wishes li')]; const li = e.target.closest('li');
+      if (rows.indexOf(li) === rows.length - 1) { actions['z-add'](); return; }
+      const nextT = rows[rows.indexOf(li) + 1].querySelector('[name=wt]'); nextT.focus(); return;
+    }
+    if (e.target.name === 'pname') {
+      if (/[,;]/.test(e.target.value)) { splitNameField(e.target); return; }
+      const inputs = [...document.querySelectorAll('#w-names input')];
+      const i = inputs.indexOf(e.target);
+      if (i < inputs.length - 1) inputs[i + 1].focus(); else if (e.target.value.trim()) actions['w-add']();
+    } else {
+      const fields = [...wf.querySelectorAll('input:not([type=checkbox]), select, textarea')];
+      const next = fields[fields.indexOf(e.target) + 1]; if (next) next.focus();
+    }
+  }
+});
+/* Mehrere Namen auf einmal einfügen (getrennt durch Zeilen, Kommas oder Semikolons) */
+document.addEventListener('paste', (e) => {
+  const t = e.target;
+  if (!t || t.name !== 'pname') return;
+  const txt = (e.clipboardData || window.clipboardData).getData('text');
+  const parts = txt.split(/[\r\n,;]+/).map((x) => x.trim()).filter(Boolean);
+  if (parts.length < 2) return;
+  e.preventDefault();
+  const names = readNames(); const i = [...document.querySelectorAll('#w-names input')].indexOf(t);
+  names.splice(i, 1, ...parts);
+  const clean = names.filter((n, k) => n.trim() || k < 3);
+  document.getElementById('w-names').innerHTML = clean.map((v, k) => nameRow(k, v)).join('');
+  refreshExcl();
+  toast(parts.length + ' Namen eingefügt');
+});
+let nameTimer = null;
+function resolveFieldOnChange(e) {
+  if (submitPressing) return;
+  if (e.target.getAttribute && e.target.getAttribute('aria-invalid') === 'true') {
+    clearFieldError(e.target);
+    const f = e.target.form;
+    const box = f && f.querySelector('[id$="-errors"]');
+    if (box && e.target.id) box.querySelectorAll('li[data-for="' + e.target.id + '"]').forEach((li) => li.remove());
+    if (box && box.firstElementChild && !box.querySelector('li')) box.innerHTML = '';
+    else if (box && box.querySelector('strong')) box.querySelector('strong').textContent = 'Bitte prüfen (' + box.querySelectorAll('li').length + '):';
+  }
+}
+document.addEventListener('change', resolveFieldOnChange);
+document.addEventListener('input', (e) => {
+  if (e.target.name === 'wu' && e.target.getAttribute('aria-invalid') === 'true' && (!e.target.value.trim() || /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(e.target.value.trim()))) resolveFieldOnChange(e);
+  if (e.target.matches && e.target.matches('select') && e.target.getAttribute('aria-invalid') === 'true') {
+    resolveFieldOnChange(e);
+
+  }
+  const t = e.target.closest('[data-live]'); if (!t) return;
+  const k = t.dataset.live;
+  if (k === 'f-name') {
+    clearTimeout(nameTimer);
+    nameTimer = setTimeout(() => {
+      finder.name = t.value; updateFinder(false);
+      const match = data.people.find((p) => p.name.toLowerCase() === t.value.trim().toLowerCase());
+      document.querySelectorAll('a.chip[href^="#/finden?person="]').forEach((a) => { if (match && a.getAttribute('href').endsWith(match.id)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      const hint = document.getElementById('f-match');
+      if (hint) hint.innerHTML = match && !document.querySelector('a.chip[aria-current="true"][href$="' + match.id + '"]#x') ? `<a href="#/finden?person=${match.id}">Profil von ${esc(match.name)} übernehmen (Interessen, Budget)</a>` : '';
+    }, 250);
+  }
+  if (k === 'f-last') { finder.lastMinute = t.checked; updateFinder(false); }
+  if (k === 'w-names' && /[,;]/.test(t.value)) {
+    const done = t.value.split(/[\r\n,;]+/).map((x) => x.trim()).filter(Boolean);
+    if (done.length >= 2) { splitNameField(t); return; }
+    /* „Anna,“ → Komma heißt: weiter zum nächsten Namen */
+    t.value = done[0] || '';
+    const inputs = [...document.querySelectorAll('#w-names input')]; const i = inputs.indexOf(t);
+    if (i < inputs.length - 1) inputs[i + 1].focus(); else if (t.value) actions['w-add']();
+    return;
+  }
+  if (k === 'w-names') { clearTimeout(nameTimer); nameTimer = setTimeout(() => { draft.wExcl = readExcl(); refreshExcl(); }, 400); }
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset && t.dataset.live === 'f-last') { finder.lastMinute = t.checked; updateFinder(false); }
+  if (t.dataset && t.dataset.live === 'w-sent') {
+    const g = group(t.dataset.g); if (!g) return;
+    g.sent = Object.assign({}, g.sent, { [t.dataset.n]: t.checked }); save();
+    const id = t.closest('li') && [...document.querySelectorAll('.send-list input[type=checkbox]')].indexOf(t);
+    render(true);
+    const again = document.querySelectorAll('.send-list input[type=checkbox]')[id]; if (again) again.focus();
+    toast(t.checked ? 'Für ' + t.dataset.n + ' abgehakt' : 'Haken für ' + t.dataset.n + ' entfernt');
+  }
+  if (t.name === 'bm' && t.form) limitDays(t.form);
+  if (t.name === 'xa' || t.name === 'xb') {
+    draft.wExcl = readExcl(); const id = t.id; refreshExcl(); const again = document.getElementById(id); if (again) again.focus();
+    const filled = readNames().map((n) => n.trim()).filter(Boolean); const ex = readExcl().filter(([a, b]) => a && b && a !== b);
+    const lastSel = document.querySelector('#w-excl li:last-child select[name=xb]');
+    if (ex.length && filled.length >= 3 && !draw(filled, ex) && lastSel) setFieldError(lastSel, 'Mit diesen Ausschlüssen geht die Auslosung nicht auf. Füge eine Person hinzu oder entferne einen Ausschluss.');
+  }
+  if (t.name === 'pname' && /[,;]/.test(t.value)) splitNameField(t);
+  if (t.name === 'pname' || t.name === 'gbudget') checkWichtelInline();
+  if (t.name === 'budget' && t.form && t.form.dataset.form === 'person') checkBudget(t);
+  if (t.dataset && t.dataset.live === 'restore' && t.files && t.files[0]) {
+    const file = t.files[0];
+    file.text().then((txt) => {
+      let d; try { d = normalize(JSON.parse(txt)); } catch (err) { toast('Diese Datei ist keine Wishes-Sicherung.'); return; }
+      confirmSheet('Sicherung einspielen?', 'Deine aktuellen Daten auf diesem Gerät werden durch die Sicherung ersetzt (' + d.people.length + ' Personen, ' + d.groups.length + ' Wichtelrunden).', 'Ja, einspielen', () => {
+        const before = data; data = d; save(); render(true);
+        toast('Sicherung eingespielt', () => { data = before; save(); render(true); });
+      });
+    });
+    t.value = '';
+  }
+});
+
+/* Tippen auf den aktiven Tab: nach oben scrollen */
+document.querySelectorAll('.tabbar a').forEach((a) => a.addEventListener('click', (e) => {
+  if (a.getAttribute('aria-current') === 'page' && location.hash.split('?')[0] === a.getAttribute('href')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+}));
+
+/* Kanal merken (?src=…) für Partner-Tracking-IDs */
+try { const src = new URLSearchParams(location.search).get('src'); if (src) sessionStorage.setItem('gm-src', src.slice(0, 20)); } catch (e) { /* egal */ }
+
+render();
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+})();
