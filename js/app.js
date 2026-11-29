@@ -363,10 +363,11 @@ function ideaCard(it, ctx, opts) {
   const id = 'ix-' + (++ideaSeq);
   const thumb = it.img ? `<img class="thumb" src="${esc(it.img)}" alt="" width="44" height="44" loading="lazy" decoding="async">` : `<span class="thumb" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="${THEME_ICON[themeOf(it.category)]}"/></svg></span>`;
   return `<li class="idea${opts && opts.fresh ? ' fresh' : ''}" data-title="${esc(it.title)}">
-    <div class="idea-main"><button type="button" class="idea-open" data-act="idea-open" aria-expanded="false" aria-controls="${id}">${thumb}<span class="idea-t"><span class="idea-title">${esc(it.title)}</span><span class="idea-cat">${esc(it.category === 'Allrounder' ? 'Allrounder' : it.category)}${it.lastMinute ? ' · Last Minute' : ''}</span></span><span class="price">${euro(it.price)}</span></button>
-      <button type="button" class="heart" aria-pressed="${saved}" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-hobby="${esc(/^(Allrounder|Beliebt )/.test(it.category) ? '' : it.category)}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}">${saved ? '♥' : '♡'}</button></div>
+    <div class="idea-main"><button type="button" class="idea-open" data-act="idea-open" aria-expanded="false" aria-controls="${id}">${thumb}<span class="idea-t"><span class="idea-title">${esc(it.title)}</span><span class="idea-cat">${esc(it.category === 'Allrounder' ? 'Passt fast immer' : it.category)}${it.lastMinute ? ' · Last Minute' : ''}</span></span><span class="price">${euro(it.price)}</span></button>
+      <button type="button" class="heart" aria-pressed="${saved}" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-hobby="${esc(/^(Allrounder|Beliebt |Für )/.test(it.category) ? '' : it.category)}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}">${saved ? '♥' : '♡'}</button></div>
     <div class="idea-more" id="${id}" hidden>
       ${it.diy ? '<span class="badge">Zum Selbermachen – einfach einen Gutschein schreiben</span>' : `<a class="btn btn-small shop-btn" href="${esc(it.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige · ${esc(it.shop)}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`}
+      <button type="button" class="btn btn-ghost btn-small" data-act="idea-share" data-title="${esc(it.title)}" data-price="${esc(it.price || '')}" data-url="${esc(it.url || '')}">Idee schicken</button>
       ${opts && opts.nope ? `<button type="button" class="nope" data-act="${opts.nope}" data-title="${esc(it.title)}">Passt nicht, andere Idee</button>` : ''}
     </div>
   </li>`;
@@ -428,7 +429,7 @@ function viewHome() {
     </section>
     <div class="home-sheet">
     <div class="tiles">
-      <a class="tile tile-big t-stripes" href="#/menschen">${RIBBONS}<span class="tile-label"><strong>Wunschliste anlegen</strong><span class="small">Ideen sammeln, abhaken, teilen</span></span></a>
+      <a class="tile tile-big t-stripes" href="#/menschen">${RIBBONS}<span class="tile-label"><strong>Ideen sammeln</strong><span class="small">Für deine Menschen, abhaken, teilen</span></span></a>
       <a class="tile t-dots" href="#/finden"><span class="tile-label"><strong>Ideen finden</strong><span class="small">Nach Hobby und Budget</span></span></a>
       <a class="tile t-checks" href="#/wichteln/neu"><span class="tile-label"><strong>Wichteln</strong><span class="small">Auslosen per Link</span></span></a>
     </div>
@@ -444,13 +445,16 @@ function viewHome() {
 }
 
 /* ---------- Geschenkfinder ---------- */
-const finder = { open: '', name: '', occasion: '', gender: '', age: '', budget: 30, interests: [], noGos: [], lastMinute: false, shown: [], results: [], showNoGos: false };
+const finder = { open: '', name: '', rel: '', gender: '', age: '', budget: 30, interests: [], noGos: [], lastMinute: false, shown: [], results: [], showNoGos: false };
 function finderResults(reshuffle) {
   const exclude = new Set(reshuffle ? finder.results.map((r) => r.title) : []);
-  finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, lastMinute: finder.lastMinute, count: 20, exclude });
-  if (reshuffle && finder.results.length < 3) finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, lastMinute: finder.lastMinute, count: 20 });
+  finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 20, exclude });
+  if (reshuffle && finder.results.length < 3) finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 20 });
 }
 /* Altersgruppen: Wert, Chip-Text, Text im Personenprofil */
+const REL_GROUPS = [['partner', 'Partner/in'], ['eltern', 'Eltern']];
+/* Beziehung aus dem Profil ableiten (Freitext „Beziehung“) */
+const relGroup = (r) => (/partner|freundin\b|freund\b|ehe|frau\b|mann\b|verlobt|schatz/i.test(r || '') ? 'partner' : /mutter|vater|mama|papa|eltern|oma|opa/i.test(r || '') ? 'eltern' : '');
 const AGE_GROUPS = [['kid', 'Kind', 'Kind (bis 12)'], ['teen', 'Teen', 'Teenager (13–17)'], ['young', '18–29', '18–29 Jahre'], ['mid', '30–59', '30–59 Jahre'], ['old', '60+', '60 Jahre oder älter']];
 const AGE_SUMMARY = { kid: 'für ein Kind', teen: 'für einen Teenager', young: '18–29 Jahre', mid: '30–59 Jahre', old: 'ab 60' };
 /* Alter einer Person: aus dem Geburtsjahr, sonst die gewählte Altersspanne */
@@ -464,6 +468,7 @@ function facetData() {
   const h = draft.f_interests || []; const n = (draft.f_noGos || []).length;
   return [
     ['who', finder.name.trim() ? 'Für ' + finder.name.trim() : 'Für wen?', !!finder.name.trim()],
+    ['rel', finder.rel ? REL_GROUPS.find((r) => r[0] === finder.rel)[1] : 'Beziehung', !!finder.rel],
     ['hob', h.length ? h.slice(0, 2).join(', ') + (h.length > 2 ? ' +' + (h.length - 2) : '') : 'Hobbys', h.length > 0],
     ['budget', finder.budget ? 'bis ' + finder.budget + ' €' : 'Budget', !!finder.budget],
     ['age', finder.age ? (AGE_GROUPS.find((a) => a[0] === finder.age) || [])[1] : 'Alter', !!finder.age],
@@ -481,6 +486,7 @@ function refreshFacets(focus) {
 function finderSummary() {
   const parts = [];
   if (draft.f_interests.length) parts.push(draft.f_interests.slice(0, 3).join(', ') + (draft.f_interests.length > 3 ? ' …' : ''));
+  if (finder.rel) parts.push(finder.rel === 'partner' ? 'für Partner/in' : 'für Eltern');
   if (finder.gender) parts.push(finder.gender === 'f' ? 'für eine Frau' : 'für einen Mann');
   if (finder.age) parts.push(AGE_SUMMARY[finder.age]);
   if (finder.budget) parts.push('bis ' + finder.budget + ' €');
@@ -494,7 +500,7 @@ function finderResultsHtml(freshFrom) {
 }
 /* Mehr Ideen unten anhängen, statt die Liste zu ersetzen */
 function finderMore() {
-  const opts = { name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, lastMinute: finder.lastMinute };
+  const opts = { name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute };
   const ex = new Set(finder.results.map((r) => r.title).concat([...(finder.nope || [])]));
   const add = E.suggest(Object.assign({}, opts, { count: 10, exclude: ex }));
   const from = finder.results.length;
@@ -505,8 +511,8 @@ function finderMore() {
 function updateFinder(reshuffle) {
   finderResults(reshuffle); finder.noMore = false; finder.nope = new Set();
   refreshFacets();
-  const rb = document.getElementById('f-reset'); if (rb) rb.hidden = !(finder.name || finder.gender || finder.age || draft.f_interests.length || draft.f_noGos.length || finder.lastMinute);
-  finder.key = JSON.stringify([finder.name, finder.gender, finder.age, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute]);
+  const rb = document.getElementById('f-reset'); if (rb) rb.hidden = !(finder.name || finder.gender || finder.age || finder.rel || draft.f_interests.length || draft.f_noGos.length || finder.lastMinute);
+  finder.key = JSON.stringify([finder.name, finder.gender, finder.age, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute, finder.rel]);
   const r = document.getElementById('f-results');
   if (r) { r.innerHTML = finderResultsHtml(); savedBar(); }
   const j = document.getElementById('f-jump');
@@ -518,12 +524,13 @@ function updateFinder(reshuffle) {
 }
 function viewFinder(q) {
   if (q.reset) {
-    const prev = { name: finder.name, gender: finder.gender, age: finder.age, interests: finder.interests.slice(), noGos: finder.noGos.slice(), lastMinute: finder.lastMinute, budget: finder.budget };
-    Object.assign(finder, { name: '', gender: '', age: '', interests: [], noGos: [], lastMinute: false, budget: 30, key: '' }); history.replaceState(null, '', '#/finden');
+    const prev = { name: finder.name, gender: finder.gender, age: finder.age, rel: finder.rel, interests: finder.interests.slice(), noGos: finder.noGos.slice(), lastMinute: finder.lastMinute, budget: finder.budget };
+    Object.assign(finder, { name: '', gender: '', age: '', rel: '', interests: [], noGos: [], lastMinute: false, budget: 30, key: '' }); history.replaceState(null, '', '#/finden');
     setTimeout(() => { window.scrollTo(0, 0); const fn = document.getElementById('f-name'); if (fn) fn.focus({ preventScroll: true }); }, 0);
-    if (prev.name || prev.gender || prev.age || prev.interests.length || prev.noGos.length || prev.lastMinute) setTimeout(() => toast('Neue Suche gestartet', () => { Object.assign(finder, prev, { key: '' }); render(true); }), 0);
+    if (prev.name || prev.gender || prev.age || prev.rel || prev.interests.length || prev.noGos.length || prev.lastMinute) setTimeout(() => toast('Neue Suche gestartet', () => { Object.assign(finder, prev, { key: '' }); render(true); }), 0);
   }
   draft = { f_interests: finder.interests, f_noGos: finder.noGos };
+  if (q.rel && REL_GROUPS.some((r) => r[0] === q.rel)) { finder.rel = q.rel; history.replaceState(null, '', '#/finden'); }
   if (q.person) {
     const p = person(q.person);
     if (p) {
@@ -531,20 +538,22 @@ function viewFinder(q) {
       if (Number(p.budget)) finder.budget = Number(p.budget);
       finder.gender = p.gender || '';
       finder.age = E.ageGroup(personAge(p));
+      finder.rel = relGroup(p.relation);
       if (q.hobby) draft.f_interests = finder.interests = [q.hobby];
       finder.open = '';
     }
   }
-  const key = JSON.stringify([finder.name, finder.gender, finder.age, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute]);
+  const key = JSON.stringify([finder.name, finder.gender, finder.age, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute, finder.rel]);
   if (key !== finder.key || !finder.results.length) { finderResults(false); finder.key = key; }
   const budgetBtns = BUDGETS.map((b) => `<button type="button" class="chip" aria-pressed="${finder.budget === b}" data-act="f-budget" data-v="${b}">bis ${b} €</button>`).join('') +
     `<button type="button" class="chip" aria-pressed="${!finder.budget}" data-act="f-budget" data-v="0">egal</button>`;
   const ageBtns = AGE_GROUPS.map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.age === v}" data-act="f-age" data-v="${v}">${l}</button>`).join('');
+  const relBtns = REL_GROUPS.concat([['', 'egal']]).map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.rel === v}" data-act="f-rel" data-v="${v}">${l}</button>`).join('');
   const genderBtns = [['f', 'Frau'], ['m', 'Mann'], ['', 'egal']].map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.gender === v}" data-act="f-gender" data-v="${v}">${l}</button>`).join('');
   return {
     title: 'Geschenkfinder – Wishes',
     tab: 'finden',
-    html: `<div class="row gap wrap head-row"><h1 class="grow">Geschenk finden</h1><a class="btn btn-ghost btn-small" id="f-reset" href="#/finden?reset=1" ${finder.name || finder.gender || finder.age || finder.interests.length || finder.noGos.length || finder.lastMinute ? '' : 'hidden'}>Neue Suche</a></div>
+    html: `<div class="row gap wrap head-row"><h1 class="grow">Geschenk finden</h1><a class="btn btn-ghost btn-small" id="f-reset" href="#/finden?reset=1" ${finder.name || finder.gender || finder.age || finder.rel || finder.interests.length || finder.noGos.length || finder.lastMinute ? '' : 'hidden'}>Neue Suche</a></div>
     <div class="facets" id="f-facets" role="group" aria-label="Filter">${facetsHtml()}</div>
     <div class="finder">
       <div class="fpanel" id="fp-who" ${finder.open === 'who' ? '' : 'hidden'}>
@@ -552,6 +561,7 @@ function viewFinder(q) {
       <div class="field"><label for="f-name">${data.people.length ? 'Oder für jemand anderen' : 'Für wen?'} <span class="opt">(optional)</span></label>
         <input id="f-name" class="input" placeholder="z. B. Mama oder Jonas" value="${esc(finder.name)}" data-live="f-name" autocomplete="off"><p class="hint" id="f-match"></p></div></div>
       <div hidden>${chipGroup('f_interests', 'Was mag die Person?', '')}</div>
+      <fieldset class="fpanel field" id="fp-rel" ${finder.open === 'rel' ? '' : 'hidden'}><legend class="sr-only">Beziehung</legend><div class="chips" role="group">${relBtns}</div></fieldset>
       <fieldset class="fpanel field" id="fp-budget" ${finder.open === 'budget' ? '' : 'hidden'}><legend class="sr-only">Budget</legend><div class="chips" role="group">${budgetBtns}</div></fieldset>
       <fieldset class="fpanel field" id="fp-age" ${finder.open === 'age' ? '' : 'hidden'}><legend class="sr-only">Alter</legend><div class="chips" role="group">${ageBtns}</div></fieldset>
       <fieldset class="fpanel field" id="fp-gender" ${finder.open === 'gender' ? '' : 'hidden'}><legend class="sr-only">Geschlecht</legend><div class="chips" role="group">${genderBtns}</div></fieldset>
@@ -569,7 +579,7 @@ function viewWichtelList() {
   return {
     title: 'Wichteln online auslosen – Wishes',
     tab: 'wichteln',
-    html: `<h1>Wichteln & Wunschzettel</h1>
+    html: `<h1>Wichteln</h1>
     <p class="lead">Online auslosen, jede Person bekommt ihren eigenen Link.</p>
     ${readDrafts()['#/wichteln/neu'] ? '<div class="card soft section-s"><p>Du hast eine angefangene Wichtelrunde.</p><div class="two-btns"><a class="btn btn-small" href="#/wichteln/neu">Entwurf fortsetzen</a><button type="button" class="btn btn-ghost btn-small" data-act="draft-new">Neu beginnen</button></div></div>' : `<a class="btn wide" href="#/wichteln/neu">Neue Wichtelrunde starten</a>`}
     ${data.groups.length ? `<section class="section"><h2>Deine Runden</h2><ul class="list">${data.groups.slice().reverse().map((g) => {
@@ -581,9 +591,7 @@ function viewWichtelList() {
       <li><strong>Namen eintragen</strong>, Budget und Datum festlegen.</li>
       <li><strong>Auslosen</strong> – auf Wunsch ziehen sich Paare nicht gegenseitig.</li>
       <li><strong>Links verschicken</strong>, z. B. per WhatsApp. Jede Person deckt ihren Wichtel selbst auf und bekommt passende Geschenkideen.</li></ol></details>
-    ${data.wish ? `<section class="section card soft"><h2>Mein Wunschzettel</h2>${readDrafts()['#/wunschzettel'] ? '<p class="warn-text">Du hast ungespeicherte Änderungen – tippe auf „Bearbeiten“, um weiterzumachen.</p>' : ''}<p>${arr(data.wish.w).filter((x) => x && x.t).length} ${arr(data.wish.w).filter((x) => x && x.t).length === 1 ? 'Wunsch' : 'Wünsche'} · Stand: ${esc(fmtDate(data.wish.at) || 'unbekannt')}</p>
-      <div class="row gap wrap"><button type="button" class="btn" data-act="z-share">${canShare() ? 'Link teilen' : 'Per WhatsApp teilen'}</button><button type="button" class="btn btn-ghost" data-act="z-copy">Link kopieren</button><a class="btn btn-ghost" href="#/z/${encode(data.wish)}">Ansehen</a><a class="btn btn-ghost" href="#/wunschzettel">Bearbeiten</a></div></section>`
-    : `<a class="list-row section soft-row" href="#/wunschzettel"><span class="swatch sw-checks" aria-hidden="true"></span><span class="grow"><strong>Wunschzettel erstellen</strong><span class="muted small">Link in die Gruppe schicken, dann weiß dein Wichtel Bescheid</span></span></a>`}`,
+    <p class="hint section">Deinen eigenen Wunschzettel findest du unter <a href="#/menschen">Meine Menschen › Für mich</a>.</p>`,
   };
 }
 function nameRow(i, v) {
@@ -779,8 +787,8 @@ function viewWishEdit(q) {
   while (w.w.length < 3) w.w.push({ t: '', u: '' });
   draft = { z_interests: arr(w.i).slice(), z_noGos: arr(w.x).slice() };
   return {
-    title: (data.wish ? 'Wunschzettel bearbeiten' : 'Wunschzettel erstellen') + ' – Wishes', tab: 'wichteln',
-    html: `<p class="crumb"><a href="#/wichteln">← Wichteln & Wunschzettel</a></p><h1>${data.wish ? 'Wunschzettel bearbeiten' : 'Mein Wunschzettel'}</h1><p class="lead">${data.wish ? 'Danach bekommst du einen neuen Link.' : 'Danach bekommst du einen Link zum Teilen.'}</p>
+    title: (data.wish ? 'Wunschzettel bearbeiten' : 'Wunschzettel erstellen') + ' – Wishes', tab: 'menschen',
+    html: `<p class="crumb"><a href="#/menschen">← Meine Menschen</a></p><h1>${data.wish ? 'Wunschzettel bearbeiten' : 'Mein Wunschzettel'}</h1><p class="lead">${data.wish ? 'Danach bekommst du einen neuen Link.' : 'Danach bekommst du einen Link zum Teilen.'}</p>
     <form data-form="wish" novalidate><div id="z-errors"></div>
       <div class="field"><label for="z-name">Dein Name</label><input id="z-name" class="input" name="zname" value="${esc(w.n)}" placeholder="z. B. Anna" autocomplete="given-name"></div>
       <fieldset class="field"><legend>Meine Wünsche</legend><ol class="wish-list" id="z-wishes">${arr(w.w).map((x, i) => wishRow(i, x)).join('')}</ol>
@@ -812,16 +820,16 @@ function viewWishView(payload) {
   const own = !!(data.wish && encode(data.wish) === payload);
   const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '');
   return {
-    title: (w.l ? 'Geschenkideen für ' : 'Wunschzettel von ') + w.n + ' – Wishes', tab: w.l ? 'menschen' : 'wichteln',
+    title: (w.l ? 'Geschenkideen für ' : 'Wunschzettel von ') + w.n + ' – Wishes', tab: 'menschen',
     html: `${own ? `<div class="card soft"><p>Das ist die Vorschau deines Wunschzettels – so sehen ihn andere.</p><div class="row gap wrap"><button type="button" class="btn btn-small" data-act="z-share">${canShare() ? 'Link teilen' : 'Per WhatsApp teilen'}</button><button type="button" class="btn btn-ghost btn-small" data-act="z-copy">Link kopieren</button><a class="btn btn-ghost btn-small" href="#/wunschzettel">Bearbeiten</a></div></div>` : ''}
-    <p class="muted">${w.l ? 'Geteilte Liste' : 'Wunschzettel'}${w.at ? ' · Stand: ' + esc(fmtDate(w.at)) : ''}</p><h1>${w.l ? 'Geschenkideen für ' + esc(w.n) : esc(w.n) + ' wünscht sich …'}</h1>
-    ${wishes.length ? `<ul class="list wish-view">${wishes.map((x) => `<li class="list-row"><span class="swatch sw-dots s" aria-hidden="true"></span><span class="grow"><strong>${esc(x.t)}</strong></span>${safeUrl(x.u) ? `<a class="btn btn-ghost btn-small" href="${esc(safeUrl(x.u))}" target="_blank" rel="noopener nofollow ugc">Ansehen<span class="sr-only">: ${esc(x.t)} (öffnet neues Fenster)</span></a>` : ''}</li>`).join('')}</ul>` : '<p class="empty">Noch keine konkreten Wünsche eingetragen.</p>'}
+    <p class="muted">${w.l ? 'Geteilte Liste' : 'Wunschzettel'}${w.at ? ' · Stand: ' + esc(fmtDate(w.at)) : ''}</p><h1>${w.l ? (w.f ? 'Ideen von ' + esc(w.f) + ' für ' : 'Geschenkideen für ') + esc(w.n) : esc(w.n) + ' wünscht sich …'}</h1>
+    ${wishes.length ? `<ul class="list wish-view">${wishes.map((x) => `<li class="list-row${x.g ? ' is-bought' : ''}"><span class="swatch sw-dots s" aria-hidden="true"></span><span class="grow"><strong>${esc(x.t)}</strong>${x.g ? '<span class="small ok">Schon besorgt</span>' : ''}</span>${safeUrl(x.u) ? `<a class="btn btn-ghost btn-small" href="${esc(safeUrl(x.u))}" target="_blank" rel="noopener nofollow ugc">Ansehen<span class="sr-only">: ${esc(x.t)} (öffnet neues Fenster)</span></a>` : ''}</li>`).join('')}</ul>` : '<p class="empty">Noch keine konkreten Wünsche eingetragen.</p>'}
     ${arr(w.i).length ? `<h2 class="h3">Das mag ${esc(w.n)}</h2><p class="tags">${arr(w.i).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</p>` : ''}
     ${arr(w.x).length ? `<h2 class="h3">Bitte nicht</h2><p class="tags">${arr(w.x).map((t) => `<span class="tag tag-no">${esc(t)}</span>`).join('')}</p>` : ''}
     ${(w.s && (w.s.k || w.s.sh)) ? `<p><strong>Größen:</strong> ${w.s.k ? 'Kleidung ' + esc(w.s.k) : ''}${w.s.k && w.s.sh ? ' · ' : ''}${w.s.sh ? 'Schuhe ' + esc(w.s.sh) : ''}</p>` : ''}
     ${w.m ? `<p class="card soft">„${esc(w.m)}“</p>` : ''}
     ${sugg.length ? `<details class="section"><summary>Weitere Ideen passend zu ${esc(arr(w.i).slice(0, 3).join(', '))}</summary>${ideasList(sugg, w.n)}${adNote}</details>` : ''}
-    <p class="hint">Hat ${esc(w.n)} etwas geändert? Dann gibt es einen neuen Link – frag im Zweifel kurz nach.</p>
+    <p class="hint">${w.l ? (w.at ? 'Das ist der Stand vom ' + esc(fmtDate(w.at)) + '. ' : '') + 'Kommt etwas dazu oder wird etwas gekauft, braucht es einen neuen Link.' : 'Hat ' + esc(w.n) + ' etwas geändert? Dann gibt es einen neuen Link – frag im Zweifel kurz nach.'}</p>
     ${own ? '' : `<section class="section"><div class="row gap wrap"><button type="button" class="btn btn-ghost" data-act="z-save" data-p="${esc(payload)}">${esc(w.n)} in „Meine Menschen“ speichern</button>
       <a class="btn btn-ghost" href="#/wunschzettel">Eigenen Wunschzettel erstellen</a></div></section>`}`,
   };
@@ -829,6 +837,20 @@ function viewWishView(payload) {
 
 /* ---------- Menschen ---------- */
 let quickTarget = '';
+/* Schnelleingabe: neue Person direkt anlegen und die Idee dort notieren */
+function quickNewPerson() {
+  const inp = document.getElementById('q-np-name'); if (!inp) return;
+  const name = inp.value.trim(); if (!name) { inp.focus(); return; }
+  const title = (document.getElementById('q-new') || {}).value || '';
+  let p = data.people.find((x) => x.name.trim().toLowerCase() === name.toLowerCase());
+  const isNew = !p;
+  if (isNew) { p = normPerson({ name }); data.people.push(p); }
+  if (title.trim()) {
+    const i = newIdea({ title: title.trim() }); p.ideas.unshift(i); quickTarget = ''; save(); render(true);
+    toast(isNew ? p.name + ' angelegt, Idee notiert' : 'Auf der Liste von ' + p.name + ' notiert', () => { if (isNew) data.people = data.people.filter((x) => x !== p); else p.ideas.splice(p.ideas.indexOf(i), 1); save(); render(true); });
+  } else { quickTarget = p.id; save(); render(true); toast(isNew ? p.name + ' angelegt' : p.name + ' gewählt'); }
+  const q = document.getElementById('q-new'); if (q) q.focus();
+}
 function viewPeople() {
   const people = data.people.slice().sort((a, b) => ((nextBirthday(a) || { days: 999 }).days - (nextBirthday(b) || { days: 999 }).days));
   const cnt = (ideas) => { const n = ideas.filter((i) => i.status !== 'verschenkt').length; return n ? n + (n === 1 ? ' Idee' : ' Ideen') : 'Noch keine Ideen'; };
@@ -837,7 +859,8 @@ function viewPeople() {
     title: 'Meine Menschen – Wishes', tab: 'menschen',
     html: `<h1>Meine Menschen</h1>
     <form data-form="quick" class="quick"><label class="sr-only" for="q-new">Idee notieren</label><input id="q-new" class="input" name="title" placeholder="Idee notieren …" autocomplete="off" enterkeyhint="done" data-live="quick"><button type="submit" class="btn quick-btn" aria-label="Idee hinzufügen">+</button></form>
-    <div class="quick-who" id="q-who" hidden><span class="muted small" id="q-who-l">Für wen?</span><div class="chips" role="group" aria-labelledby="q-who-l">${[['', 'Allgemein']].concat(people.map((p) => [p.id, p.name])).map(([id, n]) => `<button type="button" class="chip chip-s" aria-pressed="${quickTarget === id}" data-act="q-target" data-v="${id}">${esc(n)}</button>`).join('')}</div></div>
+    <div class="quick-who" id="q-who" hidden><span class="muted small" id="q-who-l">Für wen?</span><div class="chips" role="group" aria-labelledby="q-who-l">${[['', 'Allgemein']].concat(people.map((p) => [p.id, p.name])).map(([id, n]) => `<button type="button" class="chip chip-s" aria-pressed="${quickTarget === id}" data-act="q-target" data-v="${id}">${esc(n)}</button>`).join('')}<button type="button" class="chip chip-s chip-add" data-act="q-newp" aria-expanded="false" aria-controls="q-np">+ Neue Person</button></div>
+      <div class="row gap q-np" id="q-np" hidden><label class="sr-only" for="q-np-name">Name der neuen Person</label><input id="q-np-name" class="input" placeholder="Name, z. B. Frank" data-enter="q-np" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" data-act="q-np-add">Anlegen</button></div></div>
     ${data.v1Imported && people.length ? '<p class="hint">Deine Daten aus der alten Wishes-Version wurden übernommen.</p>' : ''}
     <ul class="list section">
       <li><a class="list-row" href="#/menschen/${ALL}"><span class="avatar av-gift" aria-hidden="true"></span><span class="grow"><strong>Allgemein</strong><span class="muted small">${data.saved.length ? cnt(data.saved) : 'Ideen, die noch zu niemandem gehören'}</span></span></a></li>
@@ -900,8 +923,8 @@ const hostOf = (u) => { try { return new URL(/^https?:\/\//i.test(u) ? u : 'http
 const hrefOf = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
 function listRow(l, i) {
   const o = listState.open === i.id;
-  const meta = `${i.hobby ? `<span class="mtag m-hob">${esc(i.hobby)}</span>` : ''}${Number(i.price) ? `<span class="mtag">${euro(i.price)}</span>` : ''}${i.url ? `<span class="mtag m-link">Link${hostOf(i.url) ? ' · ' + esc(hostOf(i.url)) : ''}</span>` : '<span class="mtag m-idea">Nur Idee</span>'}${i.status !== 'idee' ? `<span class="mtag m-${i.status}">${STATUS[i.status]}</span>` : ''}`;
-  const next = { idee: 'gekauft', gekauft: 'verschenkt', verschenkt: 'idee' }[i.status] || 'gekauft';
+  const meta = `${i.hobby ? `<span class="mtag m-hob">${esc(i.hobby)}</span>` : ''}${Number(i.price) ? `<span class="mtag">${euro(i.price)}</span>` : ''}${i.url ? `<span class="mtag m-link">Link${hostOf(i.url) ? ' · ' + esc(hostOf(i.url)) : ''}</span>` : ''}${i.status !== 'idee' ? `<span class="mtag m-${i.status}">${STATUS[i.status]}</span>` : ''}`;
+  const next = i.status === 'gekauft' ? 'idee' : 'gekauft';
   return `<li class="li-row${o ? ' is-open' : ''}${i.status === 'verschenkt' ? ' is-given' : ''}">
     <div class="li-head"><button type="button" class="st-btn st-${i.status}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${next}" aria-label="${esc(i.title)}: ${STATUS[i.status]}. Tippen für ${STATUS[next]}">${{ idee: '', gekauft: '✓', verschenkt: '♥' }[i.status] || ''}</button>
       <button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}"><strong class="li-title">${esc(i.title)}</strong><span class="li-meta">${meta}</span>${i.note ? `<span class="li-note">${esc(i.note)}</span>` : ''}</button></div>
@@ -915,6 +938,7 @@ function listRow(l, i) {
       <div class="row gap wrap li-actions">${i.url ? (isAffiliate(i.url)
         ? `<a class="btn btn-ghost btn-small shop-btn" href="${esc(hrefOf(i.url))}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`
         : `<a class="btn btn-ghost btn-small" href="${esc(hrefOf(i.url))}" target="_blank" rel="noopener nofollow">Link öffnen<span class="sr-only"> (öffnet neues Fenster)</span></a>`) : ''}
+        <button type="button" class="btn btn-ghost btn-small" data-act="idea-share" data-title="${esc(i.title)}" data-price="${esc(i.price || '')}" data-url="${esc(i.url ? hrefOf(i.url) : '')}">Idee schicken</button>
         <button type="button" class="btn btn-ghost btn-small danger" data-act="li-del" data-l="${l.id}" data-i="${i.id}">Löschen</button><span class="grow"></span><button type="submit" class="btn btn-small">Fertig</button></div>
     </form>` : ''}</li>`;
 }
@@ -923,7 +947,7 @@ function viewPerson(id) {
   if (!l) return viewNotFound('Diese Liste gibt es nicht (mehr).');
   if (listState.id !== l.id) Object.assign(listState, { id: l.id, filter: '', open: '' });
   const p = l.p; const nb = p ? nextBirthday(p) : null;
-  const hobbies = [...new Set((p ? p.interests : []).concat(l.ideas.map((i) => i.hobby)).filter(Boolean))];
+  const hobbies = [...new Set(l.ideas.map((i) => i.hobby).filter(Boolean))];
   if (listState.filter && !hobbies.includes(listState.filter)) listState.filter = '';
   const f = listState.filter;
   const shown = l.ideas.filter((i) => !f || i.hobby === f);
@@ -945,7 +969,7 @@ function viewPerson(id) {
       ${p.notes ? `<p><strong>Notizen:</strong> ${esc(p.notes)}</p>` : ''}
       <div class="row gap wrap"><a class="btn btn-ghost btn-small" href="#/menschen/${p.id}/bearbeiten">Bearbeiten</a>${nb ? `<button type="button" class="btn btn-ghost btn-small" data-act="ics-one" data-p="${p.id}">Geburtstag in Kalender</button>` : ''}</div>
     </div></details>` : ''}
-    ${hobbies.length ? `<div class="chips hob-filter" role="group" aria-label="Nach Hobby filtern"><button type="button" class="chip chip-s" aria-pressed="${!f}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${f === h}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}<span class="chip-n">${l.ideas.filter((i) => i.hobby === h).length}</span></button>`).join('')}</div>` : ''}
+    ${hobbies.length >= 2 || f ? `<div class="chips hob-filter" role="group" aria-label="Nach Hobby filtern"><button type="button" class="chip chip-s" aria-pressed="${!f}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${f === h}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}<span class="chip-n">${l.ideas.filter((i) => i.hobby === h).length}</span></button>`).join('')}</div>` : ''}
     <form data-form="idea" data-l="${l.id}" class="quick"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="${l.all ? 'Idee notieren …' : 'Idee für ' + esc(l.name) + (f ? ' (' + esc(f) + ')' : '') + ' …'}" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="Idee hinzufügen">+</button></form>
     ${active.length ? `<ul class="li-list">${active.map((i) => listRow(l, i)).join('')}</ul>` : `<p class="empty">${f ? 'Noch keine Idee zu ' + esc(f) + '.' : 'Noch leer. Tipp oben eine Idee ein oder lass dir welche vorschlagen.'}</p>`}
     <a class="find-more" href="#/finden${p ? '?person=' + p.id + (f ? '&hobby=' + encodeURIComponent(f) : '') : '?reset=1'}">${l.all ? 'Ideen finden' : (f ? esc(f) + '-Ideen für ' : 'Ideen für ') + esc(l.name) + ' finden'}</a>
@@ -963,7 +987,7 @@ function viewHelp() {
     ['Warum steht an manchen Links „Anzeige“?', 'Das sind Partner-Links zu Shops. Kaufst du dort, erhält Wishes eine kleine Provision. Der Preis für dich bleibt gleich. So bleibt Wishes kostenlos.'],
     ['Woher kommen die Geschenkideen?', 'Aus einer handverlesenen Sammlung mit über 300 Ideen, sortiert nach Interessen, Preis und No-Gos. Die Auswahl ist regelbasiert, keine künstliche Intelligenz.'],
     ['Wie bekomme ich meine Daten auf ein neues Handy?', 'Unter „Menschen“ → „Sicherung herunterladen“. Die Datei öffnest du auf dem neuen Gerät über „Sicherung einspielen“.'],
-    ['Kann ich meinen Wunschzettel später ändern?', 'Ja. Öffne „Wunschzettel“ (über die Wichteln-Seite), ändere deine Wünsche und tippe auf „Speichern und Link teilen“. Da der Link die Wünsche selbst enthält, bekommst du dabei einen neuen Link – schick ihn einfach noch einmal in die Gruppe. Jeder Wunschzettel zeigt, von wann er ist.'],
+    ['Kann ich meinen Wunschzettel später ändern?', 'Ja. Öffne „Mein Wunschzettel“ (unter Meine Menschen › Für mich), ändere deine Wünsche und tippe auf „Speichern und Link teilen“. Da der Link die Wünsche selbst enthält, bekommst du dabei einen neuen Link – schick ihn einfach noch einmal in die Gruppe. Jeder Wunschzettel zeigt, von wann er ist.'],
     ['Was passiert mit alten Wichtel-Links nach dem Neu-Auslosen?', 'Jeder Link enthält die Person, die beschenkt wird. Alte Links lassen sich weiter öffnen, zeigen aber die alte Auslosung (mit ihrem Datum). Lost du neu aus oder änderst die Teilnehmer, ändert sich die Zuordnung – deshalb braucht jede Person dann ihren neuen Link. Wishes warnt dich vorher.'],
     ['Was bedeuten Idee, Gekauft und Verschenkt?', '„Idee“ ist ein Einfall, „Gekauft“ heißt, das Geschenk liegt bereit, und „Verschenkt“ verschiebt es in die Liste „Schon verschenkt“. So schenkst du nichts doppelt.'],
     ['Kann ich Wishes als App installieren?', 'Ja. Öffne das Browser-Menü und wähle „Zum Startbildschirm hinzufügen“ bzw. „App installieren“. Wishes funktioniert dann auch offline.'],
@@ -1176,6 +1200,11 @@ const actions = {
     t.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === t)));
     finder.open = ''; updateFinder(false); refreshFacets('budget');
   },
+  'f-rel': (t) => {
+    finder.rel = t.dataset.v;
+    t.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === t)));
+    finder.open = ''; updateFinder(false); refreshFacets('rel');
+  },
   'f-gender': (t) => {
     finder.gender = t.dataset.v;
     t.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === t)));
@@ -1202,7 +1231,7 @@ const actions = {
     const title = t.dataset.title; (finder.nope = finder.nope || new Set()).add(title);
     const i = finder.results.findIndex((x) => x.title === title); if (i < 0) return;
     const ex = new Set(finder.results.map((x) => x.title).concat([...finder.nope]));
-    const rep = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, lastMinute: finder.lastMinute, count: 1, exclude: ex });
+    const rep = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 1, exclude: ex });
     if (rep.length) finder.results.splice(i, 1, rep[0]); else finder.results.splice(i, 1);
     const r = document.getElementById('f-results'); r.innerHTML = finderResultsHtml(); savedBar();
     const li = r.querySelectorAll('.idea')[i]; if (li) { li.classList.add('fresh'); li.querySelector('.idea-open').focus(); }
@@ -1218,6 +1247,12 @@ const actions = {
     const who = ctx && data.people.find((p) => p.name.toLowerCase() === ctx);
     /* Sucht man für eine Person aus der Liste, landet die Idee direkt dort */
     if (who && !savedWhere(idea.title).length) { pendingIdea = idea; const b = document.createElement('button'); b.dataset.p = who.id; actions['save-to'](b); return; }
+    /* Noch keine Personen: direkt in „Allgemein“ merken, zuordnen geht über den Hinweis */
+    if (!data.people.length && !savedWhere(idea.title).length) {
+      const sv = newIdea({ id: uid('s'), title: idea.title, price: idea.price, url: idea.url, hobby: idea.hobby || '' }); data.saved.unshift(sv); save(); refreshSaveButtons(idea.title);
+      toast('Gemerkt in „Allgemein“', { label: 'Person zuordnen', fn: () => { if (data.saved.includes(sv)) saveIdeaSheet(Object.assign({}, sv, { savedId: sv.id }), t.dataset.ctx); } });
+      return;
+    }
     saveIdeaSheet(idea, t.dataset.ctx);
   },
   'save-to': (t) => {
@@ -1347,7 +1382,7 @@ const actions = {
   'z-save': (t) => {
     const w = decode(t.dataset.p); if (!w) return;
     const exists = data.people.find((p) => p.name.toLowerCase() === w.n.toLowerCase());
-    const wishes = arr(w.w).filter((x) => x && x.t).map((x) => ({ id: uid('i'), title: x.t, url: /^https?:\/\//i.test(x.u || '') ? x.u : '', status: 'idee', price: '' }));
+    const wishes = arr(w.w).filter((x) => x && x.t).map((x) => ({ id: uid('i'), title: x.t, url: /^https?:\/\//i.test(x.u || '') ? x.u : '', status: x.g ? 'gekauft' : 'idee', price: '' }));
     if (exists) {
       const titles = new Set(exists.ideas.map((i) => i.title.toLowerCase()));
       exists.ideas.push(...wishes.filter((x) => !titles.has(x.title.toLowerCase())));
@@ -1363,6 +1398,18 @@ const actions = {
     quickTarget = t.dataset.v;
     t.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === t)));
     const inp = document.getElementById('q-new'); if (inp) inp.focus();
+  },
+  'q-newp': (t) => {
+    const box = document.getElementById('q-np'); if (!box) return;
+    box.hidden = !box.hidden; t.setAttribute('aria-expanded', String(!box.hidden));
+    if (!box.hidden) document.getElementById('q-np-name').focus();
+  },
+  'q-np-add': () => quickNewPerson(),
+  'idea-share': async (t) => {
+    const d = t.dataset; const url = d.url || base();
+    const text = '🎁 Wie wäre das: ' + d.title + (Number(d.price) ? ' (ca. ' + euro(d.price) + ')' : '') + '?';
+    if (canShare()) { await shareLink(d.title, text, url); return; }
+    const ok = await copyText(text + '\n' + url); if (ok) toast('Idee mit Link kopiert – jetzt einfügen und schicken'); else linkSheet('Idee schicken', 'Kopiere den Link und schick ihn weiter.', url, text);
   },
   'li-filter': (t) => { listState.filter = t.dataset.v; listState.open = ''; render(true); const b = document.querySelector('.hob-filter [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); },
   'li-open': (t) => {
@@ -1390,9 +1437,10 @@ const actions = {
   },
   'li-share': async (t) => {
     const l = listOf(t.dataset.l); if (!l) return;
-    const items = l.ideas.filter((i) => i.status !== 'verschenkt').map((i) => (i.url ? { t: i.title, u: hrefOf(i.url) } : { t: i.title }));
-    const u = shareUrl('z/' + encode({ n: l.all ? 'alle' : l.name, l: 1, w: items, at: localIso() }));
-    const text = '🎁 Geschenkideen' + (l.all ? '' : ' für ' + l.name) + ':';
+    const items = l.ideas.filter((i) => i.status !== 'verschenkt').map((i) => Object.assign({ t: i.title }, i.url ? { u: hrefOf(i.url) } : {}, i.status === 'gekauft' ? { g: 1 } : {}));
+    const from = data.wish && data.wish.n ? data.wish.n : '';
+    const u = shareUrl('z/' + encode(Object.assign({ n: l.all ? 'alle' : l.name, l: 1, w: items, at: localIso() }, from ? { f: from } : {})));
+    const text = '🎁 ' + (from ? 'Ideen von ' + from : 'Geschenkideen') + (l.all ? '' : ' für ' + l.name) + ':';
     if (canShare()) { if (await shareLink('Geschenkideen', text, u) === 'shared') toast('Danke fürs Teilen!'); return; }
     const ok = await copyText(u); if (ok) toast('Link zur Liste kopiert'); else linkSheet('Link zur Liste', 'Automatisches Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn selbst.', u, text);
   },
@@ -1628,6 +1676,7 @@ document.addEventListener('keydown', (e) => {
   const t = e.target.closest('[data-enter]');
   if (t && t.dataset.enter === 'chip-add') { e.preventDefault(); addCustomChip(t.dataset.key); return; }
   if (t && t.dataset.enter === 'pick-add') { e.preventDefault(); pickAdd(); return; }
+  if (t && t.dataset.enter === 'q-np') { e.preventDefault(); quickNewPerson(); return; }
   /* Im Wichtel-Formular und im Wunschzettel löst Enter nie das Absenden aus: zum nächsten Feld springen */
   const wf = e.target.closest('form[data-form="wichtel"], form[data-form="wish"], form[data-form="person"]');
   if (wf && e.target.tagName === 'INPUT') {
