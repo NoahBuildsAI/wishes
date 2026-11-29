@@ -422,3 +422,56 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .upcoming .count { width: 46px; height: 46px; border-radius: 12px; }
 .upcoming .count b { font-size: 1.2rem; }
 .upcoming .list-row { gap: 12px; }
+
+/* ===== Anlässe pro Person ===== */
+.find-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin: -2px 0 14px; }
+.find-btn::before { content: '✨ '; }
+.occs { display: grid; gap: 8px; margin: 0 0 6px; }
+.occ { background: var(--soft); border-radius: var(--radius); }
+.occ-empty { background: #ffe4dc; }
+.occ-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: var(--radius); }
+.dtile { flex: none; width: 46px; border: 2px solid var(--accent); border-radius: 10px; overflow: hidden; text-align: center; line-height: 1; background: var(--surface); }
+.dtile b { display: block; font-size: 1.15rem; padding: 5px 0 3px; }
+.dtile span { display: block; background: var(--accent); color: #fff; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 0; }
+.occ-t { flex: 1; min-width: 0; display: grid; }
+.occ-t strong { font-size: 1.05rem; }
+.occ-badge { flex: none; font-size: .78rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); white-space: nowrap; }
+.occ-badge.none { background: var(--tomato); border-color: var(--tomato); color: var(--deep); }
+.occ-chev { flex: none; font-weight: 800; color: var(--accent); transition: transform .15s; }
+.occ-h[aria-expanded="true"] .occ-chev { transform: rotate(90deg); }
+.occ-b { padding: 0 12px 12px; display: grid; gap: 8px; }
+.occ-b .li-row { background: var(--surface); }
+.occ-bar { height: 8px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
+.occ-bar i { display: block; height: 100%; background: var(--butter); }
+.occ-bar.over i { background: var(--tomato); }
+.occ-bartxt { display: flex; justify-content: space-between; gap: 8px; margin: -4px 0 0; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.occ-none { margin: 0; }
+.occ-find { font-weight: 700; font-size: .92rem; color: var(--accent); }
+.occ-find::before { content: '✨ '; }
+.occ-q { flex: none; align-self: center; min-height: 32px; padding: 2px 10px; border: 1.5px dashed var(--line); border-radius: 999px; background: none; color: var(--accent); font: 600 .78rem var(--font); cursor: pointer; white-space: nowrap; }
+.li-sec { margin-top: 18px; }
+.mtag.m-occ { background: var(--pink); }
+.follow { margin-top: 16px; padding: 12px; border-radius: var(--radius); background: var(--butter); }
+.follow .h-small { color: var(--deep); }
+.follow-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.follow-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--surface); }
+.follow-row .grow { display: grid; min-width: 0; }
+/* Formular */
+.occ-form { display: grid; gap: 8px; }
+.orow { border: 2px solid var(--border); border-radius: 16px; padding: 10px 12px; display: grid; gap: 8px; }
+.orow.on { border-color: var(--accent); background: var(--soft); }
+.orow-top { display: flex; align-items: center; gap: 10px; margin: 0; min-height: 32px; cursor: pointer; }
+p.orow-top { cursor: default; }
+.orow .row { align-items: center; }
+.orow select.input { width: auto; flex: 1 1 80px; }
+.input-year { flex: 1 1 80px; width: auto; }
+.occ-budget { flex: 1 1 120px; }
+.occ-budget .input { width: 100%; }
+.tog { appearance: none; -webkit-appearance: none; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 99px; background: var(--border); position: relative; cursor: pointer; transition: background .15s; }
+.tog::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .15s; }
+.tog:checked { background: var(--accent); }
+.tog:checked::after { left: 23px; }
+@media (prefers-reduced-motion: reduce) { .tog, .tog::after, .occ-chev { transition: none; } }
+.person-head .grow { min-width: 0; }
+.person-head h1 { overflow-wrap: anywhere; }
+.occ-budget { max-width: 170px; }
