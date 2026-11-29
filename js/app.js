@@ -971,10 +971,35 @@ function askPick() {
   const l = listOf(pk.l); const i = l && l.ideas.find((x) => x.id === pk.i); if (!i) return;
   const info = E.linkInfo(i.url); if (!info || info.kind !== 'search') return;
   openSheet('Was Passendes gefunden?', `<p>Hast du ein Produkt kopiert? Dann hängen wir es an „${esc(i.title)}“.</p>
-    <div class="row gap wrap"><button type="button" class="btn grow" data-act="li-paste" data-l="${l.id}" data-i="${i.id}">Link einfügen</button><button type="button" class="btn btn-ghost" data-act="close-sheet">Später</button></div>
-    <p class="hint">Im Shop: Teilen › Link kopieren. Dann hier tippen.</p>`);
+    <label for="pick-url" class="label-like">Produktlink</label>
+    <div class="row gap"><input id="pick-url" class="input grow" type="url" inputmode="url" enterkeyhint="done" placeholder="Link hier einfügen" data-enter="pick-url" data-l="${l.id}" data-i="${i.id}" autocomplete="off"><button type="button" class="btn" data-act="li-pick-save" data-l="${l.id}" data-i="${i.id}">Übernehmen</button></div>
+    <p class="hint">Im Shop: Teilen › Link kopieren. Dann hier einfügen.</p>
+    <div class="row gap wrap">${canReadClip() ? `<button type="button" class="btn btn-ghost btn-small" data-act="li-paste" data-l="${l.id}" data-i="${i.id}">Aus Zwischenablage holen</button>` : ''}<button type="button" class="btn btn-ghost btn-small" data-act="close-sheet">Später</button></div>`);
+  const inp = document.getElementById('pick-url'); if (inp) inp.focus();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pendingPick) setTimeout(askPick, 300); });
+const canReadClip = () => !!(navigator.clipboard && navigator.clipboard.readText);
+/* Gefundenen Link an die Idee hängen. Liefert false, wenn im Text kein Link steckt. */
+function applyPicked(lId, iId, text) {
+  const l = listOf(lId); const i = l && l.ideas.find((x) => x.id === iId); if (!i) return false;
+  const u = firstUrl(text); if (!u) return false;
+  const f = document.querySelector('form[data-form="li-edit"][data-i="' + i.id + '"]'); if (f) readIdeaForm(f, i);
+  const prev = i.url; i.url = E.productUrl(/^https?:\/\//i.test(u) ? u : 'https://' + u);
+  if (!$sheet.hidden) closeSheet();
+  save(); render(true);
+  toast('Produkt gespeichert', () => { i.url = prev; save(); render(true); });
+  return true;
+}
+/* Einfügen ins Linkfeld (Sheet oder aufgeklappte Idee) übernimmt den Link sofort */
+document.addEventListener('paste', (e) => {
+  const t = e.target;
+  if (!t || (t.id !== 'pick-url' && t.id !== 'le-url')) return;
+  const txt = (e.clipboardData && e.clipboardData.getData('text')) || '';
+  if (!firstUrl(txt)) return;
+  e.preventDefault();
+  if (t.id === 'pick-url') { applyPicked(t.dataset.l, t.dataset.i, txt); return; }
+  const f = t.closest('form'); if (f) applyPicked(f.dataset.l, f.dataset.i, txt);
+});
 function listRow(l, i) {
   const o = listState.open === i.id;
   const meta = `${i.hobby ? `<span class="mtag m-hob">${esc(i.hobby)}</span>` : ''}${Number(i.price) ? `<span class="mtag">${euro(i.price)}</span>` : ''}${i.url ? linkTag(i.url) : ''}${i.status !== 'idee' ? `<span class="mtag m-${i.status}">${STATUS[i.status]}</span>` : ''}`;
@@ -1482,20 +1507,17 @@ const actions = {
     toast('„' + i.title + '“: ' + STATUS[i.status], () => { i.status = prev; save(); render(true); });
   },
   'li-paste': async (t) => {
-    const l = listOf(t.dataset.l); const i = l && l.ideas.find((x) => x.id === t.dataset.i); if (!i) return;
     let txt = '';
-    try { txt = navigator.clipboard && navigator.clipboard.readText ? await navigator.clipboard.readText() : ''; } catch (e) { txt = ''; }
-    const u = firstUrl(txt);
-    if (!$sheet.hidden) closeSheet();
-    if (!u) {
-      listState.open = i.id; render(true);
-      const inp = document.getElementById('le-url'); if (inp) { inp.value = ''; inp.focus(); }
-      toast('Kein Link in der Zwischenablage – füge ihn hier ins Feld ein');
-      return;
-    }
-    const f = document.querySelector('form[data-form="li-edit"][data-i="' + i.id + '"]'); if (f) readIdeaForm(f, i);
-    const prev = i.url; i.url = E.productUrl(/^https?:\/\//i.test(u) ? u : 'https://' + u); save(); render(true);
-    toast('Produkt gespeichert', () => { i.url = prev; save(); render(true); });
+    try { txt = canReadClip() ? await navigator.clipboard.readText() : ''; } catch (e) { txt = ''; }
+    if (applyPicked(t.dataset.l, t.dataset.i, txt)) return;
+    /* Zwischenablage nicht lesbar (z. B. iPhone) oder kein Link darin: ins Feld einfügen lassen */
+    const inp = document.getElementById('pick-url') || (() => { listState.open = t.dataset.i; render(true); return document.getElementById('le-url'); })();
+    if (inp) { if (inp.id === 'le-url') inp.select(); inp.focus(); }
+    toast(txt ? 'In der Zwischenablage ist kein Link' : 'Lange ins Feld tippen › Einfügen');
+  },
+  'li-pick-save': (t) => {
+    const inp = document.getElementById('pick-url'); const v = inp ? inp.value : '';
+    if (!applyPicked(t.dataset.l, t.dataset.i, v)) { if (inp) inp.focus(); toast(v ? 'Das sieht nicht wie ein Link aus' : 'Füge zuerst den Link ein'); }
   },
   'li-del': (t) => {
     const l = listOf(t.dataset.l); if (!l) return;
@@ -1752,6 +1774,7 @@ document.addEventListener('keydown', (e) => {
   if (t && t.dataset.enter === 'chip-add') { e.preventDefault(); addCustomChip(t.dataset.key); return; }
   if (t && t.dataset.enter === 'pick-add') { e.preventDefault(); pickAdd(); return; }
   if (t && t.dataset.enter === 'q-np') { e.preventDefault(); quickNewPerson(); return; }
+  if (t && t.dataset.enter === 'pick-url') { e.preventDefault(); const b = document.querySelector('[data-act="li-pick-save"]'); if (b) actions['li-pick-save'](b); return; }
   /* Im Wichtel-Formular und im Wunschzettel löst Enter nie das Absenden aus: zum nächsten Feld springen */
   const wf = e.target.closest('form[data-form="wichtel"], form[data-form="wish"], form[data-form="person"]');
   if (wf && e.target.tagName === 'INPUT') {
