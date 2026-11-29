@@ -945,9 +945,36 @@ function readIdeaForm(f, i) {
 const listState = { id: '', filter: '', open: '' };
 const hostOf = (u) => { try { return new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const hrefOf = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
+const ICON_SEARCH = '<svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+const ICON_PRODUCT = '<svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
+/* Etikett: „Suche · Amazon“ (noch kein bestimmtes Produkt) oder „Produkt · Amazon“ */
+function linkTag(u) {
+  const info = E.linkInfo(u); if (!info) return '';
+  return info.kind === 'search'
+    ? `<span class="mtag m-search">${ICON_SEARCH}Suche · ${esc(info.shop)}</span>`
+    : `<span class="mtag m-link">${ICON_PRODUCT}Produkt · ${esc(info.shop)}</span>`;
+}
+/* Erster Link in einem Text (Teilen-Texte aus Shop-Apps enthalten oft Titel + Link) */
+const firstUrl = (t) => { const m = String(t || '').match(/https?:\/\/[^\s<>"']+/i) || String(t || '').match(/(?:www\.)?[\w-]+(?:\.[\w-]+)+\/[^\s<>"']*/i); return m ? m[0].replace(/[).,;]+$/, '') : ''; };
+/* Nach „Im Shop suchen“: beim Zurückkommen nachfragen, ob ein Produkt gefunden wurde */
+let pendingPick = null;
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[data-pick-i]');
+  if (a) pendingPick = { l: a.dataset.pickL, i: a.dataset.pickI, at: Date.now() };
+}, true);
+function askPick() {
+  const pk = pendingPick; pendingPick = null;
+  if (!pk || Date.now() - pk.at > 30 * 60 * 1000 || !$sheet.hidden) return;
+  const l = listOf(pk.l); const i = l && l.ideas.find((x) => x.id === pk.i); if (!i) return;
+  const info = E.linkInfo(i.url); if (!info || info.kind !== 'search') return;
+  openSheet('Was Passendes gefunden?', `<p>Hast du ein Produkt kopiert? Dann hängen wir es an „${esc(i.title)}“.</p>
+    <div class="row gap wrap"><button type="button" class="btn grow" data-act="li-paste" data-l="${l.id}" data-i="${i.id}">Link einfügen</button><button type="button" class="btn btn-ghost" data-act="close-sheet">Später</button></div>
+    <p class="hint">Im Shop: Teilen › Link kopieren. Dann hier tippen.</p>`);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pendingPick) setTimeout(askPick, 300); });
 function listRow(l, i) {
   const o = listState.open === i.id;
-  const meta = `${i.hobby ? `<span class="mtag m-hob">${esc(i.hobby)}</span>` : ''}${Number(i.price) ? `<span class="mtag">${euro(i.price)}</span>` : ''}${i.url ? `<span class="mtag m-link">Link${hostOf(i.url) ? ' · ' + esc(hostOf(i.url)) : ''}</span>` : ''}${i.status !== 'idee' ? `<span class="mtag m-${i.status}">${STATUS[i.status]}</span>` : ''}`;
+  const meta = `${i.hobby ? `<span class="mtag m-hob">${esc(i.hobby)}</span>` : ''}${Number(i.price) ? `<span class="mtag">${euro(i.price)}</span>` : ''}${i.url ? linkTag(i.url) : ''}${i.status !== 'idee' ? `<span class="mtag m-${i.status}">${STATUS[i.status]}</span>` : ''}`;
   const next = i.status === 'gekauft' ? 'idee' : 'gekauft';
   return `<li class="li-row${o ? ' is-open' : ''}${i.status === 'verschenkt' ? ' is-given' : ''}">
     <div class="li-head"><button type="button" class="st-btn st-${i.status}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${next}" aria-label="${esc(i.title)}: ${STATUS[i.status]}. Tippen für ${STATUS[next]}">${{ idee: '', gekauft: '✓', verschenkt: '♥' }[i.status] || ''}</button>
@@ -956,10 +983,15 @@ function listRow(l, i) {
       <div class="seg" role="group" aria-label="Status">${Object.keys(STATUS).map((st) => `<button type="button" class="seg-btn" aria-pressed="${i.status === st}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${st}">${STATUS[st]}</button>`).join('')}</div>
       <div class="li-grid"><div><label for="le-price">Preis</label><div class="input-unit"><input id="le-price" class="input" name="price" type="number" inputmode="numeric" min="0" value="${esc(Number(i.price) ? Math.round(Number(i.price)) : '')}" placeholder="z. B. 30"><span>€</span></div></div>
         <div><label for="le-hobby">Hobby</label><input id="le-hobby" class="input" name="hobby" list="le-hobbys" value="${esc(i.hobby || '')}" placeholder="z. B. Garten" autocomplete="off"><datalist id="le-hobbys">${[...new Set((l.p ? l.p.interests : []).concat(E.ALL_INTERESTS))].map((h) => `<option value="${esc(h)}">`).join('')}</datalist></div></div>
+      ${(E.linkInfo(i.url) || {}).kind === 'search' ? `<div class="pick-box"><p class="pick-t">Noch kein bestimmtes Produkt</p><p class="hint">Such dir eins aus und füge den Link ein. Dann landet ihr später genau dort.</p>
+        <div class="row gap wrap">${isAffiliate(i.url)
+          ? `<a class="btn btn-ghost btn-small shop-btn" href="${esc(hrefOf(i.url))}" target="_blank" rel="sponsored noopener" data-pick-l="${l.id}" data-pick-i="${i.id}"><span>Bei ${esc(E.linkInfo(i.url).shop)} suchen</span><span class="ad-in">Anzeige</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`
+          : `<a class="btn btn-ghost btn-small" href="${esc(hrefOf(i.url))}" target="_blank" rel="noopener nofollow" data-pick-l="${l.id}" data-pick-i="${i.id}">Bei ${esc(E.linkInfo(i.url).shop)} suchen<span class="sr-only"> (öffnet neues Fenster)</span></a>`}
+          <button type="button" class="btn btn-small" data-act="li-paste" data-l="${l.id}" data-i="${i.id}">Link einfügen</button></div></div>` : ''}
       <div><label for="le-url">Link zum Produkt</label><input id="le-url" class="input" name="url" type="url" inputmode="url" value="${esc(i.url || '')}" placeholder="Einfügen, sonst bleibt es eine Idee" autocomplete="off"></div>
       <div><label for="le-note">Notiz</label><input id="le-note" class="input" name="note" value="${esc(i.note || '')}" placeholder="z. B. Größe, Farbe, wo gesehen" autocomplete="off"></div>
       ${data.people.filter((p) => p.id !== l.id).length ? `<div><p class="label-like" id="le-move-l">${l.all ? 'Für wen?' : 'Verschieben zu'}</p><div class="chips" role="group" aria-labelledby="le-move-l">${(l.all ? [] : [[ALL, 'Allgemein']]).concat(data.people.filter((p) => p.id !== l.id).map((p) => [p.id, p.name])).map(([id, n]) => `<button type="button" class="chip chip-s" data-act="li-move" data-l="${l.id}" data-i="${i.id}" data-to="${id}">${esc(n)}</button>`).join('')}</div></div>` : ''}
-      <div class="row gap wrap li-actions">${i.url ? (isAffiliate(i.url)
+      <div class="row gap wrap li-actions">${i.url && (E.linkInfo(i.url) || {}).kind !== 'search' ? (isAffiliate(i.url)
         ? `<a class="btn btn-ghost btn-small shop-btn" href="${esc(hrefOf(i.url))}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`
         : `<a class="btn btn-ghost btn-small" href="${esc(hrefOf(i.url))}" target="_blank" rel="noopener nofollow">Link öffnen<span class="sr-only"> (öffnet neues Fenster)</span></a>`) : ''}
         <button type="button" class="btn btn-ghost btn-small" data-act="idea-share" data-title="${esc(i.title)}" data-price="${esc(i.price || '')}" data-url="${esc(i.url ? hrefOf(i.url) : '')}">Idee schicken</button>
@@ -1445,6 +1477,22 @@ const actions = {
     const f = t.closest('form'); if (f) readIdeaForm(f, i);
     const prev = i.status; i.status = t.dataset.s; save(); render(true);
     toast('„' + i.title + '“: ' + STATUS[i.status], () => { i.status = prev; save(); render(true); });
+  },
+  'li-paste': async (t) => {
+    const l = listOf(t.dataset.l); const i = l && l.ideas.find((x) => x.id === t.dataset.i); if (!i) return;
+    let txt = '';
+    try { txt = navigator.clipboard && navigator.clipboard.readText ? await navigator.clipboard.readText() : ''; } catch (e) { txt = ''; }
+    const u = firstUrl(txt);
+    if (!$sheet.hidden) closeSheet();
+    if (!u) {
+      listState.open = i.id; render(true);
+      const inp = document.getElementById('le-url'); if (inp) { inp.value = ''; inp.focus(); }
+      toast('Kein Link in der Zwischenablage – füge ihn hier ins Feld ein');
+      return;
+    }
+    const f = document.querySelector('form[data-form="li-edit"][data-i="' + i.id + '"]'); if (f) readIdeaForm(f, i);
+    const prev = i.url; i.url = E.productUrl(/^https?:\/\//i.test(u) ? u : 'https://' + u); save(); render(true);
+    toast('Produkt gespeichert', () => { i.url = prev; save(); render(true); });
   },
   'li-del': (t) => {
     const l = listOf(t.dataset.l); if (!l) return;
