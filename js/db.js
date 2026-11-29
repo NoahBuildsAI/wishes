@@ -14,7 +14,7 @@ const INTEREST_EXTRA = [
   'Angeln', 'Reiten', 'Tanzen', 'Camping', 'DIY & Handwerk', 'Nähen & Stricken', 'Malen & Zeichnen', 'Töpfern',
   'Zimmerpflanzen', 'Brettspiele', 'Lego & Modellbau', 'Filme & Serien', 'Anime & Manga', 'Haustiere',
   'Autos & Motorrad', 'Astronomie', 'Theater & Kultur', 'Beauty & Kosmetik', 'Meditation & Achtsamkeit',
-  'Sprachen lernen', 'Geschichte', 'Schreiben', 'Programmieren', 'Kunst',
+  'Sprachen lernen', 'Geschichte', 'Schreiben', 'Programmieren', 'Kunst', 'Smarthome',
 ];
 
 /* Verben für die Begründungen: „weil sie gerne …“ */
@@ -33,13 +33,15 @@ const INTEREST_VERB = {
   'Autos & Motorrad': 'Benzin im Blut hat', Astronomie: 'die Sterne beobachtet', 'Theater & Kultur': 'Kultur liebt',
   'Beauty & Kosmetik': 'sich gerne pflegt', 'Meditation & Achtsamkeit': 'meditiert',
   'Sprachen lernen': 'Sprachen lernt', Geschichte: 'sich für Geschichte begeistert', Schreiben: 'schreibt',
-  Programmieren: 'programmiert', Kunst: 'Kunst liebt',
+  Programmieren: 'programmiert', Kunst: 'Kunst liebt', Smarthome: 'das Zuhause smart macht',
 };
 
 /* Gewichtung der Interessen-Vorschläge nach Alter/Geschlecht (dezent) */
 const INTEREST_AFFINITY = {
   Gaming: { young: 1.5, old: 0.15, m: 1.2, f: 0.85 },
   Technik: { young: 1.2, old: 0.6, m: 1.2, f: 0.9 },
+  Smarthome: { old: 0.7, m: 1.15 },
+  Wein: { old: 1.2 }, 'Theater & Kultur': { old: 1.3 }, Brettspiele: { young: 1.15 }, 'Lego & Modellbau': { young: 1.2 },
   Garten: { young: 0.6, old: 1.5 },
   Wellness: { f: 1.3, m: 0.8 },
   Mode: { f: 1.3, m: 0.85 },
@@ -193,6 +195,20 @@ const GIFT_POOL = {
     { title: 'Smarte Glühbirnen, 3er-Set', price: 35 }, { title: 'Kabel-Organizer-Set', price: 14 },
     { title: 'Mini-Beamer', price: 129 }, { title: 'Streaming-Stick 4K', price: 39 },
     { title: 'Bluetooth-Tracker für Schlüssel', price: 25 }, { title: 'Smarte Wetterstation', price: 55 },
+  ],
+  Smarthome: [
+    { title: 'Smarte Steckdosen, 4er-Set', price: 30 }, { title: 'Smarter Lautsprecher mit Sprachassistent', price: 55 },
+    { title: 'Smarte LED-Lampen mit Farbwechsel, 3er-Set', price: 35 }, { title: 'LED-Lichtstreifen mit App-Steuerung', price: 25 },
+    { title: 'Smarter Heizkörper-Thermostat', price: 45 }, { title: 'Smarte Video-Türklingel', price: 89 },
+    { title: 'Bewegungsmelder fürs Smarthome', price: 25 }, { title: 'Tür- und Fenstersensoren, 2er-Set', price: 28 },
+    { title: 'Smarter Funk-Lichtschalter', price: 20 }, { title: 'Smartes Display mit Sprachassistent', price: 95 },
+    { title: 'Saugroboter', price: 229 }, { title: 'Smarter Rauchmelder', price: 49 },
+    { title: 'Smarte Innenkamera', price: 35 }, { title: 'Smarte Wetterstation mit App', price: 79 },
+    { title: 'Smarthome-Zentrale mit Zigbee und Matter', price: 69 }, { title: 'Smartes Bewässerungssystem für Balkon und Garten', price: 65 },
+    { title: 'Luftqualitäts-Sensor mit CO₂-Anzeige', price: 59 }, { title: 'Smarter Rollladen-Schalter', price: 39 },
+    { title: 'Smartes Türschloss zum Nachrüsten', price: 149 }, { title: 'Infrarot-Fernbedienung fürs Smarthome', price: 22 },
+    { title: 'Smarter Tastendruck-Roboter', price: 30 }, { title: 'Wassermelder mit App-Alarm', price: 24 },
+    { title: 'Mini-PC für Home Assistant', price: 119 }, { title: 'Buch: Smarthome für Einsteiger', price: 25 },
   ],
   Mode: [
     { title: 'Seidenschal', price: 45 }, { title: 'Ledergürtel', price: 35 },
@@ -609,7 +625,7 @@ const ASSOCIATIONS = [
   { category: 'Brettspiele', keys: ['escape', 'rätsel', 'puzzle', 'brettspiel', 'spieleabend'], ideas: [
     { title: 'Exit-Spiele-Trio', price: 36 }, { title: 'Personalisiertes Puzzle vom Foto', price: 29 },
   ] },
-  { category: 'Technik', keys: ['drohne', 'smart home', 'gadget'], ideas: [
+  { category: 'Technik', keys: ['drohne', 'gadget'], ideas: [
     { title: 'Mini-Drohne mit Kamera', price: 79 }, { title: 'Smartes Türschloss', price: 129 },
   ] },
   { category: 'Programmieren', keys: ['programmier', 'coding', 'python', 'arduino', 'entwickler'], ideas: [
@@ -667,7 +683,7 @@ const INTEREST_CATS = {
   'Sport & Draußen': ['Sport', 'Fitness', 'Laufen', 'Yoga', 'Wandern', 'Radfahren', 'Klettern', 'Fußball', 'Golf', 'Wintersport', 'Wassersport', 'Angeln', 'Reiten', 'Tanzen', 'Camping', 'Garten'],
   'Genuss': ['Kochen', 'Backen', 'Kaffee', 'Tee', 'Grillen', 'Wein', 'Bier & Craft Beer', 'Cocktails', 'Whisky & Gin'],
   'Kreativ': ['Fotografie', 'DIY & Handwerk', 'Nähen & Stricken', 'Malen & Zeichnen', 'Töpfern', 'Schreiben', 'Kunst', 'Musik'],
-  'Technik & Spiele': ['Technik', 'Gaming', 'Programmieren', 'Brettspiele', 'Lego & Modellbau', 'Autos & Motorrad', 'Astronomie'],
+  'Technik & Spiele': ['Technik', 'Smarthome', 'Gaming', 'Programmieren', 'Brettspiele', 'Lego & Modellbau', 'Autos & Motorrad', 'Astronomie'],
   'Zuhause & Wohlfühlen': ['Wellness', 'Beauty & Kosmetik', 'Mode', 'Zimmerpflanzen', 'Haustiere', 'Meditation & Achtsamkeit'],
   'Kultur & Lernen': ['Lesen', 'Reisen', 'Filme & Serien', 'Anime & Manga', 'Theater & Kultur', 'Geschichte', 'Sprachen lernen'],
 };
@@ -683,14 +699,42 @@ const INTEREST_RELATED = {
   Reiten: 'pferde tiere sport', Tanzen: 'musik bewegung party', Camping: 'draussen natur outdoor zelt reisen', Garten: 'pflanzen draussen natur blumen',
   Fotografie: 'kamera kreativ bilder reisen', 'DIY & Handwerk': 'werken basteln heimwerken kreativ werkzeug', 'Nähen & Stricken': 'handarbeit kreativ basteln mode', 'Malen & Zeichnen': 'kunst kreativ basteln',
   'Töpfern': 'keramik kreativ kunst handwerk', Schreiben: 'lesen buecher kreativ', Kunst: 'kreativ museum malen kultur', Musik: 'konzerte instrument singen hoeren party',
-  Technik: 'gadgets elektronik computer smart', Gaming: 'spiele zocken konsole computer', Programmieren: 'technik computer coding', Brettspiele: 'spiele spieleabend freunde familie',
+  Technik: 'gadgets elektronik computer smart', Smarthome: 'technik hausautomation smart home alexa licht gadgets zuhause wohnen elektronik', Gaming: 'spiele zocken konsole computer', Programmieren: 'technik computer coding', Brettspiele: 'spiele spieleabend freunde familie',
   'Lego & Modellbau': 'basteln bauen spiele', 'Autos & Motorrad': 'fahren technik motor', Astronomie: 'sterne weltall natur wissenschaft',
   Wellness: 'entspannung spa pflege beauty', 'Beauty & Kosmetik': 'pflege schminken wellness mode', Mode: 'kleidung style fashion shopping', Zimmerpflanzen: 'pflanzen garten wohnen deko',
   Haustiere: 'tiere hund katze', 'Meditation & Achtsamkeit': 'entspannung yoga ruhe wellness', Lesen: 'buecher romane schreiben', Reisen: 'urlaub unterwegs draussen kultur',
   'Filme & Serien': 'kino fernsehen netflix', 'Anime & Manga': 'japan comics filme', 'Theater & Kultur': 'kunst musik museum oper', Geschichte: 'kultur museum lernen buecher', 'Sprachen lernen': 'reisen lernen kultur',
 };
 
+/* Ideen, die in bestimmten Altersgruppen gut ankommen (werden ohne oder zusätzlich zu Hobbys eingestreut) */
+const AGE_POOL = {
+  kid: [
+    { title: 'Klemmbaustein-Set', price: 30 }, { title: 'Experimentierkasten', price: 28 }, { title: 'Hörfigur für die Hörspielbox', price: 17 },
+    { title: 'Bastelset zum Selbermachen', price: 18 }, { title: 'Kinder-Brettspiel des Jahres', price: 25 }, { title: 'Malset mit Staffelei', price: 24 },
+    { title: 'Walkie-Talkies für Kinder', price: 29 }, { title: 'Kinderbuch-Bestseller', price: 14 }, { title: 'Kugelbahn zum Bauen', price: 45 },
+    { title: 'Detektiv-Set', price: 20 }, { title: 'Stirnlampe für kleine Entdecker', price: 15 }, { title: 'Eintritt in den Kletterwald', price: 25, experience: true },
+    { title: 'Kuscheltier', price: 20 }, { title: 'Roller mit Leuchtrollen', price: 59 }, { title: 'Zoo-Tageskarte', price: 20, experience: true },
+  ],
+  teen: [
+    { title: 'Bluetooth-Kopfhörer', price: 45 }, { title: 'Guthabenkarte für den Lieblings-Store', price: 25 }, { title: 'LED-Lichtleiste fürs Zimmer', price: 20 },
+    { title: 'Sofortbildkamera', price: 79 }, { title: 'Powerbank', price: 25 }, { title: 'Kinogutschein', price: 20, experience: true },
+    { title: 'Trinkflasche zum Personalisieren', price: 22 }, { title: 'Ringlicht mit Stativ', price: 25 }, { title: 'Escape-Room-Gutschein', price: 30, experience: true },
+    { title: 'Rucksack', price: 45 }, { title: 'Skizzenbuch mit Finelinern', price: 18 }, { title: 'Trampolinpark-Gutschein', price: 20, experience: true },
+  ],
+  old: [
+    { title: 'Fotobuch mit Familienbildern', price: 35 }, { title: 'Digitaler Bilderrahmen', price: 89 }, { title: 'Kuscheldecke aus Wolle', price: 59 },
+    { title: 'Konzert- oder Theaterkarten', price: 60, experience: true }, { title: 'Gemeinsamer Ausflug mit Essen', price: 80, experience: true },
+    { title: 'Erinnerungsbuch zum Ausfüllen', price: 22 }, { title: 'Präsentkorb mit Feinkost', price: 45 }, { title: 'Vogelhaus mit Futterstation', price: 35 },
+    { title: 'Puzzle mit 1000 Teilen', price: 18 }, { title: 'Leselampe mit Klemme', price: 25 },
+  ],
+};
+/* Was für Kinder und Jugendliche nicht passt */
+const ADULT_CATS = ['Wein', 'Bier & Craft Beer', 'Cocktails', 'Whisky & Gin'];
+const ADULT_RE = 'wein|whisk|\\bgin\\b|bier|cocktail|\\bsekt|likör|\\brum\\b|spirituos|tasting|aperitif|prosecco|champagner|rennwagen|zigarr|flachmann|bar-set|shaker|korkenzieher|dekanter';
+const KID_NO_RE = 'massage|parfum|parfüm|rasier|messer|kaffee|espresso|krawatte|aktie|wellness-tag|sauna|fallschirm|bungee|büro|schreibtisch';
+
 window.GIFTMIND_DB = {
+  AGE_POOL, ADULT_CATS, ADULT_RE, KID_NO_RE,
   INTEREST_CATS, INTEREST_RELATED,
   INTEREST_OPTIONS, INTEREST_EXTRA, INTEREST_VERB, INTEREST_AFFINITY,
   NOGO_OPTIONS, NOGO_CONFLICT, NOGO_FILTERS,
