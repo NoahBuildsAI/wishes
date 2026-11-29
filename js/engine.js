@@ -5,6 +5,9 @@
 'use strict';
 
 const DB = window.GIFTMIND_DB;
+/* Themenfoto je Idee (js/images.js), bis Partner-Feeds echte Produktfotos liefern */
+const IMG = window.WISHES_IMG || {};
+const imgFor = (item) => item.img || (IMG[item.title] ? 'img/ideen/' + IMG[item.title] + '.webp' : '');
 const CFG = window.GIFTMIND_CONFIG || {};
 
 /* Erlebnisse: als Gutschein zum Ausdrucken sofort verschenkbar (Last-Minute) */
@@ -349,7 +352,7 @@ function suggest(opts) {
   const push = (item, category, reason, extra) => {
     const key = item.title.toLowerCase();
     if (seen.has(key) || o.exclude.has(item.title)) return;
-    const it = Object.assign({ title: item.title, price: item.price, category, reason, q: item.q }, item.img ? { img: item.img } : {}, extra || {});
+    const it = Object.assign({ title: item.title, price: item.price, category, reason, q: item.q }, imgFor(item) ? { img: imgFor(item) } : {}, extra || {});
     if (!fitsBudget(it.price) || blocked(bl, it)) return;
     if ((g === 'm' && ONLY_F.test(it.title)) || (g === 'f' && ONLY_M.test(it.title))) return;
     if (minor && (DB.ADULT_CATS.includes(category) || ADULT_RE.test(it.title))) return;

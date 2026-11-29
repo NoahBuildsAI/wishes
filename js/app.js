@@ -413,7 +413,7 @@ const footer = () => `<footer class="foot">
   <details class="foot-guide"><summary class="foot-title">Geschenk-Ratgeber (${HUBS.length})</summary>
   <ul class="foot-links">${HUBS.map(([s, t]) => `<li><a href="geschenke/${s}.html">${esc(t)}</a></li>`).join('')}</ul></details>
   <nav class="foot-band" aria-label="Hilfe und Rechtliches"><p class="foot-brand">wishes <span>· Geschenke ohne Stress.</span></p>
-  <p class="foot-legal"><a href="#/hilfe">Hilfe</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="werbehinweis.html">Werbehinweis</a></p></nav>
+  <p class="foot-legal"><a href="#/hilfe">Hilfe</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="werbehinweis.html">Werbehinweis</a><a href="bildnachweise.html">Bildnachweise</a></p></nav>
 </footer>`;
 
 /* ===================== Ansichten ===================== */
