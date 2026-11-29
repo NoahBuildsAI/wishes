@@ -62,6 +62,7 @@ main { display: block; max-width: 680px; min-height: calc(100vh - 64px); margin:
 .card.error ul { margin: .25rem 0 0; padding-left: 1.2rem; }
 .empty { color: var(--muted); padding: 14px 0; }
 .empty.card { text-align: center; margin-top: 1rem; }
+.f-empty p { margin: 0 0 8px; } .f-empty strong { color: var(--text); } .f-empty .quick { margin-top: 10px; } .f-empty .quick .btn { white-space: nowrap; }
 .row { display: flex; align-items: center; }
 .row.wrap { flex-wrap: wrap; }
 .gap { gap: 10px; }

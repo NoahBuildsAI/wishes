@@ -368,9 +368,21 @@ function suggest(opts) {
       .forEach((e) => push(e, e.tags[0], 'Gutschein zum Ausdrucken – heute noch verschenkbar', { experience: true, lastMinute: true }));
   }
   interests.forEach((tag) => {
-    shuffle((DB.GIFT_POOL[tag] || []).concat(CHEAP[tag] || [])).forEach((item) => push(item, tag, 'Weil ' + who + ' ' + verbFor(tag)));
-    EXPERIENCES.filter((e) => e.tags.includes(tag)).forEach((e) => push(e, tag, 'Ein Erlebnis, weil ' + who + ' ' + verbFor(tag), { experience: true, lastMinute: true }));
+    if (!DB.GIFT_POOL[tag] && !CHEAP[tag]) {
+      /* Eigenes Hobby (z. B. „Pizza“): erst Ideen, die den Begriff enthalten, dann wirklich verwandte – keine Füller */
+      const m = matchTerm(tag);
+      m.exact.forEach((item) => push(item, tag, 'Passt zu „' + tag + '“', { hit: 2, experience: !!item.tags }));
+      m.near.forEach((item) => push(item, tag, 'Passt zu „' + tag + '“', { hit: 1.5 }));
+      m.tags.forEach((rt) => {
+        shuffle((DB.GIFT_POOL[rt] || []).concat(CHEAP[rt] || [])).forEach((item) => push(item, rt, 'Verwandt mit „' + tag + '“', { hit: 1 }));
+      });
+      return;
+    }
+    shuffle((DB.GIFT_POOL[tag] || []).concat(CHEAP[tag] || [])).forEach((item) => push(item, tag, 'Weil ' + who + ' ' + verbFor(tag), { hit: 1 }));
+    EXPERIENCES.filter((e) => e.tags.includes(tag)).forEach((e) => push(e, tag, 'Ein Erlebnis, weil ' + who + ' ' + verbFor(tag), { experience: true, lastMinute: true, hit: 1 }));
   });
+  /* Hobbys gewählt, aber nichts passt: lieber keine Ideen als beliebige */
+  if (interests.length && !cands.some((c) => c.hit)) return [];
   /* Beziehung: Ideen, die zu Partner/in oder Eltern passen, kommen nach oben */
   if (DB.REL_POOL && DB.REL_POOL[o.rel]) shuffle(DB.REL_POOL[o.rel]).forEach((item) => push(item, REL_LABEL[o.rel], REL_LABEL[o.rel], Object.assign({ soft: true, relPick: true }, item.experience ? { experience: true } : {})));
   /* Alter: Ideen, die in der Altersgruppe gut ankommen (ohne Hobbys mehr davon) */
@@ -386,11 +398,13 @@ function suggest(opts) {
     EXPERIENCES.filter((e) => !interests.length || e.tags.some((t) => interests.includes(t)))
       .forEach((e) => push(e, 'Erlebnis', 'Ein Erlebnis zum Verschenken', { experience: true, soft: true }));
   }
-  shuffle(UNIVERSAL).forEach((item) => push(item, 'Allrounder', interests.length ? 'Allrounder – passt fast immer' : (max ? 'Passt fast immer – und bleibt im Budget' : 'Passt fast immer')));
+  /* Allrounder nur ohne Hobbys – mit Hobbys wirken sie wie zufällige Füller */
+  if (!interests.length) shuffle(UNIVERSAL).forEach((item) => push(item, 'Allrounder', max ? 'Passt fast immer – und bleibt im Budget' : 'Passt fast immer'));
 
   /* Ranking: Interessen zuerst, dann Nähe zum Budget (Budget gut ausschöpfen), etwas Zufall */
   const score = (it) => {
     let s = Math.random() * 0.6;
+    if (it.hit === 2) s += 3.2; else if (it.hit === 1.5) s += 2.4;
     if (it.relPick) s += interests.length ? 1.8 : 3;
     else if (it.agePick) s += interests.length ? 1.4 : 2.2;
     else if (it.soft) s += 1 + (affinity(it.category, g, ag) - 1) * 2;
@@ -423,13 +437,32 @@ const nrm = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 const catOf = (v) => Object.keys(DB.INTEREST_CATS).find((k) => DB.INTEREST_CATS[k].includes(v)) || '';
 const relWords = {};
 ALL_INTERESTS.forEach((v) => { relWords[v] = (nrm(DB.INTEREST_RELATED[v] || '') + ' ' + nrm(catOf(v))).split(/[\s&]+/).filter(Boolean); });
+/* Eigener Begriff → Ideen mit dem Begriff im Titel (exact), Schlagwort-Ideen (near) und verwandte Hobbys (tags) */
+const stem = (n) => (n.length > 5 ? n.replace(/(en|er|e|n|s)$/, '') : n);
+const ALL_ITEMS = [].concat(...Object.values(DB.GIFT_POOL), ...Object.values(CHEAP), EXPERIENCES,
+  ...DB.ASSOCIATIONS.map((a) => a.ideas), ...Object.values(DB.REL_POOL || {}), ...Object.values(DB.AGE_POOL || {}), UNIVERSAL);
+const keyHit = (keys, n) => keys.some((k) => { k = nrm(k); return k.startsWith(n) || (n.length >= 4 && n.startsWith(k)); });
+function matchTerm(q) {
+  const n = nrm(q); const out = { exact: [], near: [], tags: [] }; if (n.length < 3) return out;
+  const st = stem(n);
+  const re = new RegExp((st.length >= 4 ? '' : '(^|[^a-z])') + st.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const seen = new Set();
+  ALL_ITEMS.forEach((it) => { const k = it.title.toLowerCase(); if (!seen.has(k) && re.test(nrm(it.title + ' ' + (it.q || '')))) { seen.add(k); out.exact.push(it); } });
+  const words = n.split(/[\s,/&-]+/).filter((w) => w.length >= 3);
+  const tags = new Set();
+  DB.ASSOCIATIONS.forEach((a) => { if (words.some((w) => keyHit(a.keys, w))) { a.ideas.forEach((it) => { if (!seen.has(it.title.toLowerCase())) { seen.add(it.title.toLowerCase()); out.near.push(it); } }); tags.add(a.category); } });
+  words.forEach((w) => { const r = searchInterests(w); r.direct.concat(r.related).forEach((t) => tags.add(t)); });
+  out.tags = [...tags].filter((t) => DB.GIFT_POOL[t] || CHEAP[t]);
+  return out;
+}
 function searchInterests(q) {
   const n = nrm(q); if (!n) return { direct: [], related: [] };
   const tight = n.replace(/[\s-]/g, '');
   const a = ALL_INTERESTS.filter((v) => nrm(v).startsWith(n) || nrm(v).startsWith(tight));
   const b = ALL_INTERESTS.filter((v) => !a.includes(v) && nrm(v).includes(n));
   const direct = a.concat(b);
-  const related = n.length < 3 ? [] : ALL_INTERESTS.filter((v) => !direct.includes(v) && relWords[v].some((w) => w.startsWith(n) || (n.length >= 4 && w.length >= 4 && n.startsWith(w))));
+  const assoc = n.length < 3 ? [] : DB.ASSOCIATIONS.filter((a) => keyHit(a.keys, n)).map((a) => a.category);
+  const related = n.length < 3 ? [] : ALL_INTERESTS.filter((v) => !direct.includes(v) && (assoc.includes(v) || relWords[v].some((w) => w.startsWith(n) || (n.length >= 4 && w.length >= 4 && n.startsWith(w)))));
   return { direct, related };
 }
 
