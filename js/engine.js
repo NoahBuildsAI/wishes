@@ -157,7 +157,7 @@ function suggest(opts) {
   const push = (item, category, reason, extra) => {
     const key = item.title.toLowerCase();
     if (seen.has(key) || o.exclude.has(item.title)) return;
-    const it = Object.assign({ title: item.title, price: item.price, category, reason, q: item.q }, extra || {});
+    const it = Object.assign({ title: item.title, price: item.price, category, reason, q: item.q }, item.img ? { img: item.img } : {}, extra || {});
     if (!fitsBudget(it.price) || blocked(bl, it)) return;
     if ((g === 'm' && ONLY_F.test(it.title)) || (g === 'f' && ONLY_M.test(it.title))) return;
     seen.add(key);

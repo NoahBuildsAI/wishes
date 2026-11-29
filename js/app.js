@@ -321,24 +321,52 @@ function saveBtnLabel(title) {
 function refreshSaveButtons(title) {
   document.querySelectorAll('[data-act="save-idea"]').forEach((b) => {
     if (b.dataset.title !== title) return;
-    b.textContent = saveBtnLabel(title);
+    const on = savedWhere(title).length > 0;
+    b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-label', title + ': ' + saveBtnLabel(title));
-    b.classList.toggle('is-saved', savedWhere(title).length > 0);
+    b.textContent = on ? '♥' : '♡';
   });
+  savedBar();
 }
-function ideaCard(it, ctx) {
+/* Merkzettel-Leiste über der Ideenliste: wie viele der gezeigten Ideen schon gemerkt sind */
+function savedBar() {
+  const bar = document.getElementById('saved-bar'); if (!bar) return;
+  const titles = [...new Set([...document.querySelectorAll('.ideas [data-act="save-idea"]')].map((b) => b.dataset.title))];
+  const n = titles.filter((t) => savedWhere(t).length).length;
+  const who = data.people.find((p) => finder.name && p.name.toLowerCase() === finder.name.trim().toLowerCase());
+  bar.hidden = !n;
+  bar.innerHTML = n ? `<span aria-hidden="true">♥</span><span class="grow">${n} ${n === 1 ? 'Idee' : 'Ideen'} gemerkt</span><span class="saved-go">Ansehen →</span>` : '';
+  bar.setAttribute('href', who ? '#/menschen/' + who.id : '#/menschen');
+}
+/* Platzhalter-Bild je Thema, bis Partner-Feeds echte Produktfotos liefern */
+const THEME_ICON = {
+  'Sport & Draußen': 'M3 20l6-10 4 6 3-4 5 8z',
+  'Genuss': 'M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v7M8 21h8',
+  'Kreativ': 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7.5 11h.01M10 7h.01M15 7.5h.01',
+  'Technik & Spiele': 'M6 9h12a4 4 0 0 1 0 8l-2-2H8l-2 2a4 4 0 0 1 0-8zM8 11v4M6 13h4M16 12h.01M18 14h.01',
+  'Zuhause & Wohlfühlen': 'M3 11l9-7 9 7v9H3zM10 20v-5h4v5',
+  'Kultur & Lernen': 'M4 5h7v15H4zM13 5h7v15h-7z',
+  '': 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-4 0M12 7c2-4 6-3 4 0',
+};
+const themeOf = (cat) => Object.keys(E.INTEREST_CATS).find((k) => E.INTEREST_CATS[k].includes(cat)) || '';
+/* Kompakte Zeile: Bild bzw. Muster, Titel, Preis, ♡. Ein Tipp klappt Grund und Shop-Knopf auf */
+let ideaSeq = 0;
+function ideaCard(it, ctx, opts) {
   const saved = savedWhere(it.title).length > 0;
-  return `<li class="idea">
-    <div class="idea-top"><h3 class="idea-title">${esc(it.title)}</h3><span class="price">ca. ${euro(it.price)}</span></div>
-    <p class="muted small">${esc(it.reason)}${it.lastMinute ? ' · <span class="badge">Last Minute</span>' : ''}</p>
-    <div class="idea-actions">
+  const id = 'ix-' + (++ideaSeq);
+  const thumb = it.img ? `<img class="thumb" src="${esc(it.img)}" alt="" width="44" height="44" loading="lazy" decoding="async">` : `<span class="thumb" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="${THEME_ICON[themeOf(it.category)]}"/></svg></span>`;
+  return `<li class="idea${opts && opts.fresh ? ' fresh' : ''}" data-title="${esc(it.title)}">
+    <div class="idea-main"><button type="button" class="idea-open" data-act="idea-open" aria-expanded="false" aria-controls="${id}">${thumb}<span class="idea-t"><span class="idea-title">${esc(it.title)}</span><span class="idea-cat">${esc(it.category === 'Allrounder' ? 'Allrounder' : it.category)}${it.lastMinute ? ' · Last Minute' : ''}</span></span><span class="price">${euro(it.price)}</span></button>
+      <button type="button" class="heart" aria-pressed="${saved}" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}">${saved ? '♥' : '♡'}</button></div>
+    <div class="idea-more" id="${id}" hidden>
+      <p class="muted small">${esc(it.reason)}</p>
       ${it.diy ? '<span class="badge">Zum Selbermachen – einfach einen Gutschein schreiben</span>' : `<a class="btn btn-small shop-btn" href="${esc(it.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige · ${esc(it.shop)}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`}
-      <button type="button" class="btn btn-ghost btn-small${saved ? ' is-saved' : ''}" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}">${esc(saveBtnLabel(it.title))}</button>
+      ${opts && opts.nope ? `<button type="button" class="nope" data-act="${opts.nope}" data-title="${esc(it.title)}">Passt nicht, andere Idee</button>` : ''}
     </div>
   </li>`;
 }
-const ideasList = (items, ctx, emptyText) => (items.length
-  ? `<ul class="ideas">${items.map((i) => ideaCard(i, ctx)).join('')}</ul>`
+const ideasList = (items, ctx, emptyText, opts) => (items.length
+  ? `<ul class="ideas">${items.map((i, k) => ideaCard(i, ctx, Object.assign({}, opts, { fresh: opts && opts.freshFrom != null && k >= opts.freshFrom }))).join('')}</ul>`
   : `<p class="empty">${esc(emptyText || 'Keine passenden Ideen gefunden. Erhöhe das Budget oder entferne ein No-Go.')}</p>`);
 const adNote = '<p class="hint ad-note">Mit „Anzeige“ markierte Links sind Partner-Links: Kaufst du dort, bekommt Wishes eine kleine Provision. Für dich ändert sich der Preis nicht. <a href="werbehinweis.html">Mehr dazu</a></p>';
 
@@ -425,17 +453,28 @@ function finderSummary() {
   if (finder.budget) parts.push('bis ' + finder.budget + ' €');
   return finder.results.length + ' Ideen' + (parts.length ? ' · ' + parts.join(' · ') : '');
 }
-function finderResultsHtml() {
+function finderResultsHtml(freshFrom) {
   return `<p class="result-summary" id="f-summary">${esc(finderSummary())}</p>
-    ${ideasList(finder.results, finder.name)}
-    ${finder.results.length ? '<div class="two-btns section-s"><button type="button" class="btn btn-ghost" data-act="f-more">Andere Ideen zeigen</button><a class="btn btn-ghost" href="#/finden?reset=1">Neue Suche</a></div>' : ''}`;
+    <a class="saved-bar" id="saved-bar" href="#/menschen" hidden></a>
+    ${ideasList(finder.results, finder.name, '', { nope: 'f-nope', freshFrom })}
+    ${finder.results.length ? `${finder.noMore ? '<p class="hint center">Das waren alle passenden Ideen.</p>' : '<button type="button" class="btn btn-ghost wide" data-act="f-more">6 weitere Ideen</button>'}` : ''}`;
+}
+/* Mehr Ideen unten anhängen, statt die Liste zu ersetzen */
+function finderMore() {
+  const opts = { name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, lastMinute: finder.lastMinute };
+  const ex = new Set(finder.results.map((r) => r.title).concat([...(finder.nope || [])]));
+  const add = E.suggest(Object.assign({}, opts, { count: 6, exclude: ex }));
+  const from = finder.results.length;
+  finder.results = finder.results.concat(add);
+  if (add.length < 6) finder.noMore = true;
+  return from;
 }
 function updateFinder(reshuffle) {
-  finderResults(reshuffle);
+  finderResults(reshuffle); finder.noMore = false; finder.nope = new Set();
   const rb = document.getElementById('f-reset'); if (rb) rb.hidden = !(finder.name || finder.gender || draft.f_interests.length || draft.f_noGos.length || finder.lastMinute);
   finder.key = JSON.stringify([finder.name, finder.gender, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute]);
   const r = document.getElementById('f-results');
-  if (r) r.innerHTML = finderResultsHtml();
+  if (r) { r.innerHTML = finderResultsHtml(); savedBar(); }
   const j = document.getElementById('f-jump');
   if (j) {
     j.textContent = finder.results.length ? 'Zu deinen Ideen ↓' : 'Keine Treffer – Auswahl anpassen';
@@ -675,7 +714,7 @@ function viewReveal(payload) {
       <button type="button" class="btn wide" id="r-jump" data-act="r-jump">Zu den Ideen für ${esc(w.t)} ↓</button></section>
     <section class="section" aria-labelledby="r-h"><h2 id="r-h">Ideen für ${esc(w.t)}</h2>
       <div id="r-results" aria-live="polite">${ideasList(revealState.results, w.t)}</div>
-      <button type="button" class="btn btn-ghost wide" data-act="r-more" data-p="${esc(payload)}">Andere Ideen zeigen</button>${adNote}</section>
+      <button type="button" class="btn btn-ghost wide" data-act="r-more" data-p="${esc(payload)}">6 weitere Ideen</button>${adNote}</section>
     <section class="section card soft"><h2>Hat ${esc(w.t)} einen Wunschzettel?</h2><p>Frag in eurer Gruppe nach dem Link. Und schreib am besten auch deinen eigenen – dann weiß dein Wichtel, was dir gefällt.</p>
       <a class="btn" href="#/wunschzettel?name=${encodeURIComponent(w.f)}">Meinen Wunschzettel erstellen</a></section>
     <section class="section"><div class="row gap wrap">
@@ -1061,7 +1100,24 @@ const actions = {
     t.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === t)));
     updateFinder(false);
   },
-  'f-more': () => { updateFinder(true); toast('Neue Ideen geladen'); },
+  'f-more': () => {
+    const from = finderMore();
+    const r = document.getElementById('f-results'); r.innerHTML = finderResultsHtml(from); savedBar();
+    const first = r.querySelectorAll('.idea-open')[from];
+    if (first) first.focus(); else { const b = r.querySelector('[data-act="f-more"]') || r.querySelector('.hint.center'); if (b) b.focus && b.focus(); }
+    if (finder.results.length === from) toast('Keine weiteren Ideen – ändere Budget oder Hobbys');
+  },
+  'f-nope': (t) => {
+    const title = t.dataset.title; (finder.nope = finder.nope || new Set()).add(title);
+    const i = finder.results.findIndex((x) => x.title === title); if (i < 0) return;
+    const ex = new Set(finder.results.map((x) => x.title).concat([...finder.nope]));
+    const rep = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, lastMinute: finder.lastMinute, count: 1, exclude: ex });
+    if (rep.length) finder.results.splice(i, 1, rep[0]); else finder.results.splice(i, 1);
+    const r = document.getElementById('f-results'); r.innerHTML = finderResultsHtml(); savedBar();
+    const li = r.querySelectorAll('.idea')[i]; if (li) { li.classList.add('fresh'); li.querySelector('.idea-open').focus(); }
+    toast(rep.length ? 'Ersetzt durch „' + rep[0].title + '“' : 'Entfernt');
+  },
+  'idea-open': (t) => { const m = document.getElementById(t.getAttribute('aria-controls')); const open = t.getAttribute('aria-expanded') === 'true'; t.setAttribute('aria-expanded', String(!open)); if (m) m.hidden = open; },
   'float-jump': (t) => { const h = document.getElementById(t.dataset.target); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); h.focus({ preventScroll: true }); } },
   'r-jump': () => { const h = document.getElementById('r-h'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); h.focus({ preventScroll: true }); } },
   'f-jump': () => { const h = document.getElementById('f-res-h'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); h.focus({ preventScroll: true }); } },
@@ -1160,9 +1216,11 @@ const actions = {
   'r-more': (t) => {
     const w = decode(t.dataset.p); if (!w) return;
     const ex = new Set(revealState.results.map((r) => r.title));
-    let res = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 6, exclude: ex });
-    if (res.length < 3) res = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 6 });
-    revealState.results = res; document.getElementById('r-results').innerHTML = ideasList(res, w.t); toast('Neue Ideen geladen');
+    const add = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 6, exclude: ex });
+    const from = revealState.results.length;
+    revealState.results = revealState.results.concat(add);
+    const r = document.getElementById('r-results'); r.innerHTML = ideasList(revealState.results, w.t, '', { freshFrom: from });
+    if (add.length) r.querySelectorAll('.idea-open')[from].focus(); else { t.hidden = true; toast('Das waren alle passenden Ideen'); }
   },
   'r-save': (t) => {
     const w = decode(t.dataset.p); if (!w) return;
