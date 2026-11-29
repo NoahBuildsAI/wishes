@@ -481,3 +481,34 @@ p.orow-top { cursor: default; }
 .hob-group > .chip { justify-self: start; }
 .hob-subs { padding-left: 14px; border-left: 2px solid var(--border); margin-left: 10px; }
 .chip-sub { font-weight: 600; }
+
+/* ===== Teilen: Auswahl ===== */
+.share-form { display: grid; gap: 4px; }
+.share-form legend { font-weight: 700; margin-bottom: 6px; }
+.opt-list { display: grid; gap: 6px; }
+.opt-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 14px; cursor: pointer; }
+.opt-row:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+.opt-row input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; margin: 0; }
+.opt-row > span { display: grid; }
+.design-pick { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; }
+.design-sw { flex: none; display: grid; justify-items: center; gap: 4px; padding: 4px; border: 2px solid transparent; border-radius: 14px; background: none; font: 600 .78rem var(--font); color: var(--text); cursor: pointer; }
+.design-sw[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); }
+.wl-prev { display: block; width: 64px; height: 44px; border-radius: 10px; }
+
+/* ===== Geteilte Wunschliste: Designs ===== */
+.wl, .wl-prev { --wl-bg: var(--green); --wl-ink: #fff; --wl-accent: var(--butter); --wl-pattern: var(--stripes); --wl-pattern-size: auto; --wl-dot: var(--butter); }
+.wl { margin: 4px 0 14px; }
+.wl-band, .wl-prev { background: var(--wl-pattern), var(--wl-bg); background-size: var(--wl-pattern-size), auto; }
+.wl-band { position: relative; overflow: hidden; color: var(--wl-ink); border-radius: var(--radius); padding: 22px 18px 18px; margin-bottom: 12px; }
+.wl-band h1 { color: var(--wl-ink); margin: 0; overflow-wrap: anywhere; }
+.wl-kicker { margin: 0 0 6px; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--wl-accent); }
+.wl-meta { margin: 8px 0 0; font-size: .85rem; opacity: .9; }
+.wl-ribbon { position: absolute; top: 0; bottom: 0; right: 28px; width: 14px; background: var(--wl-accent); opacity: .9; }
+.wl-ribbon::after { content: ''; position: absolute; top: 10px; left: -11px; width: 36px; height: 20px; border: 5px solid var(--wl-accent); border-radius: 50% 50% 40% 40%; box-sizing: border-box; }
+.wl-band > :not(.wl-ribbon) { position: relative; padding-right: 44px; }
+.wl-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--wl-dot); border: 2px solid var(--wl-bg); }
+.wl-note { background: var(--soft); border-radius: 14px; padding: 10px 12px; margin: 10px 0 0; }
+.wl-weihnachten { --wl-bg: #a3182a; --wl-accent: #ffd84d; --wl-dot: #a3182a; --wl-pattern: radial-gradient(rgba(255, 255, 255, .55) 1.6px, transparent 2.2px); --wl-pattern-size: 18px 18px; }
+.wl-geburtstag { --wl-bg: #ffb8d2; --wl-ink: #0a2a20; --wl-accent: #ff5a36; --wl-dot: #ff5a36; --wl-pattern: radial-gradient(#ffd84d 2.5px, transparent 3px), radial-gradient(#0f4c3a 2px, transparent 2.6px); --wl-pattern-size: 26px 26px, 34px 34px; }
+.wl-baby { --wl-bg: #d9ecf2; --wl-ink: #0a2a20; --wl-accent: #0f4c3a; --wl-dot: #8fc3d4; --wl-pattern: radial-gradient(rgba(255, 255, 255, .9) 4px, transparent 4.6px); --wl-pattern-size: 30px 30px; }
+.wl-sterne { --wl-bg: #13204a; --wl-accent: #ffd84d; --wl-dot: #ffd84d; --wl-pattern: radial-gradient(#ffd84d 1.2px, transparent 1.8px), radial-gradient(rgba(255, 255, 255, .7) 1px, transparent 1.5px); --wl-pattern-size: 40px 40px, 23px 23px; }
