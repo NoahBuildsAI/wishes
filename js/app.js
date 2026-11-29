@@ -380,6 +380,8 @@ const THEME_ICON = {
 const themeOf = (cat) => Object.keys(E.INTEREST_CATS).find((k) => E.INTEREST_CATS[k].includes(cat)) || '';
 /* Kompakte Zeile: Bild bzw. Muster, Titel, Preis, ♡. Ein Tipp klappt Grund und Shop-Knopf auf */
 let ideaSeq = 0;
+/* Sucht man Ideen für die eigene Wunschliste, wird erst von der Liste aus geteilt */
+const forSelf = (ctx) => !!(ctx && finder.pid && selfP() && finder.pid === selfP().id && ctx === finder.pidName);
 function ideaCard(it, ctx, opts) {
   const saved = savedWhere(it.title).length > 0;
   const id = 'ix-' + (++ideaSeq);
@@ -389,7 +391,7 @@ function ideaCard(it, ctx, opts) {
       <button type="button" class="heart" aria-pressed="${saved}" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-hobby="${esc(/^(Allrounder|Beliebt |Für )/.test(it.category) ? '' : it.category)}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}">${saved ? '♥' : '♡'}</button></div>
     <div class="idea-more" id="${id}" hidden>
       ${it.diy ? '<span class="badge">Zum Selbermachen – einfach einen Gutschein schreiben</span>' : it.local ? `<a class="btn btn-small" href="${esc(it.url)}" target="_blank" rel="noopener nofollow">${esc(E.localLabel(it.shop))}<span class="sr-only"> (öffnet neues Fenster)</span></a>` : `<a class="btn btn-small shop-btn" href="${esc(it.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige · ${esc(it.shop)}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`}
-      <button type="button" class="btn btn-ghost btn-small" data-act="idea-share" data-title="${esc(it.title)}" data-price="${esc(it.price || '')}" data-url="${esc(it.url || '')}">Idee schicken</button>
+      ${forSelf(ctx) ? '' : `<button type="button" class="btn btn-ghost btn-small" data-act="idea-share" data-title="${esc(it.title)}" data-price="${esc(it.price || '')}" data-url="${esc(it.url || '')}">Idee schicken</button>`}
       ${opts && opts.nope ? `<button type="button" class="nope" data-act="${opts.nope}" data-title="${esc(it.title)}">Passt nicht, andere Idee</button>` : ''}
     </div>
   </li>`;
@@ -910,7 +912,7 @@ function viewWishView(payload) {
   return {
     title: (w.l ? 'Geschenkideen für ' : 'Wunschzettel von ') + w.n + ' – Wishes', tab: 'menschen',
     html: `${own ? `<div class="card soft"><p>Das ist die Vorschau deines Wunschzettels – so sehen ihn andere.</p><div class="row gap wrap"><button type="button" class="btn btn-small" data-act="z-share">${canShare() ? 'Link teilen' : 'Per WhatsApp teilen'}</button><button type="button" class="btn btn-ghost btn-small" data-act="z-copy">Link kopieren</button><a class="btn btn-ghost btn-small" href="#/menschen/${ME}">Bearbeiten</a></div></div>` : ''}
-    <p class="muted">${w.l ? 'Geteilte Liste' : 'Wunschzettel'}${w.at ? ' · Stand: ' + esc(fmtDate(w.at)) : ''}</p><h1>${w.l ? (w.f ? 'Ideen von ' + esc(w.f) + ' für ' : 'Geschenkideen für ') + esc(w.n) : esc(w.n) + ' wünscht sich …'}</h1>
+    <p class="muted">${w.l ? 'Geteilte Liste' : 'Wunschzettel'}${w.at ? ' · Stand: ' + esc(fmtDate(w.at)) : ''}</p><h1>${w.l ? (w.f ? 'Ideen von ' + esc(w.f) + ' für ' : 'Geschenkideen für ') + esc(w.n) + (w.o ? ' ' + esc(w.o) : '') : esc(w.n) + ' wünscht sich …'}</h1>
     ${wishes.length ? `<ul class="list wish-view">${wishes.map((x) => `<li class="list-row${x.g ? ' is-bought' : ''}"><span class="swatch sw-dots s" aria-hidden="true"></span><span class="grow"><strong>${esc(x.t)}</strong>${x.g ? '<span class="small ok">Schon besorgt</span>' : ''}</span>${safeUrl(x.u) ? `<a class="btn btn-ghost btn-small" href="${esc(safeUrl(x.u))}" target="_blank" rel="noopener nofollow ugc">Ansehen<span class="sr-only">: ${esc(x.t)} (öffnet neues Fenster)</span></a>` : ''}</li>`).join('')}</ul>` : '<p class="empty">Noch keine konkreten Wünsche eingetragen.</p>'}
     ${arr(w.i).length ? `<h2 class="h3">Das mag ${esc(w.n)}</h2><p class="tags">${arr(w.i).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</p>` : ''}
     ${arr(w.x).length ? `<h2 class="h3">Bitte nicht</h2><p class="tags">${arr(w.x).map((t) => `<span class="tag tag-no">${esc(t)}</span>`).join('')}</p>` : ''}
@@ -1696,20 +1698,34 @@ const actions = {
     const [i] = l.ideas.splice(idx, 1); to.ideas.unshift(i); listState.open = ''; save(); render(true);
     toast('„' + i.title + '“ steht jetzt bei ' + (to.all ? '„Allgemein“' : to.name), () => { const a = listOf(to.id); const b = listOf(l.id); if (!a || !b) return; a.ideas.splice(a.ideas.indexOf(i), 1); b.ideas.splice(idx, 0, i); save(); render(true); });
   },
-  'li-share': async (t) => {
+  'li-share': (t) => {
     const l = listOf(t.dataset.l); if (!l) return;
+    const act = l.ideas.filter((i) => i.status !== 'verschenkt');
+    const occs = l.p ? occList(l.p).map((x) => Object.assign(x, { n: act.filter((i) => i.occ === x.o.id).length })).filter((x) => x.n) : [];
+    if (!occs.length) { actions['li-share-go'](t); return; }
+    openSheet(l.p.self ? 'Was möchtest du teilen?' : 'Welche Ideen teilen?', `<ul class="list"><li><button type="button" class="list-row as-btn" data-act="li-share-go" data-l="${l.id}" data-o=""><span class="avatar av-gift" aria-hidden="true"></span><span class="grow"><strong>${l.p.self ? 'Alle Wünsche' : 'Alle Ideen'}</strong><span class="muted small">${act.length} insgesamt</span></span></button></li>
+      ${occs.map((x) => `<li><button type="button" class="list-row as-btn" data-act="li-share-go" data-l="${l.id}" data-o="${x.o.id}">${dateTile(x)}<span class="grow"><strong>Nur ${esc(x.name)}</strong><span class="muted small">${x.n} ${l.p.self ? (x.n === 1 ? 'Wunsch' : 'Wünsche') : (x.n === 1 ? 'Idee' : 'Ideen')}${x.days != null ? ' · ' + inDays(x.days) : ''}</span></span></button></li>`).join('')}</ul>`);
+  },
+  'li-share-go': async (t) => {
+    const l = listOf(t.dataset.l); if (!l) return;
+    if (!$sheet.hidden) closeSheet();
+    const oid = t.dataset.o || '';
+    const on = oid && l.p ? occName(l.p, oid) : '';
+    const kind = on ? (arr(l.p.occasions).find((o) => o.id === oid) || {}).kind : '';
+    const zu = on ? (kind === 'xmas' ? 'zu Weihnachten' : kind === 'custom' ? '· ' + on : 'zum ' + on) : '';
+    const pick = l.ideas.filter((i) => i.status !== 'verschenkt' && (!oid || i.occ === oid));
     if (l.p && l.p.self) {
       const me = l.p;
       if (!me.name.trim()) { toast('Trag zuerst deinen Namen ein, damit man weiß, von wem die Liste ist.'); location.hash = '#/menschen/' + me.id + '/bearbeiten'; return; }
       const wasEdit = !!data.wish;
-      data.wish = { v: 1, at: localIso(), n: me.name, w: me.ideas.filter((i) => i.status !== 'verschenkt').map((i) => Object.assign({ t: i.title }, i.url ? { u: hrefOf(i.url) } : {})), i: me.interests.slice(), x: me.noGos.slice(), s: { k: me.size || '', sh: me.shoe || '' }, m: me.notes || '' };
+      data.wish = Object.assign({ v: 1, at: localIso(), n: me.name, w: pick.map((i) => Object.assign({ t: i.title }, i.url ? { u: hrefOf(i.url) } : {})), i: me.interests.slice(), x: me.noGos.slice(), s: { k: me.size || '', sh: me.shoe || '' }, m: me.notes || '' }, zu ? { o: zu } : {});
       if (save()) wishShareSheet(wasEdit);
       return;
     }
-    const items = l.ideas.filter((i) => i.status !== 'verschenkt').map((i) => Object.assign({ t: i.title }, i.url ? { u: hrefOf(i.url) } : {}, i.status === 'gekauft' ? { g: 1 } : {}));
+    const items = pick.map((i) => Object.assign({ t: i.title }, i.url ? { u: hrefOf(i.url) } : {}, i.status === 'gekauft' ? { g: 1 } : {}));
     const from = (selfP() && selfP().name) || (data.wish && data.wish.n) || '';
-    const u = shareUrl('z/' + encode(Object.assign({ n: l.all ? 'alle' : l.name, l: 1, w: items, at: localIso() }, from ? { f: from } : {})));
-    const text = '🎁 ' + (from ? 'Ideen von ' + from : 'Geschenkideen') + (l.all ? '' : ' für ' + l.name) + ':';
+    const u = shareUrl('z/' + encode(Object.assign({ n: l.all ? 'alle' : l.name, l: 1, w: items, at: localIso() }, from ? { f: from } : {}, zu ? { o: zu } : {})));
+    const text = '🎁 ' + (from ? 'Ideen von ' + from : 'Geschenkideen') + (l.all ? '' : ' für ' + l.name) + (zu ? ' ' + zu : '') + ':';
     if (canShare()) { if (await shareLink('Geschenkideen', text, u) === 'shared') toast('Danke fürs Teilen!'); return; }
     const ok = await copyText(u); if (ok) toast('Link zur Liste kopiert'); else linkSheet('Link zur Liste', 'Automatisches Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn selbst.', u, text);
   },
