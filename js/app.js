@@ -213,29 +213,62 @@ function download(name, mime, content) {
 
 /* ===================== Bausteine ===================== */
 let draft = {};
-const chipMore = {};
-function chipOptions(key) {
+const isNogoKey = (key) => key.endsWith('noGos');
+const norm = (x) => String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').trim();
+const chipQuery = {};
+/* No-Gos: kurze feste Liste zum Antippen */
+function nogoChips(key) {
   const sel = draft[key] || [];
-  const isNogo = key.endsWith('noGos');
-  const baseList = isNogo ? E.NOGO_OPTIONS : (chipMore[key] ? E.ALL_INTERESTS : E.BASE_INTERESTS);
-  const extra = sel.filter((s) => !baseList.includes(s));
-  return baseList.concat(extra);
+  const list = E.NOGO_OPTIONS.concat(sel.filter((s) => !E.NOGO_OPTIONS.includes(s)));
+  return list.map((v) => `<button type="button" class="chip" aria-pressed="${sel.includes(v)}" data-act="chip" data-v="${esc(v)}">${esc(v)}</button>`).join('');
 }
-function chipsInner(key) {
-  const sel = draft[key] || [];
-  const isNogo = key.endsWith('noGos');
-  return chipOptions(key).map((v) => `<button type="button" class="chip" aria-pressed="${sel.includes(v)}" data-act="chip" data-v="${esc(v)}">${esc(v)}</button>`).join('') +
-    (!isNogo ? `<button type="button" class="chip chip-more" data-act="chip-more" aria-expanded="${!!chipMore[key]}">${chipMore[key] ? 'Weniger anzeigen' : '+ Mehr Interessen'}</button>` : '');
+/* Interessen: nur die gewählten bleiben sichtbar, alles andere über das Suchfeld */
+function selectedChips(key) {
+  return (draft[key] || []).map((v) => `<button type="button" class="chip chip-sel" data-act="chip-remove" data-v="${esc(v)}" aria-label="${esc(v)} entfernen">${esc(v)}<span class="chip-x" aria-hidden="true">✕</span></button>`).join('');
+}
+function suggestionChips(key) {
+  const sel = (draft[key] || []).map(norm);
+  const q = norm(chipQuery[key] || '');
+  const free = (list) => list.filter((v) => !sel.includes(norm(v)));
+  let list; let label;
+  if (q) {
+    const all = free(E.ALL_INTERESTS);
+    list = all.filter((v) => norm(v).startsWith(q)).concat(all.filter((v) => !norm(v).startsWith(q) && norm(v).includes(q))).slice(0, 8);
+    label = list.length ? 'Passende Vorschläge' : '';
+  } else if (sel.length < 3) {
+    list = free(E.BASE_INTERESTS).slice(0, sel.length ? 4 : 8);
+    label = 'Beliebt';
+  } else { list = []; label = ''; }
+  const raw = (chipQuery[key] || '').trim();
+  const exact = raw && (E.ALL_INTERESTS.some((v) => norm(v) === q) || sel.includes(q));
+  const add = raw && !exact ? `<button type="button" class="chip chip-more" data-act="chip-add" data-key="${key}">+ „${esc(raw)}“ hinzufügen</button>` : '';
+  if (!list.length && !add) return '';
+  return (label ? `<p class="sugg-l" aria-hidden="true">${label}:</p>` : '') +
+    list.map((v) => `<button type="button" class="chip" data-act="chip-pick" data-v="${esc(v)}" aria-label="${esc(v)} hinzufügen">${esc(v)}</button>`).join('') + add;
+}
+function chipStatus(key, msg) { const st = document.getElementById('st-' + key); if (st) st.textContent = msg; }
+function chipsInner(key) { return isNogoKey(key) ? nogoChips(key) : selectedChips(key); }
+function refreshChips(key) {
+  const box = document.getElementById('cg-' + key); if (box) box.innerHTML = chipsInner(key);
+  const sg = document.getElementById('sg-' + key); if (sg) sg.innerHTML = suggestionChips(key);
 }
 function chipGroup(key, label, hint) {
-  const custom = key.endsWith('noGos') ? 'Eigenes No-Go' : 'Eigenes Interesse';
-  return `<fieldset class="field">
+  if (isNogoKey(key)) {
+    return `<fieldset class="field">
     <legend>${esc(label)}</legend>${hint ? `<p class="hint">${esc(hint)}</p>` : ''}
     <div class="chips" id="cg-${key}" data-key="${key}">${chipsInner(key)}</div>
-    ${key === 'f_interests' ? `<button type="button" class="inline-count" data-act="float-jump" data-target="f-res-h">${finder.results.length ? 'Zu deinen ' + finder.results.length + ' Ideen ↓' : 'Keine Treffer – Auswahl anpassen'}</button>` : ''}
-    <div class="row gap add-row"><label class="sr-only" for="add-${key}">${esc(custom)}</label>
-      <input id="add-${key}" class="input" placeholder="${esc(custom)}" data-enter="chip-add" data-key="${key}" autocomplete="off">
+    <div class="row gap add-row"><label class="sr-only" for="add-${key}">Eigenes No-Go</label>
+      <input id="add-${key}" class="input" placeholder="Eigenes No-Go" data-enter="chip-add" data-key="${key}" autocomplete="off">
       <button type="button" class="btn btn-ghost" data-act="chip-add" data-key="${key}">Hinzufügen</button></div>
+  </fieldset>`;
+  }
+  chipQuery[key] = '';
+  return `<fieldset class="field interest-pick">
+    <legend>${esc(label)}</legend>${hint ? `<p class="hint" id="hint-${key}">${esc(hint)}</p>` : ''}
+    <div class="chips chips-sel" id="cg-${key}" data-key="${key}">${chipsInner(key)}</div><span class="sr-only" role="status" id="st-${key}"></span>
+    <label class="sr-only" for="add-${key}">Interesse suchen oder eigenes eingeben</label>
+    <input id="add-${key}" class="input search-input" type="text" enterkeyhint="done" placeholder="Hobby suchen oder eingeben …" data-enter="chip-add" data-filter="${key}" data-key="${key}" autocomplete="off" autocapitalize="sentences" aria-controls="sg-${key}"${hint ? ` aria-describedby="hint-${key}"` : ''}>
+    <div class="chips chips-sugg" id="sg-${key}" data-key="${key}" role="group" aria-label="Vorschläge">${suggestionChips(key)}</div>
   </fieldset>`;
 }
 const isAffiliate = (u) => /(^https?:\/\/)?([\w-]+\.)*(amazon\.de|jochen-schweizer\.de|thalia\.de|awin1\.com)\//i.test(u || '');
@@ -360,11 +393,9 @@ function finderResults(reshuffle) {
 }
 function finderSummary() {
   const parts = [];
-  const tip = draft.f_interests.length > 3 ? ' – Tipp: Mit 1–3 Interessen werden die Ideen gezielter.' : '';
   if (draft.f_interests.length) parts.push(draft.f_interests.slice(0, 3).join(', ') + (draft.f_interests.length > 3 ? ' …' : ''));
   if (finder.budget) parts.push('bis ' + finder.budget + ' €');
-  if (finder.lastMinute) parts.push('Last Minute');
-  return finder.results.length + ' Ideen' + (parts.length ? ' · ' + parts.join(' · ') : '') + tip;
+  return finder.results.length + ' Ideen' + (parts.length ? ' · ' + parts.join(' · ') : '');
 }
 function finderResultsHtml() {
   return `<p class="result-summary" id="f-summary">${esc(finderSummary())}</p>
@@ -407,18 +438,15 @@ function viewFinder(q) {
     title: 'Geschenkfinder – Wishes',
     tab: 'finden',
     html: `<div class="row gap wrap head-row"><h1 class="grow">Geschenk finden</h1><a class="btn btn-ghost btn-small" id="f-reset" href="#/finden?reset=1" ${finder.name || finder.interests.length || finder.noGos.length || finder.lastMinute ? '' : 'hidden'}>Neue Suche</a></div>
-    <p class="lead">Wähle aus, was die Person mag. Die Ideen passen sich sofort an.</p>
     <div class="finder">
       ${data.people.length ? `<div class="field"><p class="label-like" id="f-people-l">Für jemanden aus deiner Liste?</p><div class="chips" role="group" aria-labelledby="f-people-l">${data.people.map((p) => `<a class="chip" href="${q.person === p.id ? '#/finden?reset=1' : '#/finden?person=' + p.id}" ${q.person === p.id || (finder.name && finder.name.trim().toLowerCase() === p.name.toLowerCase()) ? 'aria-current="true"' : ''}>${esc(p.name)}</a>`).join('')}</div><p class="hint">Übernimmt Interessen, No-Gos und Budget aus dem Profil.</p></div>` : ''}
       <div class="field"><label for="f-name">Für wen? <span class="opt">(optional)</span></label>
         <input id="f-name" class="input" placeholder="z. B. Mama oder Jonas" value="${esc(finder.name)}" data-live="f-name" autocomplete="off"><p class="hint" id="f-match"></p></div>
       <fieldset class="field"><legend>Budget</legend><div class="chips" role="group">${budgetBtns}</div></fieldset>
-      ${chipGroup('f_interests', 'Was mag die Person?', 'Am besten 1–3 Interessen wählen – dann werden die Ideen gezielter.')}
-      <div class="field switch-row"><label class="switch"><input type="checkbox" data-live="f-last" ${finder.lastMinute ? 'checked' : ''}><span>Last Minute – muss heute noch klappen</span></label>
-        <p class="hint">Zeigt zuerst Erlebnis-Gutscheine zum Ausdrucken.</p></div>
+      ${chipGroup('f_interests', 'Was mag die Person?', '1–3 Hobbys reichen für gute Ideen.')}
       <details class="field" ${finder.noGos.length ? 'open' : ''}><summary>No-Gos angeben <span class="opt">(optional)</span></summary>${chipGroup('f_noGos', 'Was geht gar nicht?', '')}</details>
     </div>
-    <section class="section" aria-labelledby="f-res-h"><h2 id="f-res-h">Deine Ideen</h2>
+    <section class="section" aria-labelledby="f-res-h"><h2 id="f-res-h" class="sr-only">Ideen</h2>
       <div id="f-results" aria-live="polite">${finderResultsHtml()}</div>
       ${adNote}
     </section>`,
@@ -821,7 +849,7 @@ function restoreDraft() {
   draftSuspended = true;
   if (e.names) { document.getElementById('w-names').innerHTML = e.names.map((v, i) => nameRow(i, v)).join(''); draft.wExcl = e.excl || []; refreshExcl(); }
   if (e.wishes) document.getElementById('z-wishes').innerHTML = e.wishes.map((x, i) => wishRow(i, x)).join('');
-  Object.keys(e.chips || {}).forEach((k) => { draft[k] = e.chips[k]; const box = document.getElementById('cg-' + k); if (box) box.innerHTML = chipsInner(k); });
+  Object.keys(e.chips || {}).forEach((k) => { draft[k] = e.chips[k]; refreshChips(k); });
   ['bm', 'by'].concat(Object.keys(e.fields || {})).forEach((n) => { if (f.elements[n] && e.fields[n] != null) f.elements[n].value = e.fields[n]; });
   if (f.elements.bm && f.elements.bm.value !== '') { const keep = e.fields.bd; limitDays(f); f.elements.bd.value = keep || ''; }
   const note = document.createElement('div');
@@ -887,15 +915,44 @@ function toggleChip(btn) {
   btn.setAttribute('aria-pressed', String(i < 0));
   onDraftChange(key);
 }
+function addChipValue(key, v) {
+  const list = draft[key] || (draft[key] = []);
+  const known = E.ALL_INTERESTS.find((x) => norm(x) === norm(v));
+  if (!isNogoKey(key) && known) v = known;
+  const dup = list.some((x) => norm(x) === norm(v));
+  if (!dup) list.push(v);
+  chipQuery[key] = '';
+  refreshChips(key);
+  onDraftChange(key);
+  return !dup;
+}
 function addCustomChip(key) {
   const input = document.getElementById('add-' + key); if (!input) return;
   const v = input.value.trim(); if (!v) { input.focus(); toast('Tippe zuerst etwas ins Feld ein.'); return; }
-  const list = draft[key] || (draft[key] = []);
-  if (!list.some((x) => x.toLowerCase() === v.toLowerCase())) list.push(v);
   input.value = '';
-  document.getElementById('cg-' + key).innerHTML = chipsInner(key);
+  const added = addChipValue(key, v);
+  input.focus();
+  if (added) chipStatus(key, v + ' hinzugefügt'); else toast('„' + v + '“ ist schon ausgewählt');
+}
+function pickChip(btn) {
+  const key = btn.closest('.chips').dataset.key; const v = btn.dataset.v;
+  const input = document.getElementById('add-' + key);
+  const typed = input && input.value.trim();
+  if (input) input.value = '';
+  addChipValue(key, v); chipStatus(key, v + ' hinzugefügt');
+  /* Nach dem Suchen zurück ins Feld, sonst zum nächsten Vorschlag */
+  if (typed) input.focus();
+  else { const next = document.querySelector('#sg-' + key + ' button'); (next || input).focus(); }
+}
+function removeChip(btn) {
+  const key = btn.closest('.chips').dataset.key; const v = btn.dataset.v;
+  const list = draft[key] || [];
+  const i = list.indexOf(v); if (i >= 0) list.splice(i, 1);
+  refreshChips(key);
   onDraftChange(key);
-  toast('„' + v + '“ hinzugefügt');
+  const rest = document.querySelectorAll('#cg-' + key + ' button');
+  (rest[Math.min(i, rest.length - 1)] || document.getElementById('add-' + key)).focus();
+  chipStatus(key, v + ' entfernt');
 }
 function onDraftChange(key) {
   if (key.startsWith('f_')) { finder.interests = draft.f_interests; finder.noGos = draft.f_noGos; updateFinder(false); }
@@ -962,7 +1019,8 @@ const actions = {
   'confirm-yes': () => { const fn = confirmFn; confirmFn = null; closeSheet(); if (fn) fn(); },
   'install': async () => { if (!installEvent) return; installEvent.prompt(); installEvent = null; const b = document.getElementById('install'); if (b) b.hidden = true; },
   'chip': (t) => toggleChip(t),
-  'chip-more': (t) => { const key = t.closest('.chips').dataset.key; chipMore[key] = !chipMore[key]; document.getElementById('cg-' + key).innerHTML = chipsInner(key); document.querySelector('#cg-' + key + ' .chip-more').focus(); },
+  'chip-pick': (t) => pickChip(t),
+  'chip-remove': (t) => removeChip(t),
   'chip-add': (t) => addCustomChip(t.dataset.key),
   'f-budget': (t) => {
     finder.budget = Number(t.dataset.v);
@@ -1313,7 +1371,11 @@ document.addEventListener('click', (e) => {
   const fn = actions[t.dataset.act];
   if (fn) { e.preventDefault(); fn(t, e); if (t.dataset.act !== 'draft-discard' && t.closest(DRAFT_FORMS)) scheduleDraftSave(); }
 });
-document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest(DRAFT_FORMS)) scheduleDraftSave(); });
+document.addEventListener('input', (e) => {
+  const fk = e.target.dataset && e.target.dataset.filter;
+  if (fk) { chipQuery[fk] = e.target.value; const sg = document.getElementById('sg-' + fk); if (sg) sg.innerHTML = suggestionChips(fk); return; }
+  if (e.target.closest && e.target.closest(DRAFT_FORMS)) scheduleDraftSave();
+});
 document.addEventListener('change', (e) => { if (e.target.closest && e.target.closest(DRAFT_FORMS)) scheduleDraftSave(); });
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('form[data-form]');
