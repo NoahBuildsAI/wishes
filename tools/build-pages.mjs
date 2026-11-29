@@ -192,9 +192,10 @@ const head = (title, desc, depth) => `<!DOCTYPE html>
 <main class="page" id="main">`;
 const foot = (depth) => `</main>
 <footer class="page foot">
-  <p class="foot-title">Mehr Geschenkideen</p>
-  <ul class="foot-links">${HUBS.map((h) => `<li><a href="${depth}geschenke/${h.slug}.html">${esc(h.nav)}</a></li>`).join('')}</ul>
-  <p class="foot-legal"><a href="${depth}">Wishes-App</a> · <a href="${depth}impressum.html">Impressum</a> · <a href="${depth}datenschutz.html">Datenschutz</a> · <a href="${depth}werbehinweis.html">Werbehinweis</a></p>
+  <div class="foot-guide"><p class="foot-title">Mehr Geschenkideen</p>
+  <ul class="foot-links">${HUBS.map((h) => `<li><a href="${depth}geschenke/${h.slug}.html">${esc(h.nav)}</a></li>`).join('')}</ul></div>
+  <nav class="foot-band" aria-label="App und Rechtliches"><p class="foot-brand">wishes <span>· Geschenke ohne Stress.</span></p>
+  <p class="foot-legal"><a href="${depth}">Wishes-App</a><a href="${depth}#/hilfe">Hilfe</a><a href="${depth}impressum.html">Impressum</a><a href="${depth}datenschutz.html">Datenschutz</a><a href="${depth}werbehinweis.html">Werbehinweis</a></p></nav>
 </footer>
 </body>
 </html>

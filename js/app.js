@@ -410,9 +410,10 @@ const countBlock = (u) => `<span class="count${u.warn ? ' warn' : ''}" aria-hidd
 const RIBBONS = '<span class="ribbon-v" aria-hidden="true"></span><span class="ribbon-h" aria-hidden="true"></span>';
 const initial = (name) => esc((name || '?').trim().charAt(0).toUpperCase() || '?');
 const footer = () => `<footer class="foot">
-  <details><summary class="foot-title">Geschenk-Ratgeber (${HUBS.length})</summary>
+  <details class="foot-guide"><summary class="foot-title">Geschenk-Ratgeber (${HUBS.length})</summary>
   <ul class="foot-links">${HUBS.map(([s, t]) => `<li><a href="geschenke/${s}.html">${esc(t)}</a></li>`).join('')}</ul></details>
-  <p class="foot-legal"><a href="#/hilfe">Hilfe</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="werbehinweis.html">Werbehinweis</a></p>
+  <nav class="foot-band" aria-label="Hilfe und Rechtliches"><p class="foot-brand">wishes <span>· Geschenke ohne Stress.</span></p>
+  <p class="foot-legal"><a href="#/hilfe">Hilfe</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="werbehinweis.html">Werbehinweis</a></p></nav>
 </footer>`;
 
 /* ===================== Ansichten ===================== */
@@ -939,7 +940,7 @@ function viewPersonForm(id) {
 }
 function readIdeaForm(f, i) {
   i.price = f.price.value ? Math.max(0, Math.round(Number(f.price.value))) || '' : '';
-  i.hobby = f.hobby.value.trim(); i.url = f.url.value.trim(); i.note = f.note.value.trim();
+  i.hobby = f.hobby.value.trim(); i.url = E.productUrl(f.url.value.trim()); i.note = f.note.value.trim();
 }
 const listState = { id: '', filter: '', open: '' };
 const hostOf = (u) => { try { return new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };

@@ -86,6 +86,16 @@ function amazonUrl(q) {
   const tag = (CFG.amazonTagsByChannel || {})[ch] || CFG.amazonTag;
   return 'https://www.amazon.de/s?k=' + encodeURIComponent(q) + (tag ? '&tag=' + encodeURIComponent(tag) : '');
 }
+/* Selbst eingefügte Amazon-Produktlinks: auf die reine Produktseite kürzen (Tracking und fremde Tags fallen weg)
+   und unseren Partner-Tag anhängen. Andere Links bleiben unverändert. */
+const ASIN_RE = /^(?:https?:\/\/)?(?:www\.|smile\.)?amazon\.de\/(?:[^?#]*?\/)?(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?=[/?#]|$)/i;
+function productUrl(u) {
+  const m = ASIN_RE.exec(String(u || '').trim());
+  if (!m) return u;
+  const ch = channel();
+  const tag = (CFG.amazonTagsByChannel || {})[ch] || CFG.amazonTag;
+  return 'https://www.amazon.de/dp/' + m[1].toUpperCase() + (tag ? '?tag=' + encodeURIComponent(tag) : '');
+}
 function awin(merchantKey, url) {
   const mid = (CFG.awinMerchants || {})[merchantKey];
   if (!CFG.awinAffId || !mid) return url;
@@ -407,5 +417,5 @@ function searchInterests(q) {
 
 /* Knopftext für Links ohne Partner-Programm */
 function localLabel(shop) { return shop === 'Google Maps' ? 'In der Nähe finden' : shop === 'Google' ? 'Im Web suchen' : 'Bei ' + shop + ' ansehen'; }
-window.GiftEngine = { localLabel, REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
+window.GiftEngine = { productUrl, localLabel, REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
 })();
