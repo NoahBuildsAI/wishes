@@ -714,6 +714,10 @@ const AGE_POOL = {
     { title: 'Walkie-Talkies für Kinder', price: 29 }, { title: 'Kinderbuch-Bestseller', price: 14 }, { title: 'Kugelbahn zum Bauen', price: 45 },
     { title: 'Detektiv-Set', price: 20 }, { title: 'Stirnlampe für kleine Entdecker', price: 15 }, { title: 'Eintritt in den Kletterwald', price: 25, experience: true },
     { title: 'Kuscheltier', price: 20 }, { title: 'Roller mit Leuchtrollen', price: 59 }, { title: 'Zoo-Tageskarte', price: 20, experience: true },
+    { title: 'Magnetische Bausteine', price: 35, q: 'Magnetbausteine Kinder' }, { title: 'Puzzle mit 200 Teilen', price: 12, q: 'Puzzle Kinder 200 Teile' },
+    { title: 'Kinder-Kamera', price: 39 }, { title: 'Hörbuch für Kinder', price: 12, q: 'Hörbuch Kinder CD' }, { title: 'Knete-Set', price: 15, q: 'Knete Set Kinder' },
+    { title: 'Sternenhimmel-Projektor', price: 25 }, { title: 'Freizeitpark-Gutschein', price: 45, q: 'freizeitpark', experience: true },
+    { title: 'Kinder-Fahrradhelm mit Licht', price: 35 }, { title: 'Comic für Kinder', price: 10, q: 'Comic Kinder' }, { title: 'Spielzeug-Werkzeugkoffer', price: 30 },
   ],
   teen: [
     { title: 'Bluetooth-Kopfhörer', price: 45 }, { title: 'Guthabenkarte für den Lieblings-Store', price: 25 }, { title: 'LED-Lichtleiste fürs Zimmer', price: 20 },
@@ -747,14 +751,43 @@ const REL_POOL = {
     { title: 'Gemeinsamer Ausflug mit Essen', price: 80, experience: true }, { title: 'Kochkurs zu zweit', price: 79, q: 'kochkurs', experience: true },
     { title: 'Wellness-Tag für zwei', price: 99, q: 'wellness für zwei', experience: true },
   ],
+  kollegen: [
+    { title: 'Thermobecher für unterwegs', price: 18 }, { title: 'Hochwertiges Notizbuch', price: 14 }, { title: 'Schreibtischpflanze im Topf', price: 15, q: 'Büropflanze pflegeleicht' },
+    { title: 'Kaffeebohnen aus kleiner Rösterei', price: 12 }, { title: 'Feine Schokoladen-Auswahl', price: 12 }, { title: 'Tee-Probierset', price: 16 },
+    { title: 'Handy-Ständer für den Schreibtisch', price: 13 }, { title: 'Rätselbuch für die Mittagspause', price: 10, q: 'Rätselbuch Erwachsene' },
+    { title: 'Bambus-Brotbox', price: 16 }, { title: 'Präsentkorb mit Feinkost', price: 45 }, { title: 'Digitaler Bilderrahmen', price: 79 },
+    { title: 'Konzert- oder Theaterkarten', price: 60, experience: true }, { title: 'Wellness-Tag für zwei', price: 99, q: 'wellness für zwei', experience: true },
+    { title: 'Kurzurlaub für zwei', price: 149, q: 'kurzurlaub für zwei', experience: true }, { title: 'Ballonfahrt', price: 199, q: 'ballonfahrt', experience: true },
+  ],
+  freunde: [
+    { title: 'Partyspiel für Freunde', price: 15 }, { title: 'Freundschaftsbuch zum Ausfüllen', price: 14, q: 'Freundebuch Erwachsene' },
+    { title: 'Fotobuch mit gemeinsamen Momenten', price: 30 }, { title: 'Lichterkette mit Fotoklammern', price: 15 }, { title: 'Popcorn-Kinoabend-Box', price: 19 },
+    { title: 'Brettspiel für Spieleabende', price: 30, q: 'Brettspiel Erwachsene' }, { title: 'Cocktail-Set für zu Hause', price: 35 },
+    { title: 'Escape-Room-Abenteuer', price: 79, q: 'escape room', experience: true }, { title: 'Kinogutschein für zwei', price: 25, experience: true },
+    { title: 'Krimidinner', price: 69, q: 'krimidinner', experience: true },
+  ],
+  kind: [
+    { title: 'Klemmbaustein-Set', price: 30 }, { title: 'Experimentierkasten', price: 28 }, { title: 'Kinder-Brettspiel des Jahres', price: 25 },
+    { title: 'Hörfigur für die Hörspielbox', price: 17 }, { title: 'Bastelset zum Selbermachen', price: 18 }, { title: 'Kinderbuch-Bestseller', price: 14 },
+    { title: 'Detektiv-Set', price: 20 }, { title: 'Zoo-Tageskarte', price: 20, experience: true }, { title: 'Freizeitpark-Gutschein', price: 45, q: 'freizeitpark', experience: true },
+    { title: 'Kinder-Fahrradhelm mit Licht', price: 35 },
+  ],
+  grosseltern: [
+    { title: 'Fotobuch mit den Enkeln', price: 35, q: 'Fotobuch' }, { title: 'Familien-Fotokalender', price: 25 }, { title: 'Digitaler Bilderrahmen', price: 79 },
+    { title: 'Erinnerungsbuch „Oma, erzähl mal“', price: 18, q: 'Oma erzähl mal Buch' }, { title: 'Puzzle mit Familienfoto', price: 30, q: 'Fotopuzzle' },
+    { title: 'Kuscheldecke aus Wolle', price: 59 }, { title: 'Vogelhaus mit Futterstation', price: 35 }, { title: 'Leselampe mit Klemme', price: 25 },
+    { title: 'Gemeinsamer Ausflug mit Essen', price: 80, experience: true }, { title: 'Konzert- oder Theaterkarten', price: 60, experience: true },
+  ],
 };
+/* Kinder bis 12 ohne eigene Hobby-Wahl: nur Kinder-Ideen und diese Allrounder */
+const KID_UNIVERSAL_RE = 'kuschelsocken|partyspiel|kartenspiel|popcorn|fotobuch|kuscheldecke|schokolade|taschenlampe';
 /* Was für Kinder und Jugendliche nicht passt */
 const ADULT_CATS = ['Wein', 'Bier & Craft Beer', 'Cocktails', 'Whisky & Gin'];
 const ADULT_RE = 'wein|whisk|\\bgin\\b|bier|cocktail|\\bsekt|likör|\\brum\\b|spirituos|tasting|aperitif|prosecco|champagner|rennwagen|zigarr|flachmann|bar-set|shaker|korkenzieher|dekanter';
-const KID_NO_RE = 'massage|parfum|parfüm|rasier|messer|kaffee|espresso|krawatte|aktie|wellness-tag|sauna|fallschirm|bungee|büro|schreibtisch';
+const KID_NO_RE = 'massage|parfum|parfüm|rasier|messer|kaffee|espresso|krawatte|aktie|wellness-tag|sauna|fallschirm|bungee|büro|schreibtisch|kabel|webcam|mauspad|ergonomisch|handgelenk|boulder|kletterführer|greenfee|golf|handcreme|gourmet|tee-|thermobecher|notizbuch|zocken';
 
 window.GIFTMIND_DB = {
-  AGE_POOL, REL_POOL, ADULT_CATS, ADULT_RE, KID_NO_RE,
+  AGE_POOL, REL_POOL, ADULT_CATS, ADULT_RE, KID_NO_RE, KID_UNIVERSAL_RE,
   INTEREST_CATS, INTEREST_RELATED,
   INTEREST_OPTIONS, INTEREST_EXTRA, INTEREST_VERB, INTEREST_AFFINITY,
   NOGO_OPTIONS, NOGO_CONFLICT, NOGO_FILTERS,

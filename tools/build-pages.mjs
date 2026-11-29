@@ -18,7 +18,7 @@ const EXP = { experience: true };
 
 const HUBS = [
   {
-    slug: 'wichtelgeschenke-unter-10-euro', title: 'Wichtelgeschenke unter 10 €: 12 Ideen, die wirklich ankommen',
+    slug: 'wichtelgeschenke-unter-10-euro', finder: 'budget=10', title: 'Wichtelgeschenke unter 10 €: 12 Ideen, die wirklich ankommen',
     nav: 'Wichtelgeschenke unter 10 €',
     desc: '12 Wichtelgeschenke unter 10 Euro, die nicht im Schrank verstauben: praktisch, lustig oder lecker – mit Preis und Tipp.',
     intro: ['Zehn Euro sind beim Wichteln schnell ausgegeben – meist für etwas, das niemand braucht. Diese Ideen sind klein, aber nützlich oder machen Spaß. Alle Preise sind ungefähre Richtwerte.',
@@ -39,7 +39,7 @@ const HUBS = [
     ],
   },
   {
-    slug: 'wichtelgeschenke-unter-20-euro', title: 'Wichtelgeschenke unter 20 €: 12 Ideen für Büro, Familie und Freunde',
+    slug: 'wichtelgeschenke-unter-20-euro', finder: 'budget=20', title: 'Wichtelgeschenke unter 20 €: 12 Ideen für Büro, Familie und Freunde',
     nav: 'Wichtelgeschenke unter 20 €',
     desc: 'Wichtelgeschenke bis 20 Euro: 12 Ideen, die nützlich sind oder Freude machen – für Kolleg:innen, Familie und Freunde.',
     intro: ['Mit 20 Euro geht beim Wichteln schon einiges: ein guter Alltagshelfer, ein Spiel für die nächste Runde oder etwas Feines zum Genießen.',
@@ -60,7 +60,7 @@ const HUBS = [
     ],
   },
   {
-    slug: 'last-minute-geschenke', title: 'Last-Minute-Geschenke: 10 Ideen, die heute noch klappen',
+    slug: 'last-minute-geschenke', finder: 'erlebnis=1&budget=50', title: 'Last-Minute-Geschenke: 10 Ideen, die heute noch klappen',
     nav: 'Last-Minute-Geschenke',
     desc: 'Kein Geschenk und keine Zeit? 10 Last-Minute-Geschenke zum Ausdrucken oder Verschicken – ohne Lieferzeit.',
     intro: ['Morgen ist Bescherung und du hast noch nichts? Kein Problem. Erlebnis-Gutscheine kannst du sofort kaufen, ausdrucken und schön verpacken. Sie wirken persönlicher als ein Geldgeschenk und es gibt sie in jeder Preisklasse.',
@@ -79,7 +79,7 @@ const HUBS = [
     ],
   },
   {
-    slug: 'erlebnisgeschenke', title: 'Erlebnisgeschenke: 10 Ideen für jedes Hobby',
+    slug: 'erlebnisgeschenke', finder: 'erlebnis=1&budget=200', title: 'Erlebnisgeschenke: 10 Ideen für jedes Hobby',
     nav: 'Erlebnisgeschenke',
     desc: 'Erlebnisse statt Dinge: 10 Erlebnisgeschenke von Kochkurs bis Ballonfahrt – sortiert nach Hobby und Budget.',
     intro: ['Wer schon alles hat, freut sich über Zeit und Erinnerungen. Erlebnisgeschenke passen zu fast jedem Anlass und lassen sich als Gutschein sofort verschenken.',
@@ -98,7 +98,7 @@ const HUBS = [
     ],
   },
   {
-    slug: 'geschenk-fuer-papa-der-alles-hat', title: 'Geschenk für Papa, der alles hat: 10 Ideen',
+    slug: 'geschenk-fuer-papa-der-alles-hat', finder: 'rel=eltern&gender=m&budget=50', title: 'Geschenk für Papa, der alles hat: 10 Ideen',
     nav: 'Geschenk für Papa, der alles hat',
     desc: 'Papa hat schon alles? 10 Geschenkideen, die trotzdem überraschen – von Erlebnissen bis zu persönlichen Erinnerungen.',
     intro: ['„Ich brauche nichts“ – kennst du? Dann schenk etwas, das man nicht kaufen kann: gemeinsame Zeit, eine Erinnerung oder ein Erlebnis. Oder etwas Gutes für sein Hobby, das er sich selbst nie kaufen würde.'],
@@ -116,7 +116,7 @@ const HUBS = [
     ],
   },
   {
-    slug: 'geschenk-fuer-mama', title: 'Geschenkideen für Mama: 10 Ideen mit Herz',
+    slug: 'geschenk-fuer-mama', finder: 'rel=eltern&gender=f&budget=50', title: 'Geschenkideen für Mama: 10 Ideen mit Herz',
     nav: 'Geschenkideen für Mama',
     desc: '10 Geschenkideen für Mama – zum Geburtstag, zu Weihnachten oder zum Muttertag. Persönlich, entspannend oder praktisch.',
     intro: ['Mama freut sich über fast alles von dir – aber besonders über Dinge, die zeigen, dass du an sie denkst. Diese Ideen passen zu Geburtstag, Weihnachten und Muttertag.'],
@@ -134,7 +134,7 @@ const HUBS = [
     ],
   },
   {
-    slug: 'geschenke-fuer-freundin', title: 'Geschenke für die Freundin: 10 romantische und persönliche Ideen',
+    slug: 'geschenke-fuer-freundin', finder: 'rel=partner&gender=f&budget=50', title: 'Geschenke für die Freundin: 10 romantische und persönliche Ideen',
     nav: 'Geschenke für die Freundin',
     desc: '10 Geschenkideen für deine Freundin – romantisch, persönlich oder zum gemeinsamen Erleben. Mit Preis und Tipp.',
     intro: ['Das beste Geschenk für die Partnerin zeigt, dass du zuhörst. Notiere dir übers Jahr, was sie erwähnt – zum Beispiel in Wishes unter „Meine Menschen“. Bis dahin helfen diese Ideen.'],
@@ -152,7 +152,7 @@ const HUBS = [
     ],
   },
   {
-    slug: 'geschenke-fuer-freund', title: 'Geschenke für den Freund: 10 Ideen, die er wirklich mag',
+    slug: 'geschenke-fuer-freund', finder: 'rel=partner&gender=m&budget=50', title: 'Geschenke für den Freund: 10 Ideen, die er wirklich mag',
     nav: 'Geschenke für den Freund',
     desc: '10 Geschenkideen für deinen Freund – von Erlebnissen bis zu persönlichen Kleinigkeiten. Mit Preis und Tipp.',
     intro: ['Männer wünschen sich angeblich nichts? Dann schenk ein Erlebnis oder etwas für sein Hobby. Gemeinsame Zeit kommt fast immer gut an.'],
@@ -217,7 +217,7 @@ ${h.intro.map((p) => `<p class="lead">${esc(p)}</p>`).join('\n')}
 <ul class="ideas">
 ${items}
 </ul>
-<section class="section card soft"><h2>Nichts Passendes dabei?</h2><p>Im Wishes-Geschenkfinder wählst du Interessen und Budget – und bekommst sofort passende Ideen aus über 300 Geschenken.</p><a class="btn" href="../#/finden">Zum Geschenkfinder</a></section>
+<section class="section card soft"><h2>Nichts Passendes dabei?</h2><p>Im Wishes-Geschenkfinder wählst du Interessen und Budget – und bekommst sofort passende Ideen aus über 300 Geschenken.</p><a class="btn" href="../#/finden${h.finder ? '?' + h.finder : ''}">Zum Geschenkfinder</a></section>
 <section class="section card soft"><h2>Wichteln geplant?</h2><p>Lose eure Runde online aus – ohne Anmeldung. Jede Person bekommt einen eigenen Link.</p><a class="btn btn-ghost" href="../#/wichteln/neu">Wichteln auslosen</a></section>
 ` + foot('../');
 }
