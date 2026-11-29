@@ -255,7 +255,7 @@ function chipGroup(key, label, hint) {
     <span class="sr-only" role="status" id="st-${key}"></span>
   </fieldset>`;
 }
-/* ---------- Hobby-Fenster: Suche, Beliebt, Themen ---------- */
+/* ---------- Hobby-Fenster: Suche, Themen-Leiste, eigene Hobbys ---------- */
 const pick = { key: '', q: '', cat: '' };
 function pickChipHtml(v) { const on = (draft[pick.key] || []).includes(v); return `<button type="button" class="chip" aria-pressed="${on}" data-act="pick-toggle" data-v="${esc(v)}">${esc(v)}</button>`; }
 function pickListHtml() {
@@ -264,29 +264,32 @@ function pickListHtml() {
   if (raw) {
     const r = E.searchInterests(raw);
     const exact = E.ALL_INTERESTS.concat(sel).some((v) => norm(v) === norm(raw));
-    return (r.direct.length ? `<div class="chips">${r.direct.map(pickChipHtml).join('')}</div>` : '') +
-      (r.related.length ? `<div><p class="pick-h">Passt auch dazu</p><div class="chips">${r.related.map(pickChipHtml).join('')}</div></div>` : '') +
-      (exact ? '' : `<div class="chips"><button type="button" class="chip chip-more" data-act="pick-add">+ „${esc(raw)}“ hinzufügen</button></div>`);
+    return (exact ? '' : `<div class="chips"><button type="button" class="chip chip-own" data-act="pick-add">+ „${esc(raw)}“ als eigenes Hobby</button></div>`) +
+      (r.direct.length ? `<div class="chips">${r.direct.map(pickChipHtml).join('')}</div>` : '') +
+      (r.related.length ? `<div><p class="pick-h">Passt auch dazu</p><div class="chips">${r.related.map(pickChipHtml).join('')}</div></div>` : '');
   }
-  const pop = (pick.key === 'f_interests' ? E.popularInterests(finder.gender) : E.BASE_INTERESTS).slice(0, 6);
   const cats = Object.keys(E.INTEREST_CATS).map((k) => { const n = E.INTEREST_CATS[k].filter((v) => sel.includes(v)).length;
-    return `<button type="button" class="cat-badge" data-act="pick-cat" data-v="${esc(k)}" aria-pressed="${pick.cat === k}">${esc(k)}${n ? ' · ' + n : ''}</button>`; }).join('');
+    return `<button type="button" class="cat-tab" role="tab" data-act="pick-cat" data-v="${esc(k)}" aria-selected="${pick.cat === k}">${esc(k)}${n ? ` <span class="cat-n">${n}</span>` : ''}</button>`; }).join('');
   const own = sel.filter((v) => !E.ALL_INTERESTS.includes(v));
-  return `<div><p class="pick-h">Beliebt</p><div class="chips">${pop.map(pickChipHtml).join('')}</div></div>
-    <div><p class="pick-h">Themen</p><div class="chips">${cats}</div>${pick.cat ? `<div class="cat-box"><div class="chips">${E.INTEREST_CATS[pick.cat].map(pickChipHtml).join('')}</div></div>` : ''}</div>
-    ${own.length ? `<div><p class="pick-h">Eigene</p><div class="chips">${own.map(pickChipHtml).join('')}</div></div>` : ''}`;
+  return `<div class="cat-wrap"><div class="cat-bar" role="tablist" aria-label="Themen">${cats}</div>
+      <div class="cat-box" role="tabpanel"><div class="chips">${(E.INTEREST_CATS[pick.cat] || []).map(pickChipHtml).join('')}</div></div></div>
+    ${own.length ? `<div><p class="pick-h">Deine eigenen</p><div class="chips">${own.map(pickChipHtml).join('')}</div></div>` : ''}`;
 }
 function pickRender(focusSel) {
   const l = document.getElementById('pick-list'); if (!l) return;
   l.innerHTML = pickListHtml();
   const n = (draft[pick.key] || []).length;
   const d = document.getElementById('pick-done'); if (d) d.textContent = n ? 'Fertig (' + n + ' gewählt)' : 'Fertig';
+  const a = l.querySelector('.cat-tab[aria-selected="true"]'); const bar = l.querySelector('.cat-bar');
+  if (a && bar) bar.scrollLeft = Math.max(0, a.offsetLeft - bar.offsetLeft - 24);
   if (focusSel) { const f = l.querySelector(focusSel); if (f) f.focus(); }
 }
 function pickOpen(key, title) {
-  Object.assign(pick, { key, q: '', cat: '' });
-  openSheet(title || 'Hobbys wählen', `<label class="sr-only" for="pick-q">Hobby suchen oder eigenes eingeben</label>
-    <input id="pick-q" class="input search-input" type="text" enterkeyhint="done" placeholder="Suchen, z. B. Essen, draußen, Musik …" data-pick-q data-enter="pick-add" autocomplete="off" autocapitalize="sentences" aria-controls="pick-list">
+  const sel = draft[key] || []; const cats = Object.keys(E.INTEREST_CATS);
+  Object.assign(pick, { key, q: '', cat: cats.find((k) => E.INTEREST_CATS[k].some((v) => sel.includes(v))) || cats[0] });
+  openSheet(title || 'Hobbys wählen', `<label class="pick-label" for="pick-q">Suchen oder eigenes Hobby eintragen</label>
+    <div class="pick-q-row"><input id="pick-q" class="input search-input" type="text" enterkeyhint="done" placeholder="z. B. Yoga, Oldtimer …" data-pick-q data-enter="pick-add" autocomplete="off" autocapitalize="sentences" aria-controls="pick-list">
+    <button type="button" class="btn btn-ghost pick-own" data-act="pick-add">+ Eigenes</button></div>
     <div id="pick-list" class="pick-list" aria-live="polite"></div>
     <button type="button" class="btn wide pick-done" id="pick-done" data-act="close-sheet">Fertig</button>`);
   pickRender();
@@ -302,7 +305,7 @@ function pickToggle(v) {
 }
 function pickAdd() {
   const inp = document.getElementById('pick-q'); const v = (inp ? inp.value : pick.q).trim();
-  if (!v) return;
+  if (!v) { if (inp) inp.focus(); return; }
   if (!(draft[pick.key] || []).some((x) => norm(x) === norm(v))) pickToggle(v);
   pick.q = ''; if (inp) { inp.value = ''; inp.focus(); }
   pickRender();
@@ -1247,7 +1250,7 @@ const actions = {
   'chip': (t) => toggleChip(t),
   'pick-open': (t) => pickOpen(t.dataset.key),
   'pick-toggle': (t) => { pickToggle(t.dataset.v); pickRender('[data-v="' + CSS.escape(t.dataset.v) + '"]'); },
-  'pick-cat': (t) => { pick.cat = pick.cat === t.dataset.v ? '' : t.dataset.v; pickRender('[data-act="pick-cat"][data-v="' + CSS.escape(t.dataset.v) + '"]'); },
+  'pick-cat': (t) => { pick.cat = t.dataset.v; pickRender('[data-act="pick-cat"][data-v="' + CSS.escape(t.dataset.v) + '"]'); },
   'pick-add': () => pickAdd(),
   'chip-remove': (t) => removeChip(t),
   'chip-add': (t) => addCustomChip(t.dataset.key),
