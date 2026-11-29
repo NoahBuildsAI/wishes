@@ -96,6 +96,21 @@ function productUrl(u) {
   const tag = (CFG.amazonTagsByChannel || {})[ch] || CFG.amazonTag;
   return 'https://www.amazon.de/dp/' + m[1].toUpperCase() + (tag ? '?tag=' + encodeURIComponent(tag) : '');
 }
+/* Was steckt hinter einem gespeicherten Link? { kind: 'search' | 'product', shop } – für das Etikett in der Liste */
+const SHOP_NAMES = [[/(^|\.)amazon\.de$|(^|\.)amzn\.(eu|to)$/, 'Amazon'], [/(^|\.)thalia\.de$/, 'Thalia'], [/(^|\.)jochen-schweizer\.de$/, 'Jochen Schweizer'], [/(^|\.)eventim\.de$/, 'Eventim'], [/(^|\.)google\.[a-z.]+$/, 'Google']];
+function linkInfo(u) {
+  let url;
+  try { url = new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u); } catch (e) { return null; }
+  if (/(^|\.)awin1\.com$/.test(url.hostname) && url.searchParams.get('ued')) { try { url = new URL(url.searchParams.get('ued')); } catch (e) { /* bleibt */ } }
+  const host = url.hostname.replace(/^www\./, '');
+  const named = SHOP_NAMES.find(([re]) => re.test(host));
+  const shop = named ? (named[1] === 'Google' && /^\/maps/.test(url.pathname) ? 'Google Maps' : named[1]) : host;
+  const path = url.pathname;
+  const search = (shop === 'Amazon' && /^\/s\/?$/.test(path) && url.searchParams.has('k')) ||
+    (shop === 'Thalia' && /^\/suche/.test(path)) || (shop === 'Jochen Schweizer' && /^\/search/.test(path)) ||
+    (shop === 'Eventim' && /^\/search/.test(path)) || /^Google/.test(shop);
+  return { kind: search ? 'search' : 'product', shop };
+}
 function awin(merchantKey, url) {
   const mid = (CFG.awinMerchants || {})[merchantKey];
   if (!CFG.awinAffId || !mid) return url;
@@ -417,5 +432,5 @@ function searchInterests(q) {
 
 /* Knopftext für Links ohne Partner-Programm */
 function localLabel(shop) { return shop === 'Google Maps' ? 'In der Nähe finden' : shop === 'Google' ? 'Im Web suchen' : 'Bei ' + shop + ' ansehen'; }
-window.GiftEngine = { productUrl, localLabel, REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
+window.GiftEngine = { linkInfo, productUrl, localLabel, REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
 })();
