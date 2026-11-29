@@ -329,6 +329,9 @@ const affinity = (tag, g, ag) => {
   return ((g && a[g]) || 1) * ((k && a[k]) || 1);
 };
 const ALL_INTERESTS = DB.INTEREST_OPTIONS.concat(DB.INTEREST_EXTRA);
+/* Hobby-Baum aus db-hobbys.js: Kind → Eltern und Eltern → Kinder */
+const PARENT = DB.INTEREST_PARENT || {};
+const CHILDREN = DB.INTEREST_CHILDREN || {};
 /* Beliebte Hobbys – mit Geschlecht passend sortiert */
 function popularInterests(g, age) {
   const ag = ageGroup(age);
@@ -381,6 +384,16 @@ function suggest(opts) {
     shuffle((DB.GIFT_POOL[tag] || []).concat(CHEAP[tag] || [])).forEach((item) => push(item, tag, 'Weil ' + who + ' ' + verbFor(tag), { hit: 1 }));
     EXPERIENCES.filter((e) => e.tags.includes(tag)).forEach((e) => push(e, tag, 'Ein Erlebnis, weil ' + who + ' ' + verbFor(tag), { experience: true, lastMinute: true, hit: 1 }));
   });
+  /* Hobby-Baum: Unterhobbys eines gewählten Hobbys (Technik → Smarthome, 3D-Druck …) und danach das Eltern-Hobby als Ergänzung */
+  interests.forEach((tag) => {
+    (CHILDREN[tag] || []).filter((c) => !interests.includes(c)).forEach((c) => {
+      shuffle(DB.GIFT_POOL[c] || []).forEach((item) => push(item, c, 'Weil ' + who + ' ' + verbFor(tag), { hit: 1, fam: 0.8 }));
+    });
+  });
+  interests.forEach((tag) => {
+    const par = PARENT[tag]; if (!par || interests.includes(par)) return;
+    shuffle(DB.GIFT_POOL[par] || []).forEach((item) => push(item, par, 'Passt zu ' + par + ', weil ' + who + ' ' + verbFor(tag), { hit: 1, fam: 0.5 }));
+  });
   /* Hobbys gewählt, aber nichts passt: lieber keine Ideen als beliebige */
   if (interests.length && !cands.some((c) => c.hit)) return [];
   /* Beziehung: Ideen, die zu Partner/in oder Eltern passen, kommen nach oben */
@@ -408,7 +421,7 @@ function suggest(opts) {
     if (it.relPick) s += interests.length ? 1.8 : 3;
     else if (it.agePick) s += interests.length ? 1.4 : 2.2;
     else if (it.soft) s += 1 + (affinity(it.category, g, ag) - 1) * 2;
-    else if (it.category !== 'Allrounder') s += 2 + (affinity(it.category, g, ag) - 1) * 0.5;
+    else if (it.category !== 'Allrounder') s += 2 * (it.fam || 1) + (affinity(it.category, g, ag) - 1) * 0.5;
     if (o.lastMinute && it.lastMinute) s += 2.5;
     if (max) { const r = it.price / max; s += r >= 0.45 && r <= 1.1 ? 1 : r < 0.25 ? -0.6 : 0; }
     return s;
@@ -463,10 +476,13 @@ function searchInterests(q) {
   const direct = a.concat(b);
   const assoc = n.length < 3 ? [] : DB.ASSOCIATIONS.filter((a) => keyHit(a.keys, n)).map((a) => a.category);
   const related = n.length < 3 ? [] : ALL_INTERESTS.filter((v) => !direct.includes(v) && (assoc.includes(v) || relWords[v].some((w) => w.startsWith(n) || (n.length >= 4 && w.length >= 4 && n.startsWith(w)))));
+  /* Unterhobbys eines Treffers zuerst (Technik → Smarthome, 3D-Druck …) */
+  const kids = new Set(direct.flatMap((d) => CHILDREN[d] || []));
+  related.sort((x, y) => (kids.has(y) ? 1 : 0) - (kids.has(x) ? 1 : 0));
   return { direct, related };
 }
 
 /* Knopftext für Links ohne Partner-Programm */
 function localLabel(shop) { return shop === 'Google Maps' ? 'In der Nähe finden' : shop === 'Google' ? 'Im Web suchen' : 'Bei ' + shop + ' ansehen'; }
-window.GiftEngine = { linkInfo, productUrl, localLabel, REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
+window.GiftEngine = { INTEREST_PARENT: PARENT, INTEREST_CHILDREN: CHILDREN, linkInfo, productUrl, localLabel, REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
 })();
