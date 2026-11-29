@@ -209,5 +209,19 @@ function suggest(opts) {
   return out;
 }
 
-window.GiftEngine = { suggest, popularInterests, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
+/* Hobby-Suche: erst Buchstaben-Treffer, dann verwandte Hobbys */
+const nrm = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').trim();
+const catOf = (v) => Object.keys(DB.INTEREST_CATS).find((k) => DB.INTEREST_CATS[k].includes(v)) || '';
+const relWords = {};
+ALL_INTERESTS.forEach((v) => { relWords[v] = (nrm(DB.INTEREST_RELATED[v] || '') + ' ' + nrm(catOf(v))).split(/[\s&]+/).filter(Boolean); });
+function searchInterests(q) {
+  const n = nrm(q); if (!n) return { direct: [], related: [] };
+  const a = ALL_INTERESTS.filter((v) => nrm(v).startsWith(n));
+  const b = ALL_INTERESTS.filter((v) => !a.includes(v) && nrm(v).includes(n));
+  const direct = a.concat(b);
+  const related = n.length < 3 ? [] : ALL_INTERESTS.filter((v) => !direct.includes(v) && relWords[v].some((w) => w.startsWith(n) || (n.length >= 4 && w.length >= 4 && n.startsWith(w))));
+  return { direct, related };
+}
+
+window.GiftEngine = { suggest, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
 })();
