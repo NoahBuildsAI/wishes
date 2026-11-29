@@ -276,7 +276,17 @@ function chipGroup(key, label, hint) {
 }
 /* ---------- Hobby-Fenster: Suche, Themen-Leiste, eigene Hobbys ---------- */
 const pick = { key: '', q: '', cat: '' };
-function pickChipHtml(v) { const on = (draft[pick.key] || []).includes(v); return `<button type="button" class="chip" aria-pressed="${on}" data-act="pick-toggle" data-v="${esc(v)}">${esc(v)}</button>`; }
+function pickChipHtml(v, sub) { const on = (draft[pick.key] || []).includes(v); return `<button type="button" class="chip${sub ? ' chip-s chip-sub' : ''}" aria-pressed="${on}" data-act="pick-toggle" data-v="${esc(v)}">${esc(v)}</button>`; }
+/* Hobbys eines Themas als Baum: Hobbys mit Unterhobbys als eigene Gruppe, die übrigen zusammen */
+function pickTreeHtml(list) {
+  const P = E.INTEREST_PARENT || {};
+  const kids = (v) => list.filter((c) => P[c] === v);
+  const desc = (v) => kids(v).flatMap((c) => [c].concat(desc(c)));
+  const tops = list.filter((v) => !(P[v] && list.includes(P[v])));
+  const groups = tops.filter((v) => kids(v).length); const single = tops.filter((v) => !kids(v).length);
+  return groups.map((v) => `<div class="hob-group">${pickChipHtml(v)}<div class="chips hob-subs">${desc(v).map((c) => pickChipHtml(c, true)).join('')}</div></div>`).join('') +
+    (single.length ? `<div class="hob-group">${groups.length ? '<p class="pick-h">Weitere</p>' : ''}<div class="chips">${single.map((v) => pickChipHtml(v)).join('')}</div></div>` : '');
+}
 function pickListHtml() {
   const sel = draft[pick.key] || [];
   const raw = pick.q.trim();
@@ -284,15 +294,15 @@ function pickListHtml() {
     const r = E.searchInterests(raw);
     const exact = E.ALL_INTERESTS.concat(sel).some((v) => norm(v) === norm(raw));
     return (exact ? '' : `<div class="chips"><button type="button" class="chip chip-own" data-act="pick-add">+ „${esc(raw)}“ als eigenes Hobby</button></div>`) +
-      (r.direct.length ? `<div class="chips">${r.direct.map(pickChipHtml).join('')}</div>` : '') +
-      (r.related.length ? `<div><p class="pick-h">Passt auch dazu</p><div class="chips">${r.related.map(pickChipHtml).join('')}</div></div>` : '');
+      (r.direct.length ? `<div class="chips">${r.direct.map((v) => pickChipHtml(v)).join('')}</div>` : '') +
+      (r.related.length ? `<div><p class="pick-h">Passt auch dazu</p><div class="chips">${r.related.map((v) => pickChipHtml(v)).join('')}</div></div>` : '');
   }
   const cats = Object.keys(E.INTEREST_CATS).map((k) => { const n = E.INTEREST_CATS[k].filter((v) => sel.includes(v)).length;
     return `<button type="button" class="cat-tab" role="tab" data-act="pick-cat" data-v="${esc(k)}" aria-selected="${pick.cat === k}">${esc(k)}${n ? ` <span class="cat-n">${n}</span>` : ''}</button>`; }).join('');
   const own = sel.filter((v) => !E.ALL_INTERESTS.includes(v));
   return `<div class="cat-wrap"><div class="cat-bar" role="tablist" aria-label="Themen">${cats}</div>
-      <div class="cat-box" role="tabpanel"><div class="chips">${(E.INTEREST_CATS[pick.cat] || []).map(pickChipHtml).join('')}</div></div></div>
-    ${own.length ? `<div><p class="pick-h">Deine eigenen</p><div class="chips">${own.map(pickChipHtml).join('')}</div></div>` : ''}`;
+      <div class="cat-box" role="tabpanel">${pickTreeHtml(E.INTEREST_CATS[pick.cat] || [])}</div></div>
+    ${own.length ? `<div><p class="pick-h">Deine eigenen</p><div class="chips">${own.map((v) => pickChipHtml(v)).join('')}</div></div>` : ''}`;
 }
 function pickRender(focusSel) {
   const l = document.getElementById('pick-list'); if (!l) return;

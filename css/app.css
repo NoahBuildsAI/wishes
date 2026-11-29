@@ -475,3 +475,9 @@ p.orow-top { cursor: default; }
 .person-head .grow { min-width: 0; }
 .person-head h1 { overflow-wrap: anywhere; }
 .occ-budget { max-width: 170px; }
+/* Hobby-Baum in der Auswahl */
+.hob-group { display: grid; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.hob-group:last-child { border-bottom: 0; }
+.hob-group > .chip { justify-self: start; }
+.hob-subs { padding-left: 14px; border-left: 2px solid var(--border); margin-left: 10px; }
+.chip-sub { font-weight: 600; }
