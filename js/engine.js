@@ -92,16 +92,162 @@ function awin(merchantKey, url) {
   return 'https://www.awin1.com/cread.php?awinmid=' + mid + '&awinaffid=' + encodeURIComponent(CFG.awinAffId) +
     (channel() ? '&clickref=' + encodeURIComponent(channel()) : '') + '&ued=' + encodeURIComponent(url);
 }
-/* Liefert { url, shop } für eine Idee. Erlebnisse → Jochen Schweizer, Bücher → Thalia, sonst Amazon. */
+/* Feste Link-Ziele für Ideen, bei denen die Suche nach dem Titel nichts Sinnvolles zeigt
+   (Abos, Tickets, Erlebnisse, Dienste vor Ort). [Ziel, Suchbegriff]. Suchen geprüft am 29.11.2026.
+   amazon/thalia/js = Partner-Shops, eventim = Tickets, near = Google Maps in der Nähe, web = Google-Suche. */
+const LINK_FIX = {
+  // Abos und digitale Geschenke → kaufbare Variante
+  'Pflanzen-Überraschungsbox': ['amazon', 'Pflanzenüberraschung Set'],
+  'Hörbuch des Lieblingsgenres': ['thalia', 'Hörbuch Bestseller'],
+  'Jahresabo Literaturzeitschrift': ['amazon', 'Literaturzeitschrift'],
+  'Geschenkkarte für Musik-Streaming': ['amazon', 'Apple Gift Card'],
+  'Sprachkurs-Komplettpaket': ['amazon', 'Sprachkurs Komplett-Paket'],
+  'Intensiv-Sprachkurs mit Audio': ['amazon', 'Power-Sprachkurs'],
+  'Portugiesisch-Sprachkurs mit Audio': ['amazon', 'Sprachkurs Portugiesisch'],
+  'Wein-Probierpaket': ['amazon', 'Weinpaket Probierpaket'],
+  'Biere der Welt im Probierpaket': ['amazon', 'Bier Tasting Box'],
+  'Gin-Probierbox mit 10 Sorten': ['amazon', 'Gin Tasting Set'],
+  'Bio-Tee-Geschenkset': ['amazon', 'Bio Tee Geschenkset'],
+  'Kaffee-Geschenkset von 9 Röstereien': ['amazon', 'Kaffee Geschenk-Set Röstereien'],
+  'Netflix-Geschenkkarte': ['amazon', 'Netflix Geschenkkarte'],
+  'Anime-Staffel auf Blu-ray': ['amazon', 'Anime Blu-ray Staffel'],
+  'Terra-X-Doku auf Blu-ray': ['amazon', 'Terra X Blu-ray'],
+  'Meditationsbuch mit Audio-CD': ['amazon', 'Meditation Buch mit CD'],
+  'Kartenspiel zum Sprachenlernen': ['amazon', 'Kartenspiel Sprache lernen'],
+  'Fußball-Magazin „11 Freunde“': ['amazon', '11 Freunde Zeitschrift'],
+  'Kunstmagazin „art“': ['amazon', 'art Kunstmagazin'],
+  'Kunstdruck-Set mit Klassikern': ['amazon', 'Kunstdruck Gemälde Poster'],
+  'Lernbuch fürs Instrument': ['amazon', 'Instrument lernen Buch Anfänger'],
+  'Fachbuch Programmieren': ['amazon', 'Programmieren lernen Buch'],
+  'Spiele-Gutschein': ['amazon', 'PlayStation Store Guthaben'],
+  'Guthabenkarte für den Lieblings-Store': ['amazon', 'Geschenkkarte'],
+  'Kino-Gutschein für zwei': ['amazon', 'Kino Gutschein'],
+  'Sternpatenschaft': ['amazon', 'Sterntaufe Geschenk'],
+  'Tierportrait vom Foto': ['amazon', 'Tierportrait vom Foto personalisiert'],
+  'Signierte Erstausgabe ihres Lieblingsautors': ['amazon', 'Signiertes Buch'],
+  'Klassiker-Sammlung des Lieblingsregisseurs': ['amazon', 'Filmklassiker Collection Blu-ray'],
+  'Modellauto des Traumwagens': ['amazon', 'Modellauto 1:18'],
+  'Personalisierter Reiseführer': ['amazon', 'Reiseführer 2026'],
+  'Fotobuch-Gutschein': ['web', 'Fotobuch Gutschein'],
+  // Tickets
+  'Konzertticket': ['eventim', 'Konzert'],
+  'Karten für ein Klassik-Konzert': ['eventim', 'Klassik'],
+  'Ballett-Karten': ['eventim', 'Ballett'],
+  'Poetry-Slam-Abend': ['eventim', 'Poetry Slam'],
+  'Tanzball-Abend (Karten)': ['eventim', 'Tanzball'],
+  'Tanzabend mit Live-Band': ['eventim', 'Tanzabend'],
+  'Theatergutschein für zwei': ['eventim', 'Theater'],
+  // Erlebnisse
+  'Wellness-Wochenende': ['js', 'wellness wochenende'],
+  'Thermenbesuch für zwei': ['js', 'therme für zwei'],
+  'Spa-Tag für zwei': ['js', 'wellness für zwei'],
+  'Private-Spa-Stunde': ['js', 'private spa'],
+  'Retreat-Wochenende': ['js', 'wellness wochenende'],
+  'Yoga-Retreat-Tag': ['js', 'yoga'],
+  'Personal-Training-Stunde': ['js', 'personal training'],
+  'Fotoshooting mit Pferd': ['js', 'fotoshooting pferd'],
+  'Fotoshooting im Stall': ['js', 'fotoshooting pferd'],
+  'Tanz-Fotoshooting': ['js', 'fotoshooting'],
+  'Fahrsicherheitstraining': ['js', 'fahrsicherheitstraining'],
+  'Oldtimer-Tagesmiete': ['js', 'oldtimer fahren'],
+  'Rennstrecken-Mitfahrt': ['js', 'renntaxi'],
+  'Besuch beim Winzer mit Verkostung': ['js', 'weinprobe'],
+  'Hüttenübernachtung für zwei': ['js', 'hüttenurlaub'],
+  'Wochenende auf dem Campingplatz': ['js', 'glamping'],
+  'Sprachreise-Wochenende': ['js', 'kurzurlaub für zwei'],
+  'Arcade-Bar-Abend': ['js', 'virtual reality'],
+  'Klangreise-Abend': ['js', 'klangschalen'],
+  'Keramik-Bemal-Studio-Besuch': ['js', 'töpferkurs'],
+  // Vor Ort
+  'Planetariumsbesuch für zwei': ['near', 'Planetarium'],
+  'Stadion-Tour': ['near', 'Stadionführung'],
+  'Guiding-Tag mit Profi-Angler': ['near', 'Angelguide'],
+  'Schreib-Retreat-Tag': ['near', 'Schreibwerkstatt'],
+  'Mitgliedschaft in einer Schreibgruppe': ['near', 'Schreibwerkstatt'],
+  'Boulderhallen-Gutschein': ['near', 'Boulderhalle'],
+  'Greenfee-Gutschein': ['near', 'Golfplatz'],
+  'Brennservice-Gutschein': ['near', 'Keramikwerkstatt Brennservice'],
+  'Friseur- & Spa-Gutschein': ['near', 'Friseur'],
+  'Museums-Jahreskarte': ['near', 'Museum'],
+  'Laufanalyse im Fachgeschäft': ['near', 'Laufanalyse'],
+  'Bike-Fitting-Termin': ['near', 'Bike Fitting'],
+  'Skiservice-Gutschein': ['near', 'Skiservice'],
+  'Körperanalyse mit Beratung': ['near', 'Körperanalyse'],
+  'Professionelle Hautanalyse': ['near', 'Kosmetikstudio Hautanalyse'],
+  'Tandem-Sprachcafé-Abend': ['near', 'Sprachcafé'],
+  'Lesekreis-Mitgliedschaft': ['near', 'Buchhandlung Lesekreis'],
+  'Strick-Nachmittag mit Gleichgesinnten': ['near', 'Strickcafé'],
+  'Gutschein Sportgeschäft': ['near', 'Sportgeschäft'],
+  'Künstlerbedarf-Gutschein': ['near', 'Künstlerbedarf'],
+  'Archäologie-Mitmach-Tag': ['near', 'Archäologisches Museum'],
+  'Startplatz für einen Volkslauf': ['web', 'Volkslauf Termine'],
+  'Tageskarte fürs Skigebiet': ['web', 'Skigebiet Tageskarte online kaufen'],
+  'Tagesausflug zum Mittelalter-Markt': ['web', 'Mittelaltermarkt Termine'],
+  'Ticket für eine Entwickler-Konferenz': ['web', 'Entwicklerkonferenz Tickets'],
+  // Erlebnisse, deren Titel bei Jochen Schweizer nichts findet
+  'Kinogutschein': ['amazon', 'Kino Gutschein'],
+  'SUP-Tageskurs': ['js', 'stand up paddling'],
+  'Segeltörn-Schnuppertag': ['js', 'segeln'],
+  'Acryl-Malkurs': ['js', 'malkurs'],
+  'Atelier-Besuch mit Workshop': ['js', 'malkurs'],
+  'Aquarell-Workshop': ['js', 'aquarell'],
+  'Eintritt in den Kletterwald': ['js', 'hochseilgarten'],
+  'Barista-Kurs für Einsteiger': ['js', 'barista'],
+  'Italienischer Kochabend (Kurs)': ['js', 'kochkurs italienisch'],
+  'Mobiler Barkeeper-Kurs': ['js', 'cocktailkurs'],
+  'Tortendekorations-Kurs': ['js', 'tortenkurs'],
+  'Smoker-Kurs': ['js', 'grillkurs'],
+  'Konzert- oder Theaterkarten': ['eventim', 'Konzert'],
+  'Tickets fürs Heimspiel': ['eventim', 'Fußball'],
+  'Tickets für eine Lesung': ['eventim', 'Lesung'],
+  'Musical-Tickets': ['eventim', 'Musical'],
+  'Astrofotografie-Kurs': ['near', 'Sternwarte'],
+  'Improtheater-Workshop': ['near', 'Improtheater Workshop'],
+  'Nähkurs für Fortgeschrittene': ['near', 'Nähkurs'],
+  'Zoo-Tageskarte': ['near', 'Zoo'],
+  'Workshop: Möbel selber bauen': ['near', 'Holzwerkstatt Kurs'],
+  'Workshop Salsa oder Bachata': ['near', 'Salsa Tanzkurs'],
+  'Galerie-Führung für zwei': ['near', 'Galerie'],
+  'Hundeschule-Schnupperkurs': ['near', 'Hundeschule'],
+  'Skulptur-Workshop': ['near', 'Bildhauer Workshop'],
+  'Stadionführung mit Museum': ['near', 'Stadionführung'],
+  '10er-Karte für die Kletterhalle': ['near', 'Kletterhalle'],
+  'Intensiv-Sprachkurs am Wochenende': ['near', 'Sprachschule'],
+  'Mobility-Kurs': ['near', 'Mobility Training'],
+  'Yoga-10er-Karte im Studio': ['near', 'Yogastudio'],
+  'Museumsnacht-Tickets': ['web', 'Lange Nacht der Museen Tickets'],
+  'Open-Air-Kino-Tickets': ['web', 'Open Air Kino Programm'],
+  'Backstage-Führung': ['web', 'Backstage Führung Theater'],
+  // Sonstige
+  'Blind Date mit einem Buch': ['amazon', 'Blind Date mit einem Buch'],
+};
+const enc = encodeURIComponent;
+const JS_URL = (q) => awin('jochenschweizer', 'https://www.jochen-schweizer.de/search?q=' + enc(q));
+const THALIA_URL = (q) => awin('thalia', 'https://www.thalia.de/suche?sq=' + enc(q));
+function fixedLink(kind, q) {
+  if (kind === 'amazon') return { url: amazonUrl(q), shop: 'Amazon' };
+  if (kind === 'thalia') return { url: THALIA_URL(q), shop: 'Thalia' };
+  if (kind === 'js') return { url: JS_URL(q), shop: 'Jochen Schweizer' };
+  if (kind === 'eventim') {
+    const paid = !!(CFG.awinAffId && (CFG.awinMerchants || {}).eventim);
+    return { url: awin('eventim', 'https://www.eventim.de/search/?searchterm=' + enc(q)), shop: 'Eventim', local: !paid };
+  }
+  if (kind === 'near') return { url: 'https://www.google.com/maps/search/' + enc(q), shop: 'Google Maps', local: true };
+  return { url: 'https://www.google.com/search?q=' + enc(q), shop: 'Google', local: true };
+}
+/* Liefert { url, shop } für eine Idee. Feste Ziele zuerst, dann Erlebnisse → Jochen Schweizer, Bücher → Thalia, sonst Amazon.
+   local: true = kein Partner-Link (Tickets, Suche vor Ort oder im Web), also ohne „Anzeige“. */
 const SELF_MADE_RE = /(lesestunden|radtour mit picknick)/i;
 function linkFor(item) {
   const q = item.q || item.title;
+  const fix = LINK_FIX[item.title];
+  if (fix) return fixedLink(fix[0], fix[1]);
   if (SELF_MADE_RE.test(item.title)) return { url: '', shop: '', diy: true };
   if (item.experience || (EXPERIENCE_RE.test(item.title) && !NOT_EXP_RE.test(item.title))) {
-    return { url: awin('jochenschweizer', 'https://www.jochen-schweizer.de/search?q=' + encodeURIComponent(q)), shop: 'Jochen Schweizer' };
+    return { url: JS_URL(q), shop: 'Jochen Schweizer' };
   }
   if (BOOK_RE.test(item.title) && !NOT_BOOK_RE.test(item.title)) {
-    return { url: awin('thalia', 'https://www.thalia.de/suche?sq=' + encodeURIComponent(q)), shop: 'Thalia' };
+    return { url: THALIA_URL(q), shop: 'Thalia' };
   }
   return { url: amazonUrl(q), shop: 'Amazon' };
 }
@@ -250,5 +396,7 @@ function searchInterests(q) {
   return { direct, related };
 }
 
-window.GiftEngine = { REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
+/* Knopftext für Links ohne Partner-Programm */
+function localLabel(shop) { return shop === 'Google Maps' ? 'In der Nähe finden' : shop === 'Google' ? 'Im Web suchen' : 'Bei ' + shop + ' ansehen'; }
+window.GiftEngine = { localLabel, REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
 })();
