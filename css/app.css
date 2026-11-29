@@ -473,7 +473,7 @@ p.orow-top { cursor: default; }
 .tog:checked::after { left: 23px; }
 @media (prefers-reduced-motion: reduce) { .tog, .tog::after, .occ-chev { transition: none; } }
 .person-head .grow { min-width: 0; }
-.person-head h1 { overflow-wrap: anywhere; }
+.person-head h1 { overflow-wrap: break-word; hyphens: auto; font-size: clamp(1.6rem, 7vw, 2.4rem); }
 .occ-budget { max-width: 170px; }
 /* Hobby-Baum in der Auswahl */
 .hob-group { display: grid; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--border); }
@@ -500,7 +500,7 @@ p.orow-top { cursor: default; }
 .wl { margin: 4px 0 14px; }
 .wl-band, .wl-prev { background: var(--wl-pattern), var(--wl-bg); background-size: var(--wl-pattern-size), auto; }
 .wl-band { position: relative; overflow: hidden; color: var(--wl-ink); border-radius: var(--radius); padding: 22px 18px 18px; margin-bottom: 12px; }
-.wl-band h1 { color: var(--wl-ink); margin: 0; overflow-wrap: anywhere; }
+.wl-band h1 { color: var(--wl-ink); margin: 0; overflow-wrap: break-word; hyphens: auto; }
 .wl-kicker { margin: 0 0 6px; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--wl-accent); }
 .wl-meta { margin: 8px 0 0; font-size: .85rem; opacity: .9; }
 .wl-ribbon { position: absolute; top: 0; bottom: 0; right: 28px; width: 14px; background: var(--wl-accent); opacity: .9; }
