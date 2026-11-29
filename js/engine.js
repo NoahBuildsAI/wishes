@@ -58,6 +58,7 @@ const CHEAP = {
   Technik: [{ title: 'Kabel-Organizer-Set', price: 10 }, { title: 'USB-C-Ladekabel geflochten', price: 12 }, { title: 'Handy-Ständer für den Schreibtisch', price: 13 }],
   Reisen: [{ title: 'Kofferanhänger aus Leder', price: 10 }, { title: 'Reise-Steckdosenadapter', price: 14 }, { title: 'Nackenkissen für unterwegs', price: 15 }],
   Musik: [{ title: 'Musik-Quiz-Kartenspiel', price: 13 }, { title: 'Plektren-Set', price: 8 }, { title: 'Kopfhörer-Halter für den Schreibtisch', price: 15 }],
+  Smarthome: [{ title: 'Smarte Steckdose', price: 12 }, { title: 'Smarte LED-Lampe', price: 12 }, { title: 'Kabelkanal-Set zum Aufräumen', price: 10 }],
   Gaming: [{ title: 'Controller-Halterung', price: 12 }, { title: 'Gaming-Mauspad XXL', price: 15 }, { title: 'Pixel-Art-Tasse', price: 13 }],
   Mode: [{ title: 'Lustige Socken', price: 8 }, { title: 'Haarklammer-Set', price: 10 }, { title: 'Stoffbeutel mit Print', price: 12 }],
   Wellness: [{ title: 'Badebombe-Set', price: 9 }, { title: 'Schlafmaske aus Seide', price: 14 }, { title: 'Handcreme-Set', price: 13 }],
@@ -137,17 +138,33 @@ function verbFor(tag) { return DB.INTEREST_VERB[tag] || ('sich für ' + tag + ' 
 const AFF = DB.INTEREST_AFFINITY || {};
 const ONLY_F = /schmuck|make-up|nagel|haarklammer|kosmetikspiegel|seidenschal|lippen|ohrring|handtasche/i;
 const ONLY_M = /manschett|krawatte|bart|rasier/i;
-const affinity = (tag, g) => (g && AFF[tag] && AFF[tag][g]) || 1;
+const ADULT_RE = new RegExp(DB.ADULT_RE, 'i');
+const KID_NO_RE = new RegExp(DB.KID_NO_RE, 'i');
+/* Alter (optional): Zahl oder Gruppe 'kid' (bis 12), 'teen' (13–17), 'young' (18–29), 'mid' (30–59), 'old' (ab 60) */
+function ageGroup(a) {
+  if (['kid', 'teen', 'young', 'mid', 'old'].includes(a)) return a;
+  const n = Number(a); if (a === '' || a == null || !isFinite(n) || n < 0 || n > 120) return '';
+  return n < 13 ? 'kid' : n < 18 ? 'teen' : n < 30 ? 'young' : n < 60 ? 'mid' : 'old';
+}
+const AGE_LABEL = { kid: 'Beliebt bei Kindern', teen: 'Beliebt bei Teens', old: 'Beliebt ab 60' };
+const affinity = (tag, g, ag) => {
+  const a = AFF[tag] || {};
+  const k = ag === 'old' ? 'old' : (ag === 'kid' || ag === 'teen' || ag === 'young') ? 'young' : '';
+  return ((g && a[g]) || 1) * ((k && a[k]) || 1);
+};
 const ALL_INTERESTS = DB.INTEREST_OPTIONS.concat(DB.INTEREST_EXTRA);
 /* Beliebte Hobbys – mit Geschlecht passend sortiert */
-function popularInterests(g) {
-  if (!g) return DB.INTEREST_OPTIONS.slice();
-  return ALL_INTERESTS.map((t, i) => ({ t, w: affinity(t, g) + (i < DB.INTEREST_OPTIONS.length ? 0.15 : 0) - i * 0.001 }))
+function popularInterests(g, age) {
+  const ag = ageGroup(age);
+  if (!g && !ag) return DB.INTEREST_OPTIONS.slice();
+  return ALL_INTERESTS.filter((t) => !((ag === 'kid' || ag === 'teen') && DB.ADULT_CATS.includes(t))).map((t, i) => ({ t, w: affinity(t, g, ag) + (i < DB.INTEREST_OPTIONS.length ? 0.15 : 0) - i * 0.001 }))
     .filter((x) => x.w >= 1).sort((a, b) => b.w - a.w).map((x) => x.t);
 }
 function suggest(opts) {
-  const o = Object.assign({ name: '', interests: [], noGos: [], budget: 0, lastMinute: false, gender: '', count: 6, exclude: new Set() }, opts);
+  const o = Object.assign({ name: '', interests: [], noGos: [], budget: 0, lastMinute: false, gender: '', age: '', count: 6, exclude: new Set() }, opts);
   const g = o.gender === 'f' || o.gender === 'm' ? o.gender : '';
+  const ag = ageGroup(o.age);
+  const minor = ag === 'kid' || ag === 'teen';
   const who = o.name ? o.name.trim() : 'die Person';
   const max = Number(o.budget) || 0;
   const bl = blockersFor(o.noGos);
@@ -160,6 +177,8 @@ function suggest(opts) {
     const it = Object.assign({ title: item.title, price: item.price, category, reason, q: item.q }, item.img ? { img: item.img } : {}, extra || {});
     if (!fitsBudget(it.price) || blocked(bl, it)) return;
     if ((g === 'm' && ONLY_F.test(it.title)) || (g === 'f' && ONLY_M.test(it.title))) return;
+    if (minor && (DB.ADULT_CATS.includes(category) || ADULT_RE.test(it.title))) return;
+    if (ag === 'kid' && KID_NO_RE.test(it.title)) return;
     seen.add(key);
     cands.push(it);
   };
@@ -173,10 +192,12 @@ function suggest(opts) {
     shuffle((DB.GIFT_POOL[tag] || []).concat(CHEAP[tag] || [])).forEach((item) => push(item, tag, 'Weil ' + who + ' ' + verbFor(tag)));
     EXPERIENCES.filter((e) => e.tags.includes(tag)).forEach((e) => push(e, tag, 'Ein Erlebnis, weil ' + who + ' ' + verbFor(tag), { experience: true, lastMinute: true }));
   });
+  /* Alter: Ideen, die in der Altersgruppe gut ankommen (ohne Hobbys mehr davon) */
+  if (DB.AGE_POOL[ag]) shuffle(DB.AGE_POOL[ag]).forEach((item) => push(item, AGE_LABEL[ag], AGE_LABEL[ag], { soft: true, agePick: true }));
   /* Ohne Interessen: typische Hobbys fürs gewählte Geschlecht einstreuen */
-  if (g && !interests.length) {
-    popularInterests(g).filter((t) => affinity(t, g) > 1).slice(0, 6).forEach((tag) => {
-      shuffle(DB.GIFT_POOL[tag] || []).slice(0, 3).forEach((item) => push(item, tag, 'Beliebt bei ' + (g === 'f' ? 'Frauen' : 'Männern'), { soft: true }));
+  if ((g || ag) && !interests.length) {
+    popularInterests(g, ag).filter((t) => affinity(t, g, ag) > 1).slice(0, 6).forEach((tag) => {
+      shuffle(DB.GIFT_POOL[tag] || []).slice(0, 3).forEach((item) => push(item, tag, g ? 'Beliebt bei ' + (g === 'f' ? 'Frauen' : 'Männern') : 'Beliebt in dem Alter', { soft: true }));
     });
   }
   shuffle(UNIVERSAL).forEach((item) => push(item, 'Allrounder', interests.length ? 'Allrounder – passt fast immer' : (max ? 'Passt fast immer – und bleibt im Budget' : 'Passt fast immer')));
@@ -184,8 +205,9 @@ function suggest(opts) {
   /* Ranking: Interessen zuerst, dann Nähe zum Budget (Budget gut ausschöpfen), etwas Zufall */
   const score = (it) => {
     let s = Math.random() * 0.6;
-    if (it.soft) s += 1 + (affinity(it.category, g) - 1) * 2;
-    else if (it.category !== 'Allrounder') s += 2 + (affinity(it.category, g) - 1) * 0.5;
+    if (it.agePick) s += interests.length ? 1.4 : 2.2;
+    else if (it.soft) s += 1 + (affinity(it.category, g, ag) - 1) * 2;
+    else if (it.category !== 'Allrounder') s += 2 + (affinity(it.category, g, ag) - 1) * 0.5;
     if (o.lastMinute && it.lastMinute) s += 2.5;
     if (max) { const r = it.price / max; s += r >= 0.45 && r <= 1.1 ? 1 : r < 0.25 ? -0.6 : 0; }
     return s;
@@ -197,7 +219,7 @@ function suggest(opts) {
   const perLimit = interests.length <= 1 ? 4 : interests.length === 2 ? 3 : 2;
   const out = []; const perCat = {};
   for (const c of cands) {
-    if ((perCat[c.category] || 0) >= (c.category === 'Allrounder' ? 2 : perLimit)) continue;
+    if ((perCat[c.category] || 0) >= (c.category === 'Allrounder' ? 2 : c.agePick ? (interests.length ? 3 : 6) : perLimit)) continue;
     perCat[c.category] = (perCat[c.category] || 0) + 1;
     const l = linkFor(c);
     out.push(Object.assign(c, l));
@@ -216,12 +238,13 @@ const relWords = {};
 ALL_INTERESTS.forEach((v) => { relWords[v] = (nrm(DB.INTEREST_RELATED[v] || '') + ' ' + nrm(catOf(v))).split(/[\s&]+/).filter(Boolean); });
 function searchInterests(q) {
   const n = nrm(q); if (!n) return { direct: [], related: [] };
-  const a = ALL_INTERESTS.filter((v) => nrm(v).startsWith(n));
+  const tight = n.replace(/[\s-]/g, '');
+  const a = ALL_INTERESTS.filter((v) => nrm(v).startsWith(n) || nrm(v).startsWith(tight));
   const b = ALL_INTERESTS.filter((v) => !a.includes(v) && nrm(v).includes(n));
   const direct = a.concat(b);
   const related = n.length < 3 ? [] : ALL_INTERESTS.filter((v) => !direct.includes(v) && relWords[v].some((w) => w.startsWith(n) || (n.length >= 4 && w.length >= 4 && n.startsWith(w))));
   return { direct, related };
 }
 
-window.GiftEngine = { suggest, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
+window.GiftEngine = { suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
 })();
