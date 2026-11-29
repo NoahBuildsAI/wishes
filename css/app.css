@@ -2,6 +2,8 @@
 @font-face { font-family: 'Bricolage Grotesque'; src: url('../fonts/bricolage-grotesque-latin.woff2') format('woff2'); font-weight: 400 800; font-stretch: 100%; font-display: swap; }
 
 :root {
+  /* Abstand Tableiste-Unterkante: im Browser 10px, auf iPhones mit Home-Indikator 20px (statt 14px + 34px). */
+  --tab-gap: max(10px, calc(env(safe-area-inset-bottom, 0px) - 14px));
   --green: #0f4c3a; --deep: #0a2a20; --tomato: #ff5a36; --pink: #ffb8d2; --pink-dot: #ff7fb0; --butter: #ffd84d;
   --bg: #ffffff; --surface: #ffffff; --soft: #eef5f0; --text: #0a2a20; --muted: #2c4a40;
   --accent: #0f4c3a; --accent-hover: #0a2a20; --accent-soft: #e2eee7; --border: #cfdfd6; --line: #5f7d72;
@@ -35,9 +37,9 @@ a:hover { color: var(--accent-hover); }
 .topbar-help { display: inline-flex; align-items: center; justify-content: flex-end; color: #fff; font-weight: 600; padding: 0 2px 0 10px; min-width: 56px; min-height: 48px; }
 .topbar a:hover { color: #fff; }
 .brand:hover { color: var(--butter); }
-main { display: block; max-width: 680px; min-height: calc(100vh - 64px); margin: 0 auto; padding: 14px 16px calc(104px + env(safe-area-inset-bottom, 0px)); outline: none; background: var(--surface); border-radius: 30px 30px 0 0; overflow: hidden; }
+main { display: block; max-width: 680px; min-height: calc(100vh - 64px); margin: 0 auto; padding: 14px 16px calc(90px + var(--tab-gap)); outline: none; background: var(--surface); border-radius: 30px 30px 0 0; overflow: hidden; }
 
-.tabbar { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 20; transform: translateX(-50%); width: calc(100% - 28px); max-width: 420px; height: 64px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px; background: var(--deep); border-radius: 32px; box-shadow: 0 8px 20px rgba(10, 42, 32, .28); }
+.tabbar { position: fixed; left: 50%; bottom: var(--tab-gap); z-index: 20; transform: translateX(-50%); width: calc(100% - 28px); max-width: 420px; height: 64px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px; background: var(--deep); border-radius: 32px; box-shadow: 0 8px 20px rgba(10, 42, 32, .28); }
 .tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 26px; color: #fff; text-decoration: none; font-size: .75rem; font-weight: 600; line-height: 1.2; }
 .tabbar a:hover { color: #fff; }
 .tabbar a svg { width: 20px; height: 20px; }
@@ -224,7 +226,7 @@ a.list-row:hover, .list-row.as-btn:hover { background: var(--accent-soft); color
 .foot-legal { color: var(--muted); }
 details > summary.foot-title { cursor: pointer; padding: 10px 0; min-height: 44px; }
 
-.sticky-cta { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 10; }
+.sticky-cta { position: sticky; bottom: calc(78px + var(--tab-gap)); z-index: 10; }
 main:focus-visible, [tabindex="-1"]:focus-visible { outline: none; }
 @keyframes gm-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); } }
 .pulse { animation: gm-pulse .35s ease-out; }
@@ -268,7 +270,7 @@ html { scroll-padding-bottom: 160px; }
 .field-error { color: var(--danger); font-weight: 600; margin: 6px 0 0; }
 .field-error:empty { display: none; }
 
-.float-hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 25; width: max-content; max-width: calc(100% - 32px); }
+.float-hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + var(--tab-gap)); z-index: 25; width: max-content; max-width: calc(100% - 32px); }
 .float-hint[hidden] { display: none; }
 
 /* Statische Seiten (Ratgeber, Rechtliches) */
