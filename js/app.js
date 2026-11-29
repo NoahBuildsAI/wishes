@@ -441,8 +441,8 @@ function viewHome() {
 const finder = { name: '', occasion: '', gender: '', budget: 30, interests: [], noGos: [], lastMinute: false, shown: [], results: [], showNoGos: false };
 function finderResults(reshuffle) {
   const exclude = new Set(reshuffle ? finder.results.map((r) => r.title) : []);
-  finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, lastMinute: finder.lastMinute, count: 6, exclude });
-  if (reshuffle && finder.results.length < 3) finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, lastMinute: finder.lastMinute, count: 6 });
+  finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, lastMinute: finder.lastMinute, count: 20, exclude });
+  if (reshuffle && finder.results.length < 3) finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, lastMinute: finder.lastMinute, count: 20 });
 }
 function finderSummary() {
   const parts = [];
@@ -455,16 +455,16 @@ function finderResultsHtml(freshFrom) {
   return `<p class="result-summary" id="f-summary">${esc(finderSummary())}</p>
     <div id="saved-bar" hidden></div>
     ${ideasList(finder.results, finder.name, '', { nope: 'f-nope', freshFrom })}
-    ${finder.results.length ? `${finder.noMore ? '<p class="hint center">Das waren alle passenden Ideen.</p>' : '<button type="button" class="btn btn-ghost wide" data-act="f-more">6 weitere Ideen</button>'}` : ''}`;
+    ${finder.results.length ? `${finder.noMore ? '<p class="hint center">Das waren alle passenden Ideen.</p>' : '<button type="button" class="btn btn-ghost wide" data-act="f-more">10 weitere Ideen</button>'}` : ''}`;
 }
 /* Mehr Ideen unten anhängen, statt die Liste zu ersetzen */
 function finderMore() {
   const opts = { name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, lastMinute: finder.lastMinute };
   const ex = new Set(finder.results.map((r) => r.title).concat([...(finder.nope || [])]));
-  const add = E.suggest(Object.assign({}, opts, { count: 6, exclude: ex }));
+  const add = E.suggest(Object.assign({}, opts, { count: 10, exclude: ex }));
   const from = finder.results.length;
   finder.results = finder.results.concat(add);
-  if (add.length < 6) finder.noMore = true;
+  if (add.length < 10) finder.noMore = true;
   return from;
 }
 function updateFinder(reshuffle) {
@@ -702,7 +702,7 @@ function viewReveal(payload) {
       <button type="button" class="btn wide big" data-act="reveal" data-k="${esc(key)}">Aufdecken, wen ich beschenke</button></div></section>`,
     };
   }
-  revealState.results = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 6 });
+  revealState.results = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 20 });
   return {
     title: 'Dein Wichtel – Wishes', tab: 'wichteln',
     html: `${outdatedNote}<section class="reveal">${RIBBONS}<div class="reveal-card"><p class="muted">${esc(w.g || 'Wichteln')} · für ${esc(w.f)}</p>
@@ -712,7 +712,7 @@ function viewReveal(payload) {
       <button type="button" class="btn wide" id="r-jump" data-act="r-jump">Zu den Ideen für ${esc(w.t)} ↓</button></section>
     <section class="section" aria-labelledby="r-h"><h2 id="r-h">Ideen für ${esc(w.t)}</h2>
       <div id="r-results" aria-live="polite">${ideasList(revealState.results, w.t)}</div>
-      <button type="button" class="btn btn-ghost wide" data-act="r-more" data-p="${esc(payload)}">6 weitere Ideen</button>${adNote}</section>
+      <button type="button" class="btn btn-ghost wide" data-act="r-more" data-p="${esc(payload)}">10 weitere Ideen</button>${adNote}</section>
     <section class="section card soft"><h2>Hat ${esc(w.t)} einen Wunschzettel?</h2><p>Frag in eurer Gruppe nach dem Link. Und schreib am besten auch deinen eigenen – dann weiß dein Wichtel, was dir gefällt.</p>
       <a class="btn" href="#/wunschzettel?name=${encodeURIComponent(w.f)}">Meinen Wunschzettel erstellen</a></section>
     <section class="section"><div class="row gap wrap">
@@ -1024,7 +1024,7 @@ function onDraftChange(key) {
     data.rint = data.rint || {}; data.rint[revealState.key] = draft.r_interests.slice(); save();
     const w = decode(location.hash.split('/')[2] || '');
     if (w) {
-      revealState.results = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 6 }); const r = document.getElementById('r-results'); if (r) r.innerHTML = ideasList(revealState.results, w.t);
+      revealState.results = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 20 }); const r = document.getElementById('r-results'); if (r) r.innerHTML = ideasList(revealState.results, w.t);
       const rj = document.getElementById('r-jump'); if (rj) { rj.textContent = revealState.results.length + ' Ideen für ' + w.t + ' aktualisiert ↓'; rj.classList.remove('pulse'); void rj.offsetWidth; rj.classList.add('pulse'); }
     }
   }
@@ -1214,7 +1214,7 @@ const actions = {
   'r-more': (t) => {
     const w = decode(t.dataset.p); if (!w) return;
     const ex = new Set(revealState.results.map((r) => r.title));
-    const add = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 6, exclude: ex });
+    const add = E.suggest({ name: w.t, interests: draft.r_interests, budget: w.b, count: 10, exclude: ex });
     const from = revealState.results.length;
     revealState.results = revealState.results.concat(add);
     const r = document.getElementById('r-results'); r.innerHTML = ideasList(revealState.results, w.t, '', { freshFrom: from });
