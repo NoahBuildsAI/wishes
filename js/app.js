@@ -358,7 +358,6 @@ function ideaCard(it, ctx, opts) {
     <div class="idea-main"><button type="button" class="idea-open" data-act="idea-open" aria-expanded="false" aria-controls="${id}">${thumb}<span class="idea-t"><span class="idea-title">${esc(it.title)}</span><span class="idea-cat">${esc(it.category === 'Allrounder' ? 'Allrounder' : it.category)}${it.lastMinute ? ' · Last Minute' : ''}</span></span><span class="price">${euro(it.price)}</span></button>
       <button type="button" class="heart" aria-pressed="${saved}" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}">${saved ? '♥' : '♡'}</button></div>
     <div class="idea-more" id="${id}" hidden>
-      <p class="muted small">${esc(it.reason)}</p>
       ${it.diy ? '<span class="badge">Zum Selbermachen – einfach einen Gutschein schreiben</span>' : `<a class="btn btn-small shop-btn" href="${esc(it.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige · ${esc(it.shop)}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`}
       ${opts && opts.nope ? `<button type="button" class="nope" data-act="${opts.nope}" data-title="${esc(it.title)}">Passt nicht, andere Idee</button>` : ''}
     </div>
