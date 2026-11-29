@@ -1,6 +1,6 @@
 /* Wishes – Service Worker: App-Grundgerüst offline verfügbar machen.
    Bei Änderungen an Dateien die Versionsnummer erhöhen. */
-const CACHE = 'giftmind2-v27';
+const CACHE = 'giftmind2-v28';
 const ASSETS = ['./', './index.html', './css/app.css', './js/config.js', './js/db.js', './js/engine.js', './js/app.js',
   './fonts/bricolage-grotesque-latin.woff2', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-180.png'];
 

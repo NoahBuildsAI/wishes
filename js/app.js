@@ -390,7 +390,7 @@ function viewHome() {
     html: `<section class="hero">
       <span class="confetti c1" aria-hidden="true"></span><span class="confetti c2" aria-hidden="true"></span><span class="confetti c3" aria-hidden="true"></span>
       <h1>Geschenke, die sitzen.</h1>
-      <p class="lead">Ideen finden, Wichteln auslosen, Wunschzettel teilen und Geburtstage im Blick behalten – ohne Anmeldung.</p>
+      <p class="lead">Ideen finden, wichteln, Geburtstage merken. Ohne Anmeldung.</p>
     </section>
     <div class="home-sheet">
     <div class="tiles">
@@ -399,14 +399,13 @@ function viewHome() {
       ${data.wish ? `<a class="tile t-checks" href="#/z/${encode(data.wish)}"><span class="tile-label"><strong>Mein Wunsch&shy;zettel</strong><span class="small">Ansehen und teilen</span></span></a>` : `<a class="tile t-checks" href="#/wunschzettel"><span class="tile-label"><strong>Wunsch&shy;zettel teilen</strong><span class="small">Schreiben, Link schicken</span></span></a>`}
     </div>
     ${up.length ? `<section class="section"><h2>Demnächst</h2><ul class="list">${up.map((u) => `<li><a class="list-row" href="${u.href}">${countBlock(u)}<span class="grow"><strong>${esc(u.text)}</strong><span class="muted small">${esc(u.sub)}</span></span><span class="sr-only">${u.days >= 998 ? 'ohne Datum' : inDays(u.days)}</span></a></li>`).join('')}</ul></section>` : `
-    <section class="section card soft"><h2>Nie wieder einen Geburtstag vergessen</h2><p>Leg deine Menschen mit Geburtstag und Interessen an. Wishes zeigt dir rechtzeitig, wer als Nächstes dran ist, und schlägt passende Geschenke vor.</p><a class="btn" href="#/menschen/neu">Erste Person anlegen</a></section>`}
-    <section class="section"><h2>So funktioniert's</h2><ol class="steps">
+    <a class="list-row section soft-row" href="#/menschen/neu"><span class="avatar" aria-hidden="true">+</span><span class="grow"><strong>Geburtstage nie mehr vergessen</strong><span class="muted small">Erste Person anlegen</span></span></a>`}
+    <details class="section more"><summary>So funktioniert Wishes</summary><ol class="steps">
       <li><strong>Wähle, was die Person mag</strong> – Hobbys, Budget, No-Gos.</li>
       <li><strong>Bekomme passende Ideen</strong> aus über 300 handverlesenen Geschenken.</li>
       <li><strong>Merke dir Ideen</strong> für deine Menschen und hake ab, was gekauft ist.</li></ol>
-      <p class="hint">Deine Daten bleiben auf deinem Gerät. Kein Konto, keine Werbe-Cookies.</p>
-      <button type="button" class="btn btn-ghost" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>Wishes als App installieren</button>
-    </section>
+      <p class="hint">Deine Daten bleiben auf deinem Gerät. Kein Konto, keine Werbe-Cookies.</p></details>
+    <button type="button" class="btn btn-ghost" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>Wishes als App installieren</button>
     ${footer()}
     </div>`,
   };
@@ -491,20 +490,20 @@ function viewWichtelList() {
     title: 'Wichteln online auslosen – Wishes',
     tab: 'wichteln',
     html: `<h1>Wichteln & Wunschzettel</h1>
-    <p class="lead">Lose eure Wichtelrunde online aus – ohne Anmeldung. Jede Person bekommt einen eigenen Link und sieht nur, wen sie beschenkt.</p>
+    <p class="lead">Online auslosen, jede Person bekommt ihren eigenen Link.</p>
     ${readDrafts()['#/wichteln/neu'] ? '<div class="card soft section-s"><p>Du hast eine angefangene Wichtelrunde.</p><div class="two-btns"><a class="btn btn-small" href="#/wichteln/neu">Entwurf fortsetzen</a><button type="button" class="btn btn-ghost btn-small" data-act="draft-new">Neu beginnen</button></div></div>' : `<a class="btn wide" href="#/wichteln/neu">Neue Wichtelrunde starten</a>`}
     ${data.groups.length ? `<section class="section"><h2>Deine Runden</h2><ul class="list">${data.groups.slice().reverse().map((g) => {
       const sent = Object.values(g.sent || {}).filter(Boolean).length;
       return `<li><a class="list-row" href="#/wichteln/${g.id}"><span class="swatch" aria-hidden="true"></span><span class="grow"><strong>${esc(g.name)}</strong><span class="muted small">${g.people.length} Personen${g.date ? ' · ' + esc(fmtDate(g.date)) : ''}</span></span><span class="pill">${sent}/${g.people.length} Links verschickt</span></a></li>`;
     }).join('')}</ul></section>` : ''}
     ${participations().length ? `<section class="section"><h2>Hier machst du mit</h2><ul class="list">${participations().map((r) => `<li><a class="list-row" href="#/w/${r.p}"><span class="swatch sw-checks" aria-hidden="true"></span><span class="grow">${partStale(r) ? `<strong>Dein Wichtel in „${esc(r.g)}“ – veraltet</strong><span class="small warn-text">Die Runde wurde neu ausgelost – öffne deinen neuen Link.</span>` : `<strong>Du beschenkst ${esc(r.t)}</strong><span class="muted small">${esc(r.g)}${r.d ? ' · ' + esc(fmtDate(r.d)) : ''}${r.b ? ' · bis ' + euro(r.b) : ''}</span>`}</span><span class="pill">${partStale(r) ? 'veraltet' : 'Ideen'}</span></a></li>`).join('')}</ul></section>` : ''}
-    <section class="section"><h2>So geht's</h2><ol class="steps">
+    <details class="section more"><summary>So geht Wichteln mit Wishes</summary><ol class="steps">
       <li><strong>Namen eintragen</strong>, Budget und Datum festlegen.</li>
       <li><strong>Auslosen</strong> – auf Wunsch ziehen sich Paare nicht gegenseitig.</li>
-      <li><strong>Links verschicken</strong>, z. B. per WhatsApp. Jede Person deckt ihren Wichtel selbst auf und bekommt passende Geschenkideen.</li></ol></section>
+      <li><strong>Links verschicken</strong>, z. B. per WhatsApp. Jede Person deckt ihren Wichtel selbst auf und bekommt passende Geschenkideen.</li></ol></details>
     ${data.wish ? `<section class="section card soft"><h2>Mein Wunschzettel</h2>${readDrafts()['#/wunschzettel'] ? '<p class="warn-text">Du hast ungespeicherte Änderungen – tippe auf „Bearbeiten“, um weiterzumachen.</p>' : ''}<p>${arr(data.wish.w).filter((x) => x && x.t).length} ${arr(data.wish.w).filter((x) => x && x.t).length === 1 ? 'Wunsch' : 'Wünsche'} · Stand: ${esc(fmtDate(data.wish.at) || 'unbekannt')}</p>
       <div class="row gap wrap"><button type="button" class="btn" data-act="z-share">${canShare() ? 'Link teilen' : 'Per WhatsApp teilen'}</button><button type="button" class="btn btn-ghost" data-act="z-copy">Link kopieren</button><a class="btn btn-ghost" href="#/z/${encode(data.wish)}">Ansehen</a><a class="btn btn-ghost" href="#/wunschzettel">Bearbeiten</a></div></section>`
-    : `<section class="section card soft"><h2>Wunschzettel für die Gruppe</h2><p>Schreib auf, was du dir wünschst, und poste den Link in eure Gruppe. So weiß dein Wichtel Bescheid.</p><a class="btn btn-ghost" href="#/wunschzettel">Wunschzettel erstellen</a></section>`}`,
+    : `<a class="list-row section soft-row" href="#/wunschzettel"><span class="swatch sw-checks" aria-hidden="true"></span><span class="grow"><strong>Wunschzettel erstellen</strong><span class="muted small">Link in die Gruppe schicken, dann weiß dein Wichtel Bescheid</span></span></a>`}`,
   };
 }
 function nameRow(i, v) {
@@ -537,7 +536,7 @@ function viewWichtelNew(editId) {
         <div class="field grow"><label for="w-date">Wann wird beschert? <span class="opt">(optional)</span></label><input id="w-date" type="date" class="input" name="gdate" min="${localIso()}" value="${esc(dateVal)}"></div>
         <div class="field grow"><label for="w-budget">Budget pro Geschenk <span class="opt">(optional)</span></label><div class="input-unit"><input id="w-budget" type="number" inputmode="numeric" min="1" step="1" class="input" name="gbudget" value="${esc(g ? g.budget : 20)}"><span>€</span></div></div>
       </div>
-      <fieldset class="field"><legend>Wer macht mit?</legend><p class="hint">Mindestens 3 Personen. Trag dich selbst auch ein, wenn du mitmachst. Tipp: Du kannst auch eine Liste mit mehreren Namen einfügen.</p>
+      <fieldset class="field"><legend>Wer macht mit?</legend><p class="hint">Mindestens 3, dich selbst eingeschlossen.</p>
         <ol class="name-list" id="w-names">${draft.wNames.map((v, i) => nameRow(i, v)).join('')}</ol>
 
         <button type="button" class="btn btn-ghost" data-act="w-add">+ Weitere Person</button></fieldset>
@@ -690,7 +689,8 @@ function wishRow(i, w) {
   return `<li class="wish-row"><div class="row gap"><label class="sr-only" for="ww-${i}">Wunsch ${i + 1}</label>
     <input id="ww-${i}" class="input" name="wt" value="${esc(w.t)}" placeholder="Wunsch ${i + 1}" autocomplete="off">
     <button type="button" class="icon-btn" data-act="z-remove" aria-label="Wunsch ${i + 1} entfernen">✕</button></div>
-    <label class="sr-only" for="wu-${i}">Link zu Wunsch ${i + 1}</label><input id="wu-${i}" class="input input-s" name="wu" type="url" inputmode="url" value="${esc(w.u)}" placeholder="Link zum Produkt (optional)" autocomplete="off"></li>`;
+    <button type="button" class="add-link" data-act="z-link" ${w.u ? 'hidden' : ''}>+ Link zum Produkt</button>
+    <div class="wu-wrap" ${w.u ? '' : 'hidden'}><label class="sr-only" for="wu-${i}">Link zu Wunsch ${i + 1}</label><input id="wu-${i}" class="input input-s" name="wu" type="url" inputmode="url" value="${esc(w.u)}" placeholder="Link zum Produkt (optional)" autocomplete="off"></div></li>`;
 }
 function viewWishEdit(q) {
   const w = data.wish ? JSON.parse(JSON.stringify(data.wish)) : { n: q.name || '', w: [], i: [], x: [], s: { k: '', sh: '' }, m: '' };
@@ -700,16 +700,18 @@ function viewWishEdit(q) {
   draft = { z_interests: arr(w.i).slice(), z_noGos: arr(w.x).slice() };
   return {
     title: (data.wish ? 'Wunschzettel bearbeiten' : 'Wunschzettel erstellen') + ' – Wishes', tab: 'wichteln',
-    html: `<p class="crumb"><a href="#/wichteln">← Wichteln & Wunschzettel</a></p><h1>${data.wish ? 'Wunschzettel bearbeiten' : 'Mein Wunschzettel'}</h1><p class="lead">${data.wish ? 'Ändere deine Wünsche. Danach bekommst du einen neuen Link zum Teilen.' : 'Schreib auf, was dir Freude macht. Danach bekommst du einen Link zum Teilen.'}</p>
+    html: `<p class="crumb"><a href="#/wichteln">← Wichteln & Wunschzettel</a></p><h1>${data.wish ? 'Wunschzettel bearbeiten' : 'Mein Wunschzettel'}</h1><p class="lead">${data.wish ? 'Danach bekommst du einen neuen Link.' : 'Danach bekommst du einen Link zum Teilen.'}</p>
     <form data-form="wish" novalidate><div id="z-errors"></div>
       <div class="field"><label for="z-name">Dein Name</label><input id="z-name" class="input" name="zname" value="${esc(w.n)}" placeholder="z. B. Anna" autocomplete="given-name"></div>
       <fieldset class="field"><legend>Meine Wünsche</legend><ol class="wish-list" id="z-wishes">${arr(w.w).map((x, i) => wishRow(i, x)).join('')}</ol>
         <button type="button" class="btn btn-ghost" data-act="z-add">+ Weiterer Wunsch</button></fieldset>
       ${chipGroup('z_interests', 'Das mag ich', 'Hilft deinem Wichtel, wenn die Wünsche zu teuer sind.')}
       <details class="field" ${arr(w.x).length ? 'open' : ''}><summary>No-Gos <span class="opt">(optional)</span></summary>${chipGroup('z_noGos', 'Bitte nicht schenken', '')}</details>
+      <details class="field" ${(w.s || {}).k || (w.s || {}).sh || w.m ? 'open' : ''}><summary>Größen und Hinweis <span class="opt">(optional)</span></summary>
       <div class="row gap wrap"><div class="field grow"><label for="z-size">Kleidergröße <span class="opt">(optional)</span></label><input id="z-size" class="input" name="zsize" value="${esc((w.s || {}).k)}" placeholder="z. B. M"></div>
         <div class="field grow"><label for="z-shoe">Schuhgröße <span class="opt">(optional)</span></label><input id="z-shoe" class="input" name="zshoe" value="${esc((w.s || {}).sh)}" placeholder="z. B. 39"></div></div>
       <div class="field"><label for="z-note">Noch ein Hinweis? <span class="opt">(optional)</span></label><textarea id="z-note" class="input" name="znote" rows="2" placeholder="z. B. Ich freue mich auch über Selbstgemachtes">${esc(w.m)}</textarea></div>
+      </details>
       <button type="submit" class="btn wide">Speichern und Link teilen</button>
       ${data.wish ? `<a class="btn btn-ghost wide" href="#/z/${encode(data.wish)}">Abbrechen</a>` : ''}
     </form>`,
@@ -751,18 +753,17 @@ function viewPeople() {
   return {
     title: 'Meine Menschen – Wishes', tab: 'menschen',
     html: `<h1>Meine Menschen</h1>
-    <p class="lead">Geburtstage, Interessen und Geschenkideen für alle, die dir wichtig sind.</p>
     <a class="btn wide" href="#/menschen/neu">+ Person hinzufügen</a>
     ${data.v1Imported && people.length ? '<p class="hint">Deine Daten aus der alten Wishes-Version wurden übernommen.</p>' : ''}
     ${people.length ? `<ul class="list section">${people.map((p) => { const nb = nextBirthday(p); const open = p.ideas.filter((i) => i.status !== 'verschenkt').length; return `<li><a class="list-row" href="#/menschen/${p.id}"><span class="avatar" aria-hidden="true">${initial(p.name)}</span><span class="grow"><strong>${esc(p.name)}</strong><span class="muted small">${esc([p.relation, open ? open + (open === 1 ? ' Idee' : ' Ideen') : ''].filter(Boolean).join(' · ') || 'Noch keine Ideen')}</span></span>${nb ? `<span class="pill"><span class="sr-only">Geburtstag </span>${inDays(nb.days)}</span>` : ''}</a></li>`; }).join('')}</ul>`
       : '<div class="empty card">Noch niemand hier. Leg die erste Person an – Geburtstage und Ideen sammeln sich dann hier.</div>'}
     ${data.saved.length ? `<section class="section"><h2>Gemerkte Ideen ohne Person</h2><ul class="list">${data.saved.map((s) => `<li class="list-row"><span class="grow"><strong>${esc(s.title)}</strong>${s.price ? `<span class="muted small">ca. ${euro(s.price)}</span>` : ''}</span>
       <span class="row gap-s"><button type="button" class="btn btn-ghost btn-small" data-act="saved-assign" data-id="${s.id}">Zuordnen</button><button type="button" class="icon-btn" data-act="saved-del" data-id="${s.id}" aria-label="${esc(s.title)} löschen">✕</button></span></li>`).join('')}</ul></section>` : ''}
-    <section class="section"><h2>Deine Daten</h2>
+    <details class="section more"><summary>Daten sichern und Kalender</summary>
       <p>${data.people.length} ${data.people.length === 1 ? 'Person' : 'Personen'} · <a href="#/wichteln">${data.groups.length} ${data.groups.length === 1 ? 'Wichtelrunde' : 'Wichtelrunden'}</a> · ${data.wish ? '<a href="#/z/' + encode(data.wish) + '">1 Wunschzettel</a>' : '<a href="#/wunschzettel">noch kein Wunschzettel</a>'}</p><p class="hint">Alles ist nur auf diesem Gerät gespeichert. Wichtig: Löschst du die Browserdaten oder nutzt ein privates Fenster, ist alles weg. Sichere es deshalb gelegentlich – so kannst du es auch auf ein neues Handy übertragen.</p>
       <div class="row gap wrap"><button type="button" class="btn btn-ghost" data-act="ics-all">Geburtstage in Kalender übernehmen</button>
       <button type="button" class="btn btn-ghost" data-act="backup">Sicherung herunterladen</button>
-      <label class="btn btn-ghost file-btn">Sicherung einspielen<input type="file" accept="application/json,.json" data-live="restore" class="sr-only"></label></div></section>`,
+      <label class="btn btn-ghost file-btn">Sicherung einspielen<input type="file" accept="application/json,.json" data-live="restore" class="sr-only"></label></div></details>`,
   };
 }
 function birthdayFields(p) {
@@ -772,7 +773,7 @@ function birthdayFields(p) {
     <label class="sr-only" for="p-bm">Monat</label><select id="p-bm" class="input" name="bm"><option value="">Monat</option>${MONTHS.map((m, i) => `<option value="${i}" ${b.m === i ? 'selected' : ''}>${m}</option>`).join('')}</select>
     <label class="sr-only" for="p-by">Jahr (optional)</label><input id="p-by" class="input" name="by" type="number" inputmode="numeric" placeholder="Jahr" min="1900" max="${today().getFullYear()}" value="${b.y > 1900 ? b.y : ''}"></div>
     <p class="field-error" id="bd-err" role="alert"></p>
-    <p class="hint">Das Jahr ist freiwillig – dann zeigen wir an, wie alt die Person wird.</p></fieldset>`;
+    </fieldset>`;
 }
 function viewPersonForm(id) {
   const p = id ? person(id) : normPerson({ id: '' });
@@ -784,14 +785,16 @@ function viewPersonForm(id) {
     <h1>${id ? esc(p.name) + ' bearbeiten' : 'Person hinzufügen'}</h1>
     <form data-form="person" data-id="${esc(id || '')}" novalidate><div id="p-errors"></div>
       <div class="field"><label for="p-name">Name</label><input id="p-name" class="input" name="name" value="${esc(p.name)}" placeholder="z. B. Mama" autocomplete="off" required></div>
+      ${birthdayFields(p)}
+      ${chipGroup('p_interests', 'Interessen', '')}
+      <details class="field" ${p.noGos.length ? 'open' : ''}><summary>No-Gos <span class="opt">(optional)</span></summary>${chipGroup('p_noGos', 'Was geht gar nicht?', '')}</details>
+      <details class="field" ${p.relation || p.gender || p.budget || p.notes ? 'open' : ''}><summary>Mehr Angaben <span class="opt">(Beziehung, Budget, Notizen)</span></summary>
       <div class="field"><label for="p-rel">Beziehung <span class="opt">(optional)</span></label><input id="p-rel" class="input" name="relation" list="rel-list" value="${esc(p.relation)}" placeholder="z. B. Mutter, Freundin" autocomplete="off">
         <datalist id="rel-list">${RELATIONS.map((r) => `<option value="${r}">`).join('')}</datalist></div>
       <div class="field"><label for="p-gender">Geschlecht <span class="opt">(optional)</span></label><select id="p-gender" class="input" name="gender"><option value="">keine Angabe</option><option value="f" ${p.gender === 'f' ? 'selected' : ''}>weiblich</option><option value="m" ${p.gender === 'm' ? 'selected' : ''}>männlich</option></select></div>
-      ${birthdayFields(p)}
-      ${chipGroup('p_interests', 'Interessen', '2–3 Interessen machen die Vorschläge deutlich besser.')}
-      <details class="field" ${p.noGos.length ? 'open' : ''}><summary>No-Gos <span class="opt">(optional)</span></summary>${chipGroup('p_noGos', 'Was geht gar nicht?', '')}</details>
       <div class="field"><label for="p-budget">Budget pro Anlass <span class="opt">(optional)</span></label><div class="input-unit"><input id="p-budget" class="input" name="budget" type="number" inputmode="numeric" min="1" value="${esc(p.budget)}" placeholder="z. B. 50"><span>€</span></div></div>
       <div class="field"><label for="p-notes">Notizen <span class="opt">(optional)</span></label><textarea id="p-notes" class="input" name="notes" rows="3" placeholder="z. B. hat erwähnt, dass die Kaffeemaschine kaputt ist">${esc(p.notes)}</textarea></div>
+      </details>
       <div class="row gap"><button type="submit" class="btn grow">Speichern</button><a class="btn btn-ghost" href="${id ? '#/menschen/' + id : '#/menschen'}">Abbrechen</a></div>
     </form>
     ${id ? `<section class="section"><h2 class="h3">Person entfernen</h2><p class="hint">Löscht ${esc(p.name)} mit allen Ideen. Du kannst das direkt danach rückgängig machen.</p><button type="button" class="btn btn-ghost danger-text" data-act="person-del" data-p="${p.id}">${esc(p.name)} löschen</button></section>` : ''}`,
@@ -814,17 +817,18 @@ function viewPerson(id) {
     html: `<p class="crumb"><a href="#/menschen">← Meine Menschen</a></p>
     <div class="person-head"><span class="avatar big" aria-hidden="true">${initial(p.name)}</span><div><h1>${esc(p.name)}</h1>${p.relation ? `<p class="muted">${esc(p.relation)}</p>` : ''}</div></div>
     <div class="card facts">
-      <p><strong>Geburtstag:</strong> ${nb ? esc(nb.label) + ' – ' + inDays(nb.days) + (nb.turns ? ', wird ' + nb.turns : '') : '<span class="muted">nicht eingetragen</span>'}</p>
-      <p><strong>Budget:</strong> ${p.budget ? 'bis ' + euro(p.budget) : '<span class="muted">nicht festgelegt</span>'}</p>
-      <p><strong>Interessen:</strong> ${p.interests.length ? p.interests.map((t) => `<span class="tag">${esc(t)}</span>`).join(' ') : '<span class="muted">noch keine</span>'}</p>
+      ${nb ? `<p><strong>Geburtstag:</strong> ${esc(nb.label) + ' – ' + inDays(nb.days) + (nb.turns ? ', wird ' + nb.turns : '')}</p>` : ''}
+      ${p.budget ? `<p><strong>Budget:</strong> bis ${euro(p.budget)}</p>` : ''}
+      ${p.interests.length ? `<p><strong>Interessen:</strong> ${p.interests.map((t) => `<span class="tag">${esc(t)}</span>`).join(' ')}</p>` : ''}
+      ${!nb && !p.budget && !p.interests.length ? '<p class="muted">Mit Geburtstag und Interessen werden die Ideen besser.</p>' : ''}
       ${p.noGos.length ? `<p><strong>No-Gos:</strong> ${p.noGos.map((t) => `<span class="tag tag-no">${esc(t)}</span>`).join(' ')}</p>` : ''}
       ${p.notes ? `<p><strong>Notizen:</strong> ${esc(p.notes)}</p>` : ''}
-      <div class="row gap wrap"><a class="btn btn-ghost btn-small" href="#/menschen/${p.id}/bearbeiten">Bearbeiten</a>${nb ? `<button type="button" class="btn btn-ghost btn-small" data-act="ics-one" data-p="${p.id}">Geburtstag in Kalender</button>` : ''}</div>
+      <div class="row gap wrap"><a class="btn btn-ghost btn-small" href="#/menschen/${p.id}/bearbeiten">${!nb && !p.interests.length ? 'Angaben ergänzen' : 'Bearbeiten'}</a>${nb ? `<button type="button" class="btn btn-ghost btn-small" data-act="ics-one" data-p="${p.id}">Geburtstag in Kalender</button>` : ''}</div>
     </div>
     <a class="btn wide" href="#/finden?person=${p.id}">Geschenkideen für ${esc(p.name)} finden</a>
     <section class="section"><h2>Ideen für ${esc(p.name)}</h2>
       <form data-form="idea" data-p="${p.id}" class="row gap"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="Neue Idee eintippen …" autocomplete="off"><button type="submit" class="btn">Hinzufügen</button></form>
-      ${active.length ? `<ul class="ideas-plain">${active.map(ideaRow).join('')}</ul>` : '<p class="empty">Noch keine Ideen. Trag ein, was dir spontan einfällt, oder lass dir oben welche vorschlagen.</p>'}
+      ${active.length ? `<ul class="ideas-plain">${active.map(ideaRow).join('')}</ul>` : '<p class="empty">Noch keine Ideen.</p>'}
       ${given.length ? `<details class="section"><summary>Schon verschenkt (${given.length})</summary><ul class="ideas-plain">${given.map(ideaRow).join('')}</ul></details>` : ''}
     </section>
 `,
@@ -1169,6 +1173,7 @@ const actions = {
   },
 
   /* Wunschzettel */
+  'z-link': (t) => { const li = t.closest('li'); t.hidden = true; const w = li.querySelector('.wu-wrap'); w.hidden = false; w.querySelector('input').focus(); },
   'z-add': () => {
     const rows = readWishes(); rows.push({ t: '', u: '' });
     document.getElementById('z-wishes').innerHTML = rows.map((x, i) => wishRow(i, x)).join('');
@@ -1432,7 +1437,12 @@ document.addEventListener('keydown', (e) => {
       const i = inputs.indexOf(e.target);
       if (i < inputs.length - 1) inputs[i + 1].focus(); else if (e.target.value.trim()) actions['w-add']();
     } else {
-      const fields = [...wf.querySelectorAll('input:not([type=checkbox]), select, textarea')];
+      if (e.target.name === 'wt') {
+        const rows = [...document.querySelectorAll('#z-wishes li')]; const li = e.target.closest('li'); const k = rows.indexOf(li);
+        if (k === rows.length - 1) { if (e.target.value.trim()) actions['z-add'](); } else rows[k + 1].querySelector('[name=wt]').focus();
+        return;
+      }
+      const fields = [...wf.querySelectorAll('input:not([type=checkbox]), select, textarea')].filter((x) => !x.closest('[hidden]') && !x.closest('details:not([open])'));
       const next = fields[fields.indexOf(e.target) + 1]; if (next) next.focus();
     }
   }

@@ -201,6 +201,9 @@ a.list-row:hover, .list-row.as-btn:hover { background: var(--accent-soft); color
 .name-row .field-error, .excl-row .field-error { flex-basis: 100%; margin-top: 2px; }
 .excl-row select { flex: 1; min-width: 0; }
 .wish-row { margin-bottom: 12px; }
+.add-link { min-height: 36px; margin-top: 2px; padding: 4px 2px; border: 0; background: none; color: var(--accent); font: 600 .9rem var(--font); cursor: pointer; }
+.soft-row { background: var(--soft); border-radius: 18px; text-decoration: none; }
+details.more > summary { color: var(--accent); }
 .send-list .list-row { flex-wrap: wrap; }
 
 /* Wichtel aufdecken: gepunktetes Geschenkpapier mit Schleifenband und weißem Anhänger */
