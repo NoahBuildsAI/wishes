@@ -63,7 +63,7 @@ const euro = (n) => (Number(n) ? Math.round(Number(n)) + ' €' : '');
 
 /* ===================== Daten ===================== */
 function normPerson(p) {
-  return Object.assign({ id: uid('p'), name: '', relation: '', birthday: '', interests: [], noGos: [], budget: '', notes: '', ideas: [] }, p,
+  return Object.assign({ id: uid('p'), name: '', relation: '', birthday: '', gender: '', interests: [], noGos: [], budget: '', notes: '', ideas: [] }, p,
     { interests: arr(p.interests), noGos: arr(p.noGos), ideas: arr(p.ideas) });
 }
 function normalize(d) {
@@ -236,7 +236,7 @@ function suggestionChips(key) {
     list = all.filter((v) => norm(v).startsWith(q)).concat(all.filter((v) => !norm(v).startsWith(q) && norm(v).includes(q))).slice(0, 8);
     label = list.length ? 'Passende Vorschläge' : '';
   } else if (sel.length < 3) {
-    list = free(E.BASE_INTERESTS).slice(0, sel.length ? 4 : 8);
+    list = free(key === 'f_interests' ? E.popularInterests(finder.gender) : E.BASE_INTERESTS).slice(0, sel.length ? 4 : 8);
     label = 'Beliebt';
   } else { list = []; label = ''; }
   const raw = (chipQuery[key] || '').trim();
@@ -385,15 +385,16 @@ function viewHome() {
 }
 
 /* ---------- Geschenkfinder ---------- */
-const finder = { name: '', occasion: '', budget: 30, interests: [], noGos: [], lastMinute: false, shown: [], results: [], showNoGos: false };
+const finder = { name: '', occasion: '', gender: '', budget: 30, interests: [], noGos: [], lastMinute: false, shown: [], results: [], showNoGos: false };
 function finderResults(reshuffle) {
   const exclude = new Set(reshuffle ? finder.results.map((r) => r.title) : []);
-  finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, lastMinute: finder.lastMinute, count: 6, exclude });
-  if (reshuffle && finder.results.length < 3) finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, lastMinute: finder.lastMinute, count: 6 });
+  finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, lastMinute: finder.lastMinute, count: 6, exclude });
+  if (reshuffle && finder.results.length < 3) finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, lastMinute: finder.lastMinute, count: 6 });
 }
 function finderSummary() {
   const parts = [];
   if (draft.f_interests.length) parts.push(draft.f_interests.slice(0, 3).join(', ') + (draft.f_interests.length > 3 ? ' …' : ''));
+  if (finder.gender) parts.push(finder.gender === 'f' ? 'für eine Frau' : 'für einen Mann');
   if (finder.budget) parts.push('bis ' + finder.budget + ' €');
   return finder.results.length + ' Ideen' + (parts.length ? ' · ' + parts.join(' · ') : '');
 }
@@ -404,8 +405,8 @@ function finderResultsHtml() {
 }
 function updateFinder(reshuffle) {
   finderResults(reshuffle);
-  const rb = document.getElementById('f-reset'); if (rb) rb.hidden = !(finder.name || draft.f_interests.length || draft.f_noGos.length || finder.lastMinute);
-  finder.key = JSON.stringify([finder.name, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute]);
+  const rb = document.getElementById('f-reset'); if (rb) rb.hidden = !(finder.name || finder.gender || draft.f_interests.length || draft.f_noGos.length || finder.lastMinute);
+  finder.key = JSON.stringify([finder.name, finder.gender, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute]);
   const r = document.getElementById('f-results');
   if (r) r.innerHTML = finderResultsHtml();
   const j = document.getElementById('f-jump');
@@ -417,10 +418,10 @@ function updateFinder(reshuffle) {
 }
 function viewFinder(q) {
   if (q.reset) {
-    const prev = { name: finder.name, interests: finder.interests.slice(), noGos: finder.noGos.slice(), lastMinute: finder.lastMinute, budget: finder.budget };
-    Object.assign(finder, { name: '', interests: [], noGos: [], lastMinute: false, budget: 30, key: '' }); history.replaceState(null, '', '#/finden');
+    const prev = { name: finder.name, gender: finder.gender, interests: finder.interests.slice(), noGos: finder.noGos.slice(), lastMinute: finder.lastMinute, budget: finder.budget };
+    Object.assign(finder, { name: '', gender: '', interests: [], noGos: [], lastMinute: false, budget: 30, key: '' }); history.replaceState(null, '', '#/finden');
     setTimeout(() => { window.scrollTo(0, 0); const fn = document.getElementById('f-name'); if (fn) fn.focus({ preventScroll: true }); }, 0);
-    if (prev.name || prev.interests.length || prev.noGos.length || prev.lastMinute) setTimeout(() => toast('Neue Suche gestartet', () => { Object.assign(finder, prev, { key: '' }); render(true); }), 0);
+    if (prev.name || prev.gender || prev.interests.length || prev.noGos.length || prev.lastMinute) setTimeout(() => toast('Neue Suche gestartet', () => { Object.assign(finder, prev, { key: '' }); render(true); }), 0);
   }
   draft = { f_interests: finder.interests, f_noGos: finder.noGos };
   if (q.person) {
@@ -428,20 +429,23 @@ function viewFinder(q) {
     if (p) {
       finder.name = p.name; draft.f_interests = finder.interests = p.interests.slice(); draft.f_noGos = finder.noGos = p.noGos.slice();
       if (Number(p.budget)) finder.budget = Number(p.budget);
+      finder.gender = p.gender || '';
     }
   }
-  const key = JSON.stringify([finder.name, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute]);
+  const key = JSON.stringify([finder.name, finder.gender, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute]);
   if (key !== finder.key || !finder.results.length) { finderResults(false); finder.key = key; }
   const budgetBtns = BUDGETS.map((b) => `<button type="button" class="chip" aria-pressed="${finder.budget === b}" data-act="f-budget" data-v="${b}">bis ${b} €</button>`).join('') +
     `<button type="button" class="chip" aria-pressed="${!finder.budget}" data-act="f-budget" data-v="0">egal</button>`;
+  const genderBtns = [['f', 'Frau'], ['m', 'Mann'], ['', 'egal']].map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.gender === v}" data-act="f-gender" data-v="${v}">${l}</button>`).join('');
   return {
     title: 'Geschenkfinder – Wishes',
     tab: 'finden',
-    html: `<div class="row gap wrap head-row"><h1 class="grow">Geschenk finden</h1><a class="btn btn-ghost btn-small" id="f-reset" href="#/finden?reset=1" ${finder.name || finder.interests.length || finder.noGos.length || finder.lastMinute ? '' : 'hidden'}>Neue Suche</a></div>
+    html: `<div class="row gap wrap head-row"><h1 class="grow">Geschenk finden</h1><a class="btn btn-ghost btn-small" id="f-reset" href="#/finden?reset=1" ${finder.name || finder.gender || finder.interests.length || finder.noGos.length || finder.lastMinute ? '' : 'hidden'}>Neue Suche</a></div>
     <div class="finder">
       ${data.people.length ? `<div class="field"><p class="label-like" id="f-people-l">Für jemanden aus deiner Liste?</p><div class="chips" role="group" aria-labelledby="f-people-l">${data.people.map((p) => `<a class="chip" href="${q.person === p.id ? '#/finden?reset=1' : '#/finden?person=' + p.id}" ${q.person === p.id || (finder.name && finder.name.trim().toLowerCase() === p.name.toLowerCase()) ? 'aria-current="true"' : ''}>${esc(p.name)}</a>`).join('')}</div><p class="hint">Übernimmt Interessen, No-Gos und Budget aus dem Profil.</p></div>` : ''}
       <div class="field"><label for="f-name">Für wen? <span class="opt">(optional)</span></label>
         <input id="f-name" class="input" placeholder="z. B. Mama oder Jonas" value="${esc(finder.name)}" data-live="f-name" autocomplete="off"><p class="hint" id="f-match"></p></div>
+      <fieldset class="field"><legend>Geschlecht <span class="opt">(optional)</span></legend><div class="chips" role="group">${genderBtns}</div></fieldset>
       <fieldset class="field"><legend>Budget</legend><div class="chips" role="group">${budgetBtns}</div></fieldset>
       ${chipGroup('f_interests', 'Was mag die Person?', '1–3 Hobbys reichen für gute Ideen.')}
       <details class="field" ${finder.noGos.length ? 'open' : ''}><summary>No-Gos angeben <span class="opt">(optional)</span></summary>${chipGroup('f_noGos', 'Was geht gar nicht?', '')}</details>
@@ -754,6 +758,7 @@ function viewPersonForm(id) {
       <div class="field"><label for="p-name">Name</label><input id="p-name" class="input" name="name" value="${esc(p.name)}" placeholder="z. B. Mama" autocomplete="off" required></div>
       <div class="field"><label for="p-rel">Beziehung <span class="opt">(optional)</span></label><input id="p-rel" class="input" name="relation" list="rel-list" value="${esc(p.relation)}" placeholder="z. B. Mutter, Freundin" autocomplete="off">
         <datalist id="rel-list">${RELATIONS.map((r) => `<option value="${r}">`).join('')}</datalist></div>
+      <div class="field"><label for="p-gender">Geschlecht <span class="opt">(optional)</span></label><select id="p-gender" class="input" name="gender"><option value="">keine Angabe</option><option value="f" ${p.gender === 'f' ? 'selected' : ''}>weiblich</option><option value="m" ${p.gender === 'm' ? 'selected' : ''}>männlich</option></select></div>
       ${birthdayFields(p)}
       ${chipGroup('p_interests', 'Interessen', '2–3 Interessen machen die Vorschläge deutlich besser.')}
       <details class="field" ${p.noGos.length ? 'open' : ''}><summary>No-Gos <span class="opt">(optional)</span></summary>${chipGroup('p_noGos', 'Was geht gar nicht?', '')}</details>
@@ -1025,6 +1030,12 @@ const actions = {
   'f-budget': (t) => {
     finder.budget = Number(t.dataset.v);
     t.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === t)));
+    updateFinder(false);
+  },
+  'f-gender': (t) => {
+    finder.gender = t.dataset.v;
+    t.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === t)));
+    const sg = document.getElementById('sg-f_interests'); if (sg) sg.innerHTML = suggestionChips('f_interests');
     updateFinder(false);
   },
   'f-more': () => { updateFinder(true); toast('Neue Ideen geladen'); },
@@ -1340,7 +1351,7 @@ const forms = {
     if (showErrors('p-errors', errs, f)) return;
     const pad = (n) => String(n).padStart(2, '0');
     const birthday = bd && bm !== '' ? (by ? by : '0000') + '-' + pad(Number(bm) + 1) + '-' + pad(Number(bd)) : '';
-    const fields = { name, relation: f.relation.value.trim(), birthday, interests: (draft.p_interests || []).slice(), noGos: (draft.p_noGos || []).slice(), budget: f.budget.value, notes: f.notes.value.trim() };
+    const fields = { name, relation: f.relation.value.trim(), birthday, gender: f.gender.value, interests: (draft.p_interests || []).slice(), noGos: (draft.p_noGos || []).slice(), budget: f.budget.value, notes: f.notes.value.trim() };
     let p = person(f.dataset.id);
     if (p) Object.assign(p, fields); else { p = normPerson(fields); data.people.push(p); }
     if (save()) { clearTimeout(draftTimer); clearDraft(); location.hash = '#/menschen/' + p.id; toast('Gespeichert'); }
