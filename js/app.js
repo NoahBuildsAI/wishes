@@ -507,7 +507,19 @@ function finderSummary() {
   if (finder.budget) parts.push('bis ' + finder.budget + ' €');
   return finder.results.length + ' Ideen' + (parts.length ? ' · ' + parts.join(' · ') : '');
 }
+/* Keine Treffer: ehrlich sagen und die Idee direkt selbst eintragen lassen */
+function finderEmptyHtml() {
+  const own = draft.f_interests.filter((v) => !E.ALL_INTERESTS.includes(v));
+  const term = own[0] || draft.f_interests[0] || '';
+  const base = { name: finder.name, interests: draft.f_interests, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 1 };
+  const hint = finder.budget && E.suggest(Object.assign({}, base, { noGos: draft.f_noGos, budget: 0 })).length ? 'Mit einem höheren Budget gibt es Treffer.'
+    : draft.f_noGos.length && E.suggest(Object.assign({}, base, { noGos: [], budget: finder.budget })).length ? 'Ohne deine No-Gos gibt es Treffer.' : '';
+  return `<div class="empty f-empty"><p><strong>Leider keine passende Idee${term ? ' zu „' + esc(term) + '“' : ''}.</strong></p>
+    ${hint ? `<p class="hint">${hint}</p>` : ''}
+    <form data-form="f-own" class="quick"><label class="sr-only" for="f-own">Eigene Idee eintragen</label><input id="f-own" class="input" name="title" value="${esc(term)}" placeholder="Eigene Idee eintragen …" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn">Selbst eintragen</button></form></div>`;
+}
 function finderResultsHtml(freshFrom) {
+  if (!finder.results.length && draft.f_interests.length) return finderEmptyHtml();
   return `<p class="result-summary" id="f-summary">${esc(finderSummary())}</p>
     <div id="saved-bar" hidden></div>
     ${ideasList(finder.results, finder.name, '', { nope: 'f-nope', freshFrom })}
@@ -1723,6 +1735,11 @@ const forms = {
     const l = listOf(f.dataset.l); if (!l) return;
     l.ideas.unshift(newIdea({ title, hobby: listState.filter || '' })); listState.open = '';
     save(); render(true); const inp = document.getElementById('i-new'); if (inp) inp.focus();
+  },
+  'f-own': (f) => {
+    const title = f.title.value.trim(); if (!title) { f.title.focus(); return; }
+    const b = document.createElement('button'); Object.assign(b.dataset, { title, price: '', url: '', ctx: finder.name || '' });
+    actions['save-idea'](b);
   },
   quick: (f) => {
     const title = f.title.value.trim(); if (!title) { f.title.focus(); return; }
