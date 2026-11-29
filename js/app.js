@@ -9,8 +9,8 @@ const CFG = window.GIFTMIND_CONFIG || {};
 const KEY = 'giftmind2';
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const OCCASIONS = ['Weihnachten', 'Wichteln', 'Geburtstag', 'Jahrestag', 'Valentinstag', 'Muttertag', 'Vatertag', 'Hochzeit', 'Einfach so'];
-const RELATIONS = ['Mutter', 'Vater', 'Partner', 'Partnerin', 'Schwester', 'Bruder', 'Oma', 'Opa', 'Freundin', 'Freund', 'Kollegin', 'Kollege', 'Kind'];
-const BUDGETS = [10, 20, 30, 50, 100];
+const RELATIONS = ['Mutter', 'Vater', 'Partner', 'Partnerin', 'Schwester', 'Bruder', 'Oma', 'Opa', 'Freundin', 'Freund', 'Beste Freundin', 'Bester Freund', 'Kollegin', 'Kollege', 'Kind', 'Sohn', 'Tochter', 'Enkel', 'Enkelin'];
+const BUDGETS = [10, 20, 30, 50, 100, 200];
 const STATUS = { idee: 'Idee', gekauft: 'Gekauft', verschenkt: 'Verschenkt' };
 const HUBS = [
   ['wichtelgeschenke-unter-10-euro', 'Wichtelgeschenke unter 10 €'],
@@ -402,6 +402,8 @@ function upcoming() {
     const n = daysUntilDate(r.d); if (n != null && n < 0) return;
     const sg = data.groups.find((x) => r.id && x.id.slice(-6) === r.id);
     list.push({ days: n == null ? 998 : n, text: partStale(r) ? 'Dein Wichtel in „' + r.g + '“ – veraltet' : 'Du beschenkst ' + r.t, sub: partStale(r) ? 'Neu ausgelost – öffne deinen neuen Link (in der Runde unter „Link kopieren“)' : r.g + (r.d ? ' · ' + fmtDate(r.d) : '') + (r.b ? ' · bis ' + euro(r.b) : ''), href: partStale(r) && sg ? '#/wichteln/' + sg.id : '#/w/' + r.p, warn: partStale(r) }); });
+  const t = today(); const xmas = new Date(t.getFullYear(), 11, 24); const xd = Math.round((xmas - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+  if (xd >= 0) list.push({ days: xd, text: 'Weihnachten', sub: 'Ideen finden', href: '#/finden' });
   return list.sort((a, b) => a.days - b.days);
 }
 const countBlock = (u) => `<span class="count${u.warn ? ' warn' : ''}" aria-hidden="true">${u.days >= 998 ? '<span>ohne</span><span>Datum</span>' : u.days === 0 ? '<b class="s">heute</b>' : `<b>${u.days}</b><span>${u.days === 1 ? 'Tag' : 'Tage'}</span>`}</span>`;
@@ -453,9 +455,17 @@ function finderResults(reshuffle) {
   if (reshuffle && finder.results.length < 3) finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 20 });
 }
 /* Altersgruppen: Wert, Chip-Text, Text im Personenprofil */
-const REL_GROUPS = [['partner', 'Partner/in'], ['eltern', 'Eltern']];
+const REL_GROUPS = [['partner', 'Partner/in'], ['eltern', 'Eltern'], ['grosseltern', 'Großeltern'], ['kind', 'Kind'], ['freunde', 'Freund:in'], ['kollegen', 'Kolleg:in']];
+const REL_SUMMARY = { partner: 'für Partner/in', eltern: 'für Eltern', grosseltern: 'für Großeltern', kind: 'für ein Kind', freunde: 'für Freund:in', kollegen: 'für Kolleg:in' };
 /* Beziehung aus dem Profil ableiten (Freitext „Beziehung“) */
-const relGroup = (r) => (/partner|freundin\b|freund\b|ehe|frau\b|mann\b|verlobt|schatz/i.test(r || '') ? 'partner' : /mutter|vater|mama|papa|eltern|oma|opa/i.test(r || '') ? 'eltern' : '');
+const relGroup = (r) => { const t = r || '';
+  if (/kolleg|chef|team|büro/i.test(t)) return 'kollegen';
+  if (/beste[rn]? freund|kumpel|freunde\b|bekannt|nachbar/i.test(t)) return 'freunde';
+  if (/partner|freundin\b|freund\b|ehe|frau\b|mann\b|verlobt|schatz/i.test(t)) return 'partner';
+  if (/oma|opa|großeltern|grosseltern|großmutter|großvater/i.test(t)) return 'grosseltern';
+  if (/mutter|vater|mama|papa|eltern/i.test(t)) return 'eltern';
+  if (/kind|sohn|tochter|enkel|neffe|nichte|patenkind/i.test(t)) return 'kind';
+  return ''; };
 const AGE_GROUPS = [['kid', 'Kind', 'Kind (bis 12)'], ['teen', 'Teen', 'Teenager (13–17)'], ['young', '18–29', '18–29 Jahre'], ['mid', '30–59', '30–59 Jahre'], ['old', '60+', '60 Jahre oder älter']];
 const AGE_SUMMARY = { kid: 'für ein Kind', teen: 'für einen Teenager', young: '18–29 Jahre', mid: '30–59 Jahre', old: 'ab 60' };
 /* Alter einer Person: aus dem Geburtsjahr, sonst die gewählte Altersspanne */
@@ -487,8 +497,9 @@ function refreshFacets(focus) {
 function finderSummary() {
   const parts = [];
   if (draft.f_interests.length) parts.push(draft.f_interests.slice(0, 3).join(', ') + (draft.f_interests.length > 3 ? ' …' : ''));
-  if (finder.rel) parts.push(finder.rel === 'partner' ? 'für Partner/in' : 'für Eltern');
+  if (finder.rel && !(finder.rel === 'kind' && finder.age === 'kid')) parts.push(REL_SUMMARY[finder.rel] || '');
   if (finder.gender) parts.push(finder.gender === 'f' ? 'für eine Frau' : 'für einen Mann');
+  if (finder.lastMinute) parts.push('Erlebnisse und Gutscheine');
   if (finder.age) parts.push(AGE_SUMMARY[finder.age]);
   if (finder.budget) parts.push('bis ' + finder.budget + ' €');
   return finder.results.length + ' Ideen' + (parts.length ? ' · ' + parts.join(' · ') : '');
@@ -531,7 +542,18 @@ function viewFinder(q) {
     if (prev.name || prev.gender || prev.age || prev.rel || prev.interests.length || prev.noGos.length || prev.lastMinute) setTimeout(() => toast('Neue Suche gestartet', () => { Object.assign(finder, prev, { key: '' }); render(true); }), 0);
   }
   draft = { f_interests: finder.interests, f_noGos: finder.noGos };
-  if (q.rel && REL_GROUPS.some((r) => r[0] === q.rel)) { finder.rel = q.rel; history.replaceState(null, '', '#/finden'); }
+  /* Einstieg mit Vorauswahl, z. B. von den Ratgeber-Seiten: #/finden?budget=200&rel=eltern&gender=m&age=old&hobby=Garten&erlebnis=1 */
+  if (!q.person && (q.rel || q.budget || q.gender || q.age || q.hobby || q.erlebnis)) {
+    Object.assign(finder, { name: '', gender: '', age: '', rel: '', noGos: [], lastMinute: false, key: '', open: '' });
+    if (REL_GROUPS.some((r) => r[0] === q.rel)) finder.rel = q.rel;
+    finder.budget = BUDGETS.includes(Number(q.budget)) ? Number(q.budget) : q.budget === '0' ? 0 : 30;
+    if (q.gender === 'f' || q.gender === 'm') finder.gender = q.gender;
+    if (AGE_GROUPS.some((x) => x[0] === q.age)) finder.age = q.age;
+    finder.interests = q.hobby ? [E.ALL_INTERESTS.find((x) => x.toLowerCase() === String(q.hobby).toLowerCase())].filter(Boolean) : [];
+    if (q.erlebnis) finder.lastMinute = true;
+    draft = { f_interests: finder.interests, f_noGos: finder.noGos };
+    history.replaceState(null, '', '#/finden');
+  }
   if (q.person) {
     const p = person(q.person);
     if (p) {
@@ -862,6 +884,7 @@ function viewPeople() {
     <form data-form="quick" class="quick"><label class="sr-only" for="q-new">Idee notieren</label><input id="q-new" class="input" name="title" placeholder="Idee notieren …" autocomplete="off" enterkeyhint="done" data-live="quick"><button type="submit" class="btn quick-btn" aria-label="Idee hinzufügen">+</button></form>
     <div class="quick-who" id="q-who" hidden><span class="muted small" id="q-who-l">Für wen?</span><div class="chips" role="group" aria-labelledby="q-who-l">${[['', 'Allgemein']].concat(people.map((p) => [p.id, p.name])).map(([id, n]) => `<button type="button" class="chip chip-s" aria-pressed="${quickTarget === id}" data-act="q-target" data-v="${id}">${esc(n)}</button>`).join('')}<button type="button" class="chip chip-s chip-add" data-act="q-newp" aria-expanded="false" aria-controls="q-np">+ Neue Person</button></div>
       <div class="row gap q-np" id="q-np" hidden><label class="sr-only" for="q-np-name">Name der neuen Person</label><input id="q-np-name" class="input" placeholder="Name, z. B. Frank" data-enter="q-np" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" data-act="q-np-add">Anlegen</button></div></div>
+    ${(() => { const up = upcoming().filter((u) => u.days <= 60).slice(0, 3); return up.length ? `<section class="section-s upcoming" aria-labelledby="up-h"><h2 class="h-small" id="up-h">Demnächst</h2><ul class="list">${up.map((u) => `<li><a class="list-row" href="${u.href}">${countBlock(u)}<span class="grow"><strong>${esc(u.text)}</strong><span class="muted small">${esc(u.sub)}</span></span><span class="sr-only">${inDays(u.days)}</span></a></li>`).join('')}</ul></section>` : ''; })()}
     ${data.v1Imported && people.length ? '<p class="hint">Deine Daten aus der alten Wishes-Version wurden übernommen.</p>' : ''}
     <ul class="list section">
       <li><a class="list-row" href="#/menschen/${ALL}"><span class="avatar av-gift" aria-hidden="true"></span><span class="grow"><strong>Allgemein</strong><span class="muted small">${data.saved.length ? cnt(data.saved) : 'Ideen, die noch zu niemandem gehören'}</span></span></a></li>

@@ -302,7 +302,8 @@ function ageGroup(a) {
   const n = Number(a); if (a === '' || a == null || !isFinite(n) || n < 0 || n > 120) return '';
   return n < 13 ? 'kid' : n < 18 ? 'teen' : n < 30 ? 'young' : n < 60 ? 'mid' : 'old';
 }
-const REL_LABEL = { partner: 'Für Verliebte', eltern: 'Für Eltern' };
+const REL_LABEL = { partner: 'Für Verliebte', eltern: 'Für Eltern', grosseltern: 'Für Großeltern', kind: 'Für Kinder', kollegen: 'Für Kolleg:innen', freunde: 'Für Freund:innen' };
+const KID_UNIVERSAL_RE = new RegExp(DB.KID_UNIVERSAL_RE || '^$', 'i');
 const AGE_LABEL = { kid: 'Beliebt bei Kindern', teen: 'Beliebt bei Teens', old: 'Beliebt ab 60' };
 const affinity = (tag, g, ag) => {
   const a = AFF[tag] || {};
@@ -320,7 +321,8 @@ function popularInterests(g, age) {
 function suggest(opts) {
   const o = Object.assign({ name: '', interests: [], noGos: [], budget: 0, lastMinute: false, gender: '', age: '', rel: '', count: 6, exclude: new Set() }, opts);
   const g = o.gender === 'f' || o.gender === 'm' ? o.gender : '';
-  const ag = ageGroup(o.age);
+  /* Beziehung „Kind“ ohne Altersangabe: wie ein Kind behandeln */
+  const ag = ageGroup(o.age) || (o.rel === 'kind' ? 'kid' : o.rel === 'grosseltern' ? 'old' : '');
   const minor = ag === 'kid' || ag === 'teen';
   const who = o.name ? o.name.trim() : 'die Person';
   const max = Number(o.budget) || 0;
@@ -328,6 +330,7 @@ function suggest(opts) {
   const fitsBudget = (p) => !max || p <= max;
   const cands = [];
   const seen = new Set();
+  const interests = (o.interests || []).filter(Boolean);
   const push = (item, category, reason, extra) => {
     const key = item.title.toLowerCase();
     if (seen.has(key) || o.exclude.has(item.title)) return;
@@ -336,11 +339,12 @@ function suggest(opts) {
     if ((g === 'm' && ONLY_F.test(it.title)) || (g === 'f' && ONLY_M.test(it.title))) return;
     if (minor && (DB.ADULT_CATS.includes(category) || ADULT_RE.test(it.title))) return;
     if (ag === 'kid' && KID_NO_RE.test(it.title)) return;
+    /* Kinder: ohne eigene Hobby-Wahl nur Kinder-Ideen, kindgerechte Hobbys und wenige Allrounder */
+    if (ag === 'kid' && !interests.length && !(extra && (extra.agePick || extra.relPick)) && !(category === 'Allrounder' && KID_UNIVERSAL_RE.test(it.title))) return;
     seen.add(key);
     cands.push(it);
   };
 
-  const interests = (o.interests || []).filter(Boolean);
   if (o.lastMinute) {
     EXPERIENCES.filter((e) => !interests.length || e.tags.some((t) => interests.includes(t)))
       .forEach((e) => push(e, e.tags[0], 'Gutschein zum Ausdrucken – heute noch verschenkbar', { experience: true, lastMinute: true }));
@@ -355,9 +359,14 @@ function suggest(opts) {
   if (DB.AGE_POOL[ag]) shuffle(DB.AGE_POOL[ag]).forEach((item) => push(item, AGE_LABEL[ag], AGE_LABEL[ag], { soft: true, agePick: true }));
   /* Ohne Interessen: typische Hobbys fürs gewählte Geschlecht einstreuen */
   if ((g || ag) && !interests.length) {
-    popularInterests(g, ag).filter((t) => affinity(t, g, ag) > 1).slice(0, 6).forEach((tag) => {
+    (ag === 'kid' ? [] : popularInterests(g, ag).filter((t) => affinity(t, g, ag) > 1)).slice(0, 6).forEach((tag) => {
       shuffle(DB.GIFT_POOL[tag] || []).slice(0, 3).forEach((item) => push(item, tag, g ? 'Beliebt bei ' + (g === 'f' ? 'Frauen' : 'Männern') : 'Beliebt in dem Alter', { soft: true }));
     });
+  }
+  /* Großes Budget (ab 100 €) oder „egal“: Erlebnisse aus dem Ratgeber dazunehmen */
+  if (!o.lastMinute && (!max || max >= 100)) {
+    EXPERIENCES.filter((e) => !interests.length || e.tags.some((t) => interests.includes(t)))
+      .forEach((e) => push(e, 'Erlebnis', 'Ein Erlebnis zum Verschenken', { experience: true, soft: true }));
   }
   shuffle(UNIVERSAL).forEach((item) => push(item, 'Allrounder', interests.length ? 'Allrounder – passt fast immer' : (max ? 'Passt fast immer – und bleibt im Budget' : 'Passt fast immer')));
 
@@ -379,7 +388,7 @@ function suggest(opts) {
   const perLimit = interests.length <= 1 ? 4 : interests.length === 2 ? 3 : 2;
   const out = []; const perCat = {};
   for (const c of cands) {
-    if ((perCat[c.category] || 0) >= (c.category === 'Allrounder' ? 2 : c.relPick ? (interests.length ? 5 : 8) : c.agePick ? (interests.length ? 3 : 6) : perLimit)) continue;
+    if ((perCat[c.category] || 0) >= (c.category === 'Allrounder' ? 2 : c.relPick ? (interests.length ? 5 : 8) : c.agePick ? (interests.length ? 3 : ag === 'kid' ? 20 : 6) : perLimit)) continue;
     perCat[c.category] = (perCat[c.category] || 0) + 1;
     const l = linkFor(c);
     out.push(Object.assign(c, l));

@@ -403,3 +403,6 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .q-np { margin-top: 8px; }
 .wish-view .is-bought strong { text-decoration: line-through; color: var(--muted); }
 .wish-view .is-bought .ok { display: block; }
+.upcoming .count { width: 46px; height: 46px; border-radius: 12px; }
+.upcoming .count b { font-size: 1.2rem; }
+.upcoming .list-row { gap: 12px; }
