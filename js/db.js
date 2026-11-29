@@ -662,7 +662,36 @@ const ASSOCIATIONS = [
   ] },
 ];
 
+/* Themen für die Hobby-Auswahl */
+const INTEREST_CATS = {
+  'Sport & Draußen': ['Sport', 'Fitness', 'Laufen', 'Yoga', 'Wandern', 'Radfahren', 'Klettern', 'Fußball', 'Golf', 'Wintersport', 'Wassersport', 'Angeln', 'Reiten', 'Tanzen', 'Camping', 'Garten'],
+  'Genuss': ['Kochen', 'Backen', 'Kaffee', 'Tee', 'Grillen', 'Wein', 'Bier & Craft Beer', 'Cocktails', 'Whisky & Gin'],
+  'Kreativ': ['Fotografie', 'DIY & Handwerk', 'Nähen & Stricken', 'Malen & Zeichnen', 'Töpfern', 'Schreiben', 'Kunst', 'Musik'],
+  'Technik & Spiele': ['Technik', 'Gaming', 'Programmieren', 'Brettspiele', 'Lego & Modellbau', 'Autos & Motorrad', 'Astronomie'],
+  'Zuhause & Wohlfühlen': ['Wellness', 'Beauty & Kosmetik', 'Mode', 'Zimmerpflanzen', 'Haustiere', 'Meditation & Achtsamkeit'],
+  'Kultur & Lernen': ['Lesen', 'Reisen', 'Filme & Serien', 'Anime & Manga', 'Theater & Kultur', 'Geschichte', 'Sprachen lernen'],
+};
+
+/* Verwandte Begriffe je Hobby: die Suche findet so auch inhaltlich Passendes („Essen“ → Kochen, Cocktails …) */
+const INTEREST_RELATED = {
+  Kochen: 'essen genuss kueche food rezepte kulinarik', Backen: 'essen kuchen suess genuss kueche', Grillen: 'essen bbq fleisch draussen genuss sommer',
+  Kaffee: 'genuss trinken getraenke barista', Tee: 'genuss trinken getraenke entspannung', Wein: 'genuss trinken alkohol getraenke essen',
+  'Bier & Craft Beer': 'genuss trinken alkohol getraenke party', Cocktails: 'genuss trinken alkohol getraenke party bar essen', 'Whisky & Gin': 'genuss trinken alkohol getraenke',
+  Sport: 'bewegung fit aktiv draussen', Fitness: 'sport bewegung gym training aktiv', Laufen: 'sport joggen bewegung draussen marathon', Yoga: 'sport entspannung wellness bewegung',
+  Wandern: 'draussen natur berge outdoor bewegung reisen', Radfahren: 'sport draussen fahrrad outdoor bike', Klettern: 'sport bouldern draussen outdoor berge', 'Fußball': 'sport ball verein mannschaft',
+  Golf: 'sport draussen', Wintersport: 'ski snowboard sport berge winter', Wassersport: 'surfen schwimmen segeln sport sommer meer', Angeln: 'draussen natur see fisch',
+  Reiten: 'pferde tiere sport', Tanzen: 'musik bewegung party', Camping: 'draussen natur outdoor zelt reisen', Garten: 'pflanzen draussen natur blumen',
+  Fotografie: 'kamera kreativ bilder reisen', 'DIY & Handwerk': 'werken basteln heimwerken kreativ werkzeug', 'Nähen & Stricken': 'handarbeit kreativ basteln mode', 'Malen & Zeichnen': 'kunst kreativ basteln',
+  'Töpfern': 'keramik kreativ kunst handwerk', Schreiben: 'lesen buecher kreativ', Kunst: 'kreativ museum malen kultur', Musik: 'konzerte instrument singen hoeren party',
+  Technik: 'gadgets elektronik computer smart', Gaming: 'spiele zocken konsole computer', Programmieren: 'technik computer coding', Brettspiele: 'spiele spieleabend freunde familie',
+  'Lego & Modellbau': 'basteln bauen spiele', 'Autos & Motorrad': 'fahren technik motor', Astronomie: 'sterne weltall natur wissenschaft',
+  Wellness: 'entspannung spa pflege beauty', 'Beauty & Kosmetik': 'pflege schminken wellness mode', Mode: 'kleidung style fashion shopping', Zimmerpflanzen: 'pflanzen garten wohnen deko',
+  Haustiere: 'tiere hund katze', 'Meditation & Achtsamkeit': 'entspannung yoga ruhe wellness', Lesen: 'buecher romane schreiben', Reisen: 'urlaub unterwegs draussen kultur',
+  'Filme & Serien': 'kino fernsehen netflix', 'Anime & Manga': 'japan comics filme', 'Theater & Kultur': 'kunst musik museum oper', Geschichte: 'kultur museum lernen buecher', 'Sprachen lernen': 'reisen lernen kultur',
+};
+
 window.GIFTMIND_DB = {
+  INTEREST_CATS, INTEREST_RELATED,
   INTEREST_OPTIONS, INTEREST_EXTRA, INTEREST_VERB, INTEREST_AFFINITY,
   NOGO_OPTIONS, NOGO_CONFLICT, NOGO_FILTERS,
   GIFT_POOL, ASSOCIATIONS,
