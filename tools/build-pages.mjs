@@ -195,7 +195,7 @@ const foot = (depth) => `</main>
   <div class="foot-guide"><p class="foot-title">Mehr Geschenkideen</p>
   <ul class="foot-links">${HUBS.map((h) => `<li><a href="${depth}geschenke/${h.slug}.html">${esc(h.nav)}</a></li>`).join('')}</ul></div>
   <nav class="foot-band" aria-label="App und Rechtliches"><p class="foot-brand">wishes <span>· Geschenke ohne Stress.</span></p>
-  <p class="foot-legal"><a href="${depth}">Wishes-App</a><a href="${depth}#/hilfe">Hilfe</a><a href="${depth}impressum.html">Impressum</a><a href="${depth}datenschutz.html">Datenschutz</a><a href="${depth}werbehinweis.html">Werbehinweis</a></p></nav>
+  <p class="foot-legal"><a href="${depth}">Wishes-App</a><a href="${depth}#/hilfe">Hilfe</a><a href="${depth}impressum.html">Impressum</a><a href="${depth}datenschutz.html">Datenschutz</a><a href="${depth}werbehinweis.html">Werbehinweis</a><a href="${depth}bildnachweise.html">Bildnachweise</a></p></nav>
 </footer>
 </body>
 </html>
@@ -267,6 +267,19 @@ const LEGAL = [
 <p>Wishes ist Teilnehmer des Partnerprogramms von Amazon EU, das zur Bereitstellung eines Mediums für Websites konzipiert wurde, mittels dessen durch die Platzierung von Werbeanzeigen und Links zu Amazon.de Werbekostenerstattung verdient werden kann.</p>`,
   },
 ];
+
+/* Bildnachweise: frei lizenzierte Fotos an den Ideen (img/ideen/credits.json, erzeugt beim Einsortieren der Bilder) */
+const creditsFile = path.join(root, 'img', 'ideen', 'credits.json');
+const CREDITS = fs.existsSync(creditsFile) ? JSON.parse(fs.readFileSync(creditsFile, 'utf8')) : [];
+const LIC = { by: 'CC BY', 'by-sa': 'CC BY-SA', cc0: 'CC0', pdm: 'Public Domain' };
+LEGAL.push({
+  file: 'bildnachweise.html', title: 'Bildnachweise', desc: 'Herkunft und Lizenzen der Fotos in Wishes.',
+  body: `<h1>Bildnachweise</h1>
+<p>Die kleinen Fotos an den Geschenkideen zeigen das Thema der Idee, nicht das genaue Produkt. Es sind frei lizenzierte Fotos von Flickr, gefunden über <a href="https://openverse.org" rel="noopener">Openverse</a>. Wir haben sie quadratisch zugeschnitten und verkleinert. Danke an alle Fotografinnen und Fotografen!</p>
+<ul class="credits">
+${CREDITS.map((c) => `<li><strong>${esc(c.idea)}</strong>: <a href="${esc(c.source)}" rel="noopener nofollow">${esc(c.photo || 'Foto')}</a> von ${c.creator_url ? `<a href="${esc(c.creator_url)}" rel="noopener nofollow">${esc(c.creator || 'unbekannt')}</a>` : esc(c.creator || 'unbekannt')}, <a href="${esc(c.license_url)}" rel="noopener nofollow">${esc((LIC[c.license] || c.license) + (c.license_version && c.license !== 'pdm' ? ' ' + c.license_version : ''))}</a></li>`).join('\n')}
+</ul>`,
+});
 
 fs.mkdirSync(path.join(root, 'geschenke'), { recursive: true });
 for (const h of HUBS) fs.writeFileSync(path.join(root, 'geschenke', h.slug + '.html'), hubPage(h));
