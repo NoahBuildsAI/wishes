@@ -916,7 +916,7 @@ function viewPersonForm(id) {
 }
 function readIdeaForm(f, i) {
   i.price = f.price.value ? Math.max(0, Math.round(Number(f.price.value))) || '' : '';
-  i.hobby = f.hobby.value.trim(); i.url = f.url.value.trim(); i.note = f.note.value.trim();
+  i.hobby = f.hobby.value.trim(); i.url = E.productUrl(f.url.value.trim()); i.note = f.note.value.trim();
 }
 const listState = { id: '', filter: '', open: '' };
 const hostOf = (u) => { try { return new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
