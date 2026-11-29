@@ -385,3 +385,7 @@ footer.page.foot { margin-top: 0; padding-bottom: 40px; }
 .facet-c { font-size: .7rem; opacity: .7; }
 .fpanel { background: var(--soft); border-radius: var(--radius); padding: 12px; margin: 0 0 12px; }
 .fpanel .field:last-child { margin-bottom: 0; }
+.chip-add { border-style: dashed; }
+.q-np { margin-top: 8px; }
+.wish-view .is-bought strong { text-decoration: line-through; color: var(--muted); }
+.wish-view .is-bought .ok { display: block; }

@@ -146,6 +146,7 @@ function ageGroup(a) {
   const n = Number(a); if (a === '' || a == null || !isFinite(n) || n < 0 || n > 120) return '';
   return n < 13 ? 'kid' : n < 18 ? 'teen' : n < 30 ? 'young' : n < 60 ? 'mid' : 'old';
 }
+const REL_LABEL = { partner: 'Für Verliebte', eltern: 'Für Eltern' };
 const AGE_LABEL = { kid: 'Beliebt bei Kindern', teen: 'Beliebt bei Teens', old: 'Beliebt ab 60' };
 const affinity = (tag, g, ag) => {
   const a = AFF[tag] || {};
@@ -161,7 +162,7 @@ function popularInterests(g, age) {
     .filter((x) => x.w >= 1).sort((a, b) => b.w - a.w).map((x) => x.t);
 }
 function suggest(opts) {
-  const o = Object.assign({ name: '', interests: [], noGos: [], budget: 0, lastMinute: false, gender: '', age: '', count: 6, exclude: new Set() }, opts);
+  const o = Object.assign({ name: '', interests: [], noGos: [], budget: 0, lastMinute: false, gender: '', age: '', rel: '', count: 6, exclude: new Set() }, opts);
   const g = o.gender === 'f' || o.gender === 'm' ? o.gender : '';
   const ag = ageGroup(o.age);
   const minor = ag === 'kid' || ag === 'teen';
@@ -192,6 +193,8 @@ function suggest(opts) {
     shuffle((DB.GIFT_POOL[tag] || []).concat(CHEAP[tag] || [])).forEach((item) => push(item, tag, 'Weil ' + who + ' ' + verbFor(tag)));
     EXPERIENCES.filter((e) => e.tags.includes(tag)).forEach((e) => push(e, tag, 'Ein Erlebnis, weil ' + who + ' ' + verbFor(tag), { experience: true, lastMinute: true }));
   });
+  /* Beziehung: Ideen, die zu Partner/in oder Eltern passen, kommen nach oben */
+  if (DB.REL_POOL && DB.REL_POOL[o.rel]) shuffle(DB.REL_POOL[o.rel]).forEach((item) => push(item, REL_LABEL[o.rel], REL_LABEL[o.rel], Object.assign({ soft: true, relPick: true }, item.experience ? { experience: true } : {})));
   /* Alter: Ideen, die in der Altersgruppe gut ankommen (ohne Hobbys mehr davon) */
   if (DB.AGE_POOL[ag]) shuffle(DB.AGE_POOL[ag]).forEach((item) => push(item, AGE_LABEL[ag], AGE_LABEL[ag], { soft: true, agePick: true }));
   /* Ohne Interessen: typische Hobbys fürs gewählte Geschlecht einstreuen */
@@ -205,7 +208,8 @@ function suggest(opts) {
   /* Ranking: Interessen zuerst, dann Nähe zum Budget (Budget gut ausschöpfen), etwas Zufall */
   const score = (it) => {
     let s = Math.random() * 0.6;
-    if (it.agePick) s += interests.length ? 1.4 : 2.2;
+    if (it.relPick) s += interests.length ? 1.8 : 3;
+    else if (it.agePick) s += interests.length ? 1.4 : 2.2;
     else if (it.soft) s += 1 + (affinity(it.category, g, ag) - 1) * 2;
     else if (it.category !== 'Allrounder') s += 2 + (affinity(it.category, g, ag) - 1) * 0.5;
     if (o.lastMinute && it.lastMinute) s += 2.5;
@@ -219,7 +223,7 @@ function suggest(opts) {
   const perLimit = interests.length <= 1 ? 4 : interests.length === 2 ? 3 : 2;
   const out = []; const perCat = {};
   for (const c of cands) {
-    if ((perCat[c.category] || 0) >= (c.category === 'Allrounder' ? 2 : c.agePick ? (interests.length ? 3 : 6) : perLimit)) continue;
+    if ((perCat[c.category] || 0) >= (c.category === 'Allrounder' ? 2 : c.relPick ? (interests.length ? 5 : 8) : c.agePick ? (interests.length ? 3 : 6) : perLimit)) continue;
     perCat[c.category] = (perCat[c.category] || 0) + 1;
     const l = linkFor(c);
     out.push(Object.assign(c, l));
@@ -246,5 +250,5 @@ function searchInterests(q) {
   return { direct, related };
 }
 
-window.GiftEngine = { suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
+window.GiftEngine = { REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
 })();

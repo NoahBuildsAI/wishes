@@ -728,13 +728,33 @@ const AGE_POOL = {
     { title: 'Puzzle mit 1000 Teilen', price: 18 }, { title: 'Leselampe mit Klemme', price: 25 },
   ],
 };
+/* Ideen nach Beziehung (Finder-Filter „Beziehung“) */
+const REL_POOL = {
+  partner: [
+    { title: 'Sternenkarte vom Kennenlerntag', price: 35, q: 'Sternenkarte personalisiert' }, { title: 'Fotobuch eurer schönsten Momente', price: 30 },
+    { title: 'Kette mit Gravur', price: 39 }, { title: 'Armband mit Koordinaten eures Ortes', price: 29, q: 'Armband Koordinaten Gravur' },
+    { title: 'Song-Poster „Unser Lied“', price: 25, q: 'Song Poster personalisiert' }, { title: 'Fotokalender mit gemeinsamen Bildern', price: 25 },
+    { title: 'Lichterkette mit Fotoklammern', price: 15 }, { title: 'Gutscheinheft „Zeit zu zweit“', price: 9, q: 'Gutscheinheft Paare' },
+    { title: 'Brettspiel für zwei', price: 25 }, { title: 'Kuscheldecke für zwei', price: 29 }, { title: 'Pyjama aus Satin', price: 39 },
+    { title: 'Geldbörse mit Gravur', price: 35 }, { title: 'Schmuckkästchen', price: 25 }, { title: '52 Dinge, die ich an dir liebe – Kartenset', price: 12, q: '52 Gründe warum ich dich liebe' },
+    { title: 'Kinogutschein für zwei', price: 25, experience: true }, { title: 'Tanzkurs für zwei', price: 79, q: 'tanzkurs', experience: true },
+    { title: 'Dinner in the Dark', price: 89, q: 'dinner in the dark', experience: true }, { title: 'Wellness-Tag für zwei', price: 99, q: 'wellness für zwei', experience: true },
+  ],
+  eltern: [
+    { title: 'Erinnerungsbuch „Erzähl mal“', price: 18, q: 'Erzähl mal Buch Eltern' }, { title: 'Fotobuch mit Familienmomenten', price: 30 },
+    { title: 'Familien-Fotokalender', price: 25 }, { title: 'Digitaler Bilderrahmen', price: 79 }, { title: 'Orchidee im Übertopf', price: 25 },
+    { title: 'Kaschmir-Schal', price: 49 }, { title: 'Gravierter Flaschenöffner', price: 19 }, { title: 'Hochwertiges Taschenmesser', price: 45 },
+    { title: 'Gemeinsamer Ausflug mit Essen', price: 80, experience: true }, { title: 'Kochkurs zu zweit', price: 79, q: 'kochkurs', experience: true },
+    { title: 'Wellness-Tag für zwei', price: 99, q: 'wellness für zwei', experience: true },
+  ],
+};
 /* Was für Kinder und Jugendliche nicht passt */
 const ADULT_CATS = ['Wein', 'Bier & Craft Beer', 'Cocktails', 'Whisky & Gin'];
 const ADULT_RE = 'wein|whisk|\\bgin\\b|bier|cocktail|\\bsekt|likör|\\brum\\b|spirituos|tasting|aperitif|prosecco|champagner|rennwagen|zigarr|flachmann|bar-set|shaker|korkenzieher|dekanter';
 const KID_NO_RE = 'massage|parfum|parfüm|rasier|messer|kaffee|espresso|krawatte|aktie|wellness-tag|sauna|fallschirm|bungee|büro|schreibtisch';
 
 window.GIFTMIND_DB = {
-  AGE_POOL, ADULT_CATS, ADULT_RE, KID_NO_RE,
+  AGE_POOL, REL_POOL, ADULT_CATS, ADULT_RE, KID_NO_RE,
   INTEREST_CATS, INTEREST_RELATED,
   INTEREST_OPTIONS, INTEREST_EXTRA, INTEREST_VERB, INTEREST_AFFINITY,
   NOGO_OPTIONS, NOGO_CONFLICT, NOGO_FILTERS,
