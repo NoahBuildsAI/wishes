@@ -143,8 +143,8 @@ const GIFT_POOL = {
   Lesen: [
     { title: 'Lesestunden-Gutschein', price: 15 }, { title: 'Klemmbares Buchlicht', price: 12 },
     { title: 'Jahresabo Literaturzeitschrift', price: 48 }, { title: 'Gemütliche Lesedecke', price: 32 },
-    { title: 'Personalisiertes Lesezeichen', price: 8 }, { title: 'Hörbuch-Abo, 3 Monate', price: 30 },
-    { title: 'Buch-Abo: jeden Monat eine Überraschung', price: 29 }, { title: 'Literarischer Wandkalender', price: 18 },
+    { title: 'Personalisiertes Lesezeichen', price: 8 }, { title: 'Hörbuch des Lieblingsgenres', price: 30 },
+    { title: 'Blind Date mit einem Buch', price: 29 }, { title: 'Literarischer Wandkalender', price: 18 },
     { title: 'Buchstützen im Design', price: 28 }, { title: 'Socken „Bitte nicht stören, ich lese“', price: 12 },
     { title: 'Lesekissen mit Armlehnen', price: 34 },
   ],
@@ -159,7 +159,7 @@ const GIFT_POOL = {
   Musik: [
     { title: 'Vinyl der Lieblingsband', price: 24 }, { title: 'Konzertticket', price: 65 },
     { title: 'Kabellose Kopfhörer', price: 89 }, { title: 'Plattenspieler-Reinigungsset', price: 20 },
-    { title: 'Musik-Streaming-Abo, 12 Monate', price: 60 }, { title: 'Notenständer', price: 30 },
+    { title: 'Geschenkkarte für Musik-Streaming', price: 60 }, { title: 'Notenständer', price: 30 },
     { title: 'Vinyl-Wandhalterung', price: 18 }, { title: 'Song-Poster personalisiert', price: 25 },
     { title: 'Musik-Quiz-Spiel', price: 22 }, { title: 'Ukulele für Einsteiger', price: 45 },
     { title: 'Gehörschutz für Konzerte, Hi-Fi', price: 29 },
@@ -167,7 +167,7 @@ const GIFT_POOL = {
   Reisen: [
     { title: 'Reise-Fotobuch gestalten', price: 35 }, { title: 'Personalisierter Reiseführer', price: 18 },
     { title: 'Gepäck-Organizer-Set', price: 27 }, { title: 'Ergonomisches Reisekissen', price: 22 },
-    { title: 'Sprachkurs-App, Jahresabo', price: 40 }, { title: 'Weltkarte zum Freirubbeln', price: 25 },
+    { title: 'Sprachkurs-Komplettpaket', price: 40 }, { title: 'Weltkarte zum Freirubbeln', price: 25 },
     { title: 'Reisetagebuch mit Landkarten', price: 19 }, { title: 'Packing-Cubes-Set', price: 24 },
     { title: 'Universal-Reiseadapter', price: 21 }, { title: 'Digitale Kofferwaage', price: 13 },
     { title: 'Reise-Powerbank, ultraleicht', price: 28 }, { title: 'Reisehängematte', price: 32 },
@@ -250,13 +250,13 @@ const GIFT_POOL = {
   Wein: [
     { title: 'Weinausgießer & Verschluss-Set', price: 19 }, { title: 'Mundgeblasener Dekanter', price: 39 },
     { title: 'Weinprobe für zwei', price: 59 }, { title: 'Sommelier-Messer', price: 24 },
-    { title: 'Wein-Abo, 3 Monate', price: 49 }, { title: 'Weinkühler aus Edelstahl', price: 29 },
+    { title: 'Wein-Probierpaket', price: 49 }, { title: 'Weinkühler aus Edelstahl', price: 29 },
     { title: 'Weinregal für 12 Flaschen', price: 45 }, { title: 'Weintagebuch für Verkostungen', price: 15 },
     { title: 'Wein-Aromabar zum Üben', price: 65 },
   ],
   'Bier & Craft Beer': [
     { title: 'Craft-Beer-Probierbox', price: 29 }, { title: 'Bierbraukurs', price: 89 },
-    { title: 'Biergläser-Set für Kenner', price: 34 }, { title: 'Bier-Abo, 3 Monate', price: 45 },
+    { title: 'Biergläser-Set für Kenner', price: 34 }, { title: 'Biere der Welt im Probierpaket', price: 45 },
     { title: 'Brauset für zuhause', price: 49 }, { title: 'Bier-Tasting für zwei', price: 39 },
     { title: 'Flaschenöffner für die Wand', price: 15 }, { title: 'Buch: Bierstile der Welt', price: 24 },
   ],
@@ -269,12 +269,12 @@ const GIFT_POOL = {
   'Whisky & Gin': [
     { title: 'Whisky-Tasting-Set', price: 45 }, { title: 'Gin-Botanicals zum Selbstansetzen', price: 29 },
     { title: 'Whiskysteine aus Granit', price: 19 }, { title: 'Nosing-Gläser, 2er-Set', price: 26 },
-    { title: 'Destillerie-Führung', price: 55 }, { title: 'Gin-Abo, 3 Monate', price: 49 },
+    { title: 'Destillerie-Führung', price: 55 }, { title: 'Gin-Probierbox mit 10 Sorten', price: 49 },
     { title: 'Buch: Whisky-Wissen', price: 24 }, { title: 'Whisky-Karaffe mit Gravur', price: 49 },
   ],
   Tee: [
     { title: 'Tee-Probierset aus aller Welt', price: 24 }, { title: 'Gusseiserne Teekanne', price: 39 },
-    { title: 'Matcha-Starterset', price: 32 }, { title: 'Tee-Abo, 3 Monate', price: 39 },
+    { title: 'Matcha-Starterset', price: 32 }, { title: 'Bio-Tee-Geschenkset', price: 39 },
     { title: 'Glaskanne mit Teesieb', price: 26 }, { title: 'Tee-Zeremonie-Workshop', price: 49 },
     { title: 'Kandiszucker & Zubehör', price: 13 }, { title: 'Doppelwandige Teegläser', price: 22 },
   ],
@@ -320,7 +320,7 @@ const GIFT_POOL = {
     { title: 'Stadion-Tour', price: 25 }, { title: 'Heimtrikot des Lieblingsvereins', price: 90 },
     { title: 'Fußball-Quiz', price: 18 }, { title: 'Tickets fürs Heimspiel', price: 65 },
     { title: 'Fan-Schal', price: 20 }, { title: 'Torwand für den Garten', price: 49 },
-    { title: 'Buch: Legenden des Fußballs', price: 24 }, { title: 'Abo Fußball-Magazin', price: 39 },
+    { title: 'Buch: Legenden des Fußballs', price: 24 }, { title: 'Fußball-Magazin „11 Freunde“', price: 39 },
   ],
   Golf: [
     { title: 'Personalisierte Golfbälle', price: 29 }, { title: 'Premium-Golfhandschuh', price: 22 },
@@ -393,7 +393,7 @@ const GIFT_POOL = {
   Zimmerpflanzen: [
     { title: 'Seltene Monstera-Jungpflanze', price: 24 }, { title: 'Selbstbewässernde Übertöpfe', price: 29 },
     { title: 'Pflanzenlampe', price: 35 }, { title: 'Makramee-Blumenampel', price: 19 },
-    { title: 'Anzucht-Set für Kräuter', price: 16 }, { title: 'Pflanzen-Abo, monatlich', price: 39 },
+    { title: 'Anzucht-Set für Kräuter', price: 16 }, { title: 'Pflanzen-Überraschungsbox', price: 39 },
     { title: 'Messing-Gießkanne für die Fensterbank', price: 27 }, { title: 'Buch: Urban Jungle', price: 22 },
   ],
   Brettspiele: [
@@ -410,13 +410,13 @@ const GIFT_POOL = {
   ],
   'Filme & Serien': [
     { title: 'Kino-Gutschein für zwei', price: 26 }, { title: 'Gerahmtes Filmposter', price: 29 },
-    { title: 'Popcornmaschine', price: 39 }, { title: 'Serien-Streaming-Abo, 6 Monate', price: 45 },
+    { title: 'Popcornmaschine', price: 39 }, { title: 'Netflix-Geschenkkarte', price: 45 },
     { title: 'Filmklappe personalisiert', price: 24 }, { title: 'Heimkino-Ambilight', price: 55 },
     { title: 'Filmquiz-Spiel', price: 20 }, { title: 'Kuscheldecke fürs Sofakino', price: 32 },
   ],
   'Anime & Manga': [
     { title: 'Manga-Starterbox', price: 28 }, { title: 'Anime-Figur', price: 39 },
-    { title: 'Anime-Streaming-Abo, 6 Monate', price: 42 }, { title: 'Poster-Set japanische Kunst', price: 18 },
+    { title: 'Anime-Staffel auf Blu-ray', price: 42 }, { title: 'Poster-Set japanische Kunst', price: 18 },
     { title: 'Bento-Box', price: 24 }, { title: 'Japanische Snackbox', price: 29 },
     { title: 'Zeichenkurs: Manga', price: 55 }, { title: 'Ramen-Kochset mit Schalen', price: 36 },
   ],
@@ -451,22 +451,22 @@ const GIFT_POOL = {
     { title: 'Kissenbezug aus Seide', price: 29 }, { title: 'Hochwertiges Nagelpflege-Set', price: 22 },
   ],
   'Meditation & Achtsamkeit': [
-    { title: 'Meditations-App, Jahresabo', price: 60 }, { title: 'Klangschale', price: 39 },
+    { title: 'Meditationsbuch mit Audio-CD', price: 60 }, { title: 'Klangschale', price: 39 },
     { title: 'Achtsamkeits-Kartenset', price: 16 }, { title: 'Meditationsbank aus Holz', price: 45 },
     { title: 'Dankbarkeits-Journal', price: 18 }, { title: 'Augenkissen mit Leinsamen', price: 15 },
     { title: 'Retreat-Wochenende', price: 149 }, { title: 'Akupressurmatte', price: 35 },
   ],
   'Sprachen lernen': [
-    { title: 'Premium-Sprachkurs-Abo', price: 69 }, { title: 'Smarte Vokabelbox', price: 24 },
+    { title: 'Intensiv-Sprachkurs mit Audio', price: 69 }, { title: 'Smarte Vokabelbox', price: 24 },
     { title: 'Kurzgeschichten in einfacher Sprache', price: 15 }, { title: 'Tandem-Sprachcafé-Abend', price: 12 },
     { title: 'Illustriertes Reise-Wörterbuch', price: 18 }, { title: 'Sprachreise-Wochenende', price: 129 },
-    { title: 'Grammatik als Comic', price: 19 }, { title: 'Podcast-Premium-Abo', price: 35 },
+    { title: 'Grammatik als Comic', price: 19 }, { title: 'Kartenspiel zum Sprachenlernen', price: 35 },
   ],
   Geschichte: [
     { title: 'Bildband: Weltgeschichte', price: 45 }, { title: 'Historische Stadtführung', price: 19 },
     { title: 'Faksimile alter Landkarten', price: 29 }, { title: 'Museumsbesuch mit Führung', price: 24 },
     { title: 'Historischer Roman-Bestseller', price: 22 }, { title: 'Münz-Replik-Set', price: 26 },
-    { title: 'Doku-Streaming-Abo', price: 39 }, { title: 'Escape-Spiel: Historisches Rätsel', price: 21 },
+    { title: 'Terra-X-Doku auf Blu-ray', price: 39 }, { title: 'Escape-Spiel: Historisches Rätsel', price: 21 },
   ],
   Schreiben: [
     { title: 'Klassischer Füllfederhalter', price: 45 }, { title: 'Notizbuch aus Leder', price: 29 },
@@ -476,14 +476,14 @@ const GIFT_POOL = {
   ],
   Programmieren: [
     { title: 'Mechanische Tastatur', price: 89 }, { title: 'Debugging-Ente fürs Homeoffice', price: 9 },
-    { title: 'Online-Kurs-Gutschein', price: 45 }, { title: 'Raspberry-Pi-Starterset', price: 69 },
+    { title: 'Fachbuch Programmieren', price: 45 }, { title: 'Raspberry-Pi-Starterset', price: 69 },
     { title: 'Coding-Klassiker als Fachbuch', price: 32 }, { title: 'Laptop-Sticker-Set', price: 12 },
     { title: 'Ergonomische Maus', price: 55 }, { title: 'Tasse „It works on my machine“', price: 15 },
   ],
   Kunst: [
     { title: 'Museums-Jahreskarte', price: 49 }, { title: 'Kunstdruck vom Lieblingskünstler', price: 35 },
     { title: 'Bildband moderner Kunst', price: 39 }, { title: 'Atelier-Besuch mit Workshop', price: 75 },
-    { title: 'Kunstmagazin-Abo', price: 42 }, { title: 'Galerie-Führung für zwei', price: 25 },
+    { title: 'Kunstmagazin „art“', price: 42 }, { title: 'Galerie-Führung für zwei', price: 25 },
     { title: 'Künstler-Wandkalender', price: 20 }, { title: 'Skulptur-Workshop', price: 85 },
   ],
 };
@@ -497,7 +497,7 @@ const ASSOCIATIONS = [
   ] },
   { category: 'Kochen', keys: ['kaffee'], ideas: [
     { title: 'Kaffeemaschine mit Mahlwerk', price: 189 }, { title: 'Barista-Kurs für Einsteiger', price: 89 },
-    { title: 'Kaffeebohnen-Abo, 3 Monate', price: 45 },
+    { title: 'Kaffee-Geschenkset von 9 Röstereien', price: 45 },
   ] },
   { category: 'Kochen', keys: ['pizza', 'pasta', 'italienisch'], ideas: [
     { title: 'Pizzastein & Schieber-Set', price: 45 }, { title: 'Pasta-Trockengestell', price: 19 },
@@ -511,7 +511,7 @@ const ASSOCIATIONS = [
     { title: 'Tortendekorations-Kurs', price: 59 }, { title: 'Sauerteig-Starterset', price: 22 },
   ] },
   { category: 'Reisen', keys: ['lissabon', 'portugal'], ideas: [
-    { title: 'Reiseführer Lissabon', price: 17 }, { title: 'Portugiesisch-Kurs (App, 1 Jahr)', price: 40 },
+    { title: 'Reiseführer Lissabon', price: 17 }, { title: 'Portugiesisch-Sprachkurs mit Audio', price: 40 },
     { title: 'Pastéis-de-Nata-Backform', price: 22 },
   ] },
   { category: 'Reisen', keys: ['japan', 'tokio'], ideas: [
@@ -605,7 +605,7 @@ const ASSOCIATIONS = [
     { title: 'Planetariumsbesuch für zwei', price: 22 }, { title: 'Astrofotografie-Buch', price: 29 },
   ] },
   { category: 'Musik', keys: ['gitarre', 'klavier', 'piano', 'instrument'], ideas: [
-    { title: 'Instrumentenständer aus Holz', price: 29 }, { title: 'Online-Musikunterricht, 3 Monate', price: 75 },
+    { title: 'Instrumentenständer aus Holz', price: 29 }, { title: 'Lernbuch fürs Instrument', price: 75 },
   ] },
   { category: 'Musik', keys: ['festival', 'konzert'], ideas: [
     { title: 'Festival-Überlebens-Kit', price: 29 }, { title: 'Bauchtasche fürs Festival', price: 18 },
@@ -647,7 +647,7 @@ const ASSOCIATIONS = [
     { title: 'Rennstrecken-Mitfahrt', price: 129 }, { title: 'Motorrad-Reiseatlas', price: 24 },
   ] },
   { category: 'Kunst', keys: ['museum', 'galerie', 'ausstellung'], ideas: [
-    { title: 'Ausstellungskatalog', price: 32 }, { title: 'Kunst-Abo: jeden Monat ein Druck', price: 45 },
+    { title: 'Ausstellungskatalog', price: 32 }, { title: 'Kunstdruck-Set mit Klassikern', price: 45 },
   ] },
   { category: 'Theater & Kultur', keys: ['theater', 'oper', 'musical'], ideas: [
     { title: 'Musical-Tickets', price: 89 }, { title: 'Backstage-Führung', price: 29 },

@@ -16,6 +16,7 @@ window.GIFTMIND_CONFIG = {
   awinMerchants: {
     jochenschweizer: 11717,
     thalia: 14452,
+    // eventim: <Händler-ID>,  // optional: Ticket-Links mit Provision (sonst ohne „Anzeige“)
   },
   /* Kontaktadresse für Feedback */
   feedbackMail: '',

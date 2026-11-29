@@ -110,7 +110,7 @@ const HUBS = [
       X('Fotobuch mit Familienmomenten', 30, 'Persönlicher geht es kaum.'),
       X('Hochwertiges Taschenmesser', 45, 'Ein Werkzeug fürs Leben.'),
       X('Gravierter Flaschenöffner', 19, 'Mit Namen oder Spruch – ein Begleiter für jeden Abend.'),
-      X('Kaffeebohnen-Abo, 3 Monate', 45, 'Jeden Monat neue Röstungen entdecken.'),
+      X('Kaffee-Geschenkset von 9 Röstereien', 45, 'Jeden Monat neue Röstungen entdecken.'),
       X('Schlüsselfinder mit App', 25, 'Für alle, die ständig ihren Schlüssel suchen.'),
       X('Bierbraukurs', 69, 'Ein Erlebnis mit leckerem Ergebnis.', { ...EXP, q: 'bier brauen' }),
     ],
@@ -206,7 +206,7 @@ function hubPage(h) {
     return `<li class="idea">
   <div class="idea-top"><h2 class="idea-title">${i + 1}. ${esc(it.title)}</h2><span class="price">ca. ${it.price} €</span></div>
   <p class="muted small">${esc(it.why)}${it.experience ? ' · <span class="badge">Gutschein zum Ausdrucken</span>' : ''}</p>
-  <div class="idea-actions"><a class="btn btn-small shop-btn" href="${esc(l.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige · ${esc(l.shop)}</span><span class="sr-only"> (öffnet neues Fenster)</span></a></div>
+  <div class="idea-actions">${l.local ? `<a class="btn btn-small" href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${esc(E.localLabel(l.shop))}<span class="sr-only"> (öffnet neues Fenster)</span></a>` : `<a class="btn btn-small shop-btn" href="${esc(l.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige · ${esc(l.shop)}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`}</div>
 </li>`;
   }).join('\n');
   return head(h.title + ' | Wishes', h.desc, '../') + `
