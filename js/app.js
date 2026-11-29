@@ -335,8 +335,7 @@ function savedBar() {
   const n = titles.filter((t) => savedWhere(t).length).length;
   const who = data.people.find((p) => finder.name && p.name.toLowerCase() === finder.name.trim().toLowerCase());
   bar.hidden = !n;
-  bar.innerHTML = n ? `<span aria-hidden="true">♥</span><span class="grow">${n} ${n === 1 ? 'Idee' : 'Ideen'} gemerkt</span><span class="saved-go">Ansehen →</span>` : '';
-  bar.setAttribute('href', who ? '#/menschen/' + who.id : '#/menschen');
+  bar.innerHTML = n ? `<a class="saved-bar" href="${who ? '#/menschen/' + who.id : '#/menschen'}"><span aria-hidden="true">♥</span><span class="grow">${n} ${n === 1 ? 'Idee' : 'Ideen'} gemerkt</span><span class="saved-go">Ansehen →</span></a>` : '';
 }
 /* Platzhalter-Bild je Thema, bis Partner-Feeds echte Produktfotos liefern */
 const THEME_ICON = {
@@ -455,7 +454,7 @@ function finderSummary() {
 }
 function finderResultsHtml(freshFrom) {
   return `<p class="result-summary" id="f-summary">${esc(finderSummary())}</p>
-    <a class="saved-bar" id="saved-bar" href="#/menschen" hidden></a>
+    <div id="saved-bar" hidden></div>
     ${ideasList(finder.results, finder.name, '', { nope: 'f-nope', freshFrom })}
     ${finder.results.length ? `${finder.noMore ? '<p class="hint center">Das waren alle passenden Ideen.</p>' : '<button type="button" class="btn btn-ghost wide" data-act="f-more">6 weitere Ideen</button>'}` : ''}`;
 }
