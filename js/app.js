@@ -498,10 +498,13 @@ function upcoming() {
 const countBlock = (u) => `<span class="count${u.warn ? ' warn' : ''}" aria-hidden="true">${u.days >= 998 ? '<span>ohne</span><span>Datum</span>' : u.days === 0 ? '<b class="s">heute</b>' : `<b>${u.days}</b><span>${u.days === 1 ? 'Tag' : 'Tage'}</span>`}</span>`;
 const RIBBONS = '<span class="ribbon-v" aria-hidden="true"></span><span class="ribbon-h" aria-hidden="true"></span>';
 const initial = (name) => esc((name || '?').trim().charAt(0).toUpperCase() || '?');
+const ICON_BOOK = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>';
+const ICON_SAVE = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+const guideRow = () => `<details class="more-row"><summary>${ICON_BOOK}<span class="grow">Geschenk-Ratgeber</span><span class="muted small">${HUBS.length}</span></summary>
+  <ul class="foot-links">${HUBS.map(([s, t]) => `<li><a href="geschenke/${s}.html">${esc(t)}</a></li>`).join('')}</ul></details>`;
+const moreCard = (rows) => `<section class="section"><h2 class="h-small">Mehr</h2><div class="more-card">${rows}</div></section>`;
 const footer = () => `<footer class="foot">
-  <details class="foot-guide"><summary class="foot-title">Geschenk-Ratgeber (${HUBS.length})</summary>
-  <ul class="foot-links">${HUBS.map(([s, t]) => `<li><a href="geschenke/${s}.html">${esc(t)}</a></li>`).join('')}</ul></details>
-  <nav class="foot-band" aria-label="Hilfe und Rechtliches"><p class="foot-brand">wishes <span>· Geschenke ohne Stress.</span></p>
+  <nav class="foot-band" aria-label="Rechtliches"><p class="foot-brand">wishes <span>· Geschenke ohne Stress.</span></p>
   <p class="foot-legal"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="werbehinweis.html">Werbehinweis</a><a href="bildnachweise.html">Bilder</a></p></nav>
 </footer>`;
 
@@ -530,6 +533,7 @@ function viewHome() {
       <li><strong>Lass dir Ideen vorschlagen</strong>, passend zu Hobbys, Alter und Budget.</li>
       <li><strong>Behalte den Überblick</strong>: Idee, gekauft, verschenkt.</li></ol>
       <p class="hint">Deine Daten bleiben auf deinem Gerät. Kein Konto, keine Werbe-Cookies.</p></details>
+    ${moreCard(guideRow())}
     <button type="button" class="btn btn-ghost" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>Wishes als App installieren</button>
     </div>`,
   };
@@ -969,11 +973,11 @@ function viewPeople() {
     </ul>
     <section class="section"><h2 class="h-small">Für mich</h2>
       <a class="list-row" href="#/menschen/${ME}"><span class="avatar av-checks" aria-hidden="true">★</span><span class="grow"><strong>Meine Wunschliste</strong><span class="muted small">${me && me.ideas.length ? esc(cnt(me.ideas)) + ' · teilen mit Familie und Freunden' : 'Wünsche sammeln und als Link teilen'}</span></span></a></section>
-    <details class="section more"><summary>Daten sichern und Kalender</summary>
+    ${moreCard(guideRow() + `<details class="more-row"><summary>${ICON_SAVE}<span class="grow">Daten sichern und Kalender</span></summary>
       <p class="hint">Alles ist nur auf diesem Gerät gespeichert. Wichtig: Löschst du die Browserdaten oder nutzt ein privates Fenster, ist alles weg. Sichere es deshalb gelegentlich – so kannst du es auch auf ein neues Handy übertragen.</p>
       <div class="row gap wrap"><button type="button" class="btn btn-ghost" data-act="ics-all">Geburtstage in Kalender übernehmen</button>
       <button type="button" class="btn btn-ghost" data-act="backup">Sicherung herunterladen</button>
-      <label class="btn btn-ghost file-btn">Sicherung einspielen<input type="file" accept="application/json,.json" data-live="restore" class="sr-only"></label></div></details>
+      <label class="btn btn-ghost file-btn">Sicherung einspielen<input type="file" accept="application/json,.json" data-live="restore" class="sr-only"></label></div></details>`)}
     <button type="button" class="btn btn-ghost section" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>Wishes als App installieren</button>`,
   };
 }
@@ -1286,7 +1290,7 @@ function route() {
 }
 function render(keepScroll) {
   const v = route();
-  $main.innerHTML = v.html + (v.noFoot ? '' : footer());
+  $main.innerHTML = v.noFoot ? v.html : '<div class="view">' + v.html + '</div>' + footer();
   document.title = v.title;
   document.querySelectorAll('.tabbar a').forEach((l) => {
     if (l.dataset.tab === v.tab) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
