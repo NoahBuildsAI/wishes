@@ -411,9 +411,10 @@ const ICON_OUT = svgI('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/>
 const ICON_TAG = svgI('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', 16);
 const ST_ICON = { idee: svgI('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'), gekauft: ICON_CHECK, verschenkt: svgI('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/>') };
 const THEME_TINT = { 'Sport & Draußen': 't-green', 'Genuss': 't-butter', 'Kreativ': 't-pink', 'Technik & Spiele': 't-blue', 'Zuhause & Wohlfühlen': 't-butter', 'Kultur & Lernen': 't-blue', '': 't-pink' };
-function giftTile(cat, status) {
+function giftTile(title, cat, status) {
   const th = themeOf(cat || '');
-  return `<span class="gtile ${THEME_TINT[th] || 't-pink'}" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="${THEME_ICON[th] || THEME_ICON['']}"/></svg>${status && status !== 'idee' ? `<span class="gbadge g-${status}">${ST_ICON[status]}</span>` : ''}</span>`;
+  const em = typeof window.giftEmoji === 'function' ? window.giftEmoji(title, cat) : '🎁';
+  return `<span class="gtile ${THEME_TINT[th] || 't-pink'}" aria-hidden="true"><span class="gemoji">${em}</span>${status && status !== 'idee' ? `<span class="gbadge g-${status}">${ST_ICON[status]}</span>` : ''}</span>`;
 }
 const addLabel = (ctx) => (forSelf(ctx) ? 'Auf meine Wunschliste' : ctx ? 'Für ' + ctx + ' merken' : 'Merken');
 const saveInner = (kind, title, ctx) => {
@@ -428,7 +429,7 @@ function ideaCard(it, ctx, opts) {
   const sub = [euro(it.price), esc(cat)].filter(Boolean).join(' · ');
   const sv = `aria-pressed="${saved}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-hobby="${esc(/^(Allrounder|Beliebt |Für )/.test(it.category) ? '' : it.category)}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}"`;
   return `<li class="idea${opts && opts.fresh ? ' fresh' : ''}" data-title="${esc(it.title)}">
-    <div class="idea-main"><button type="button" class="idea-open" data-act="idea-open" aria-expanded="false" aria-controls="${id}">${giftTile(it.category)}<span class="idea-t"><span class="idea-title">${esc(it.title)}</span><span class="idea-cat">${sub}${it.lastMinute ? ` · <span class="li-ic" title="Last Minute">${ICON_CLOCK}</span><span class="sr-only">Last Minute</span>` : ''}</span></span></button>
+    <div class="idea-main"><button type="button" class="idea-open" data-act="idea-open" aria-expanded="false" aria-controls="${id}">${giftTile(it.title, it.category)}<span class="idea-t"><span class="idea-title">${esc(it.title)}</span><span class="idea-cat">${sub}${it.lastMinute ? ` · <span class="li-ic" title="Last Minute">${ICON_CLOCK}</span><span class="sr-only">Last Minute</span>` : ''}</span></span></button>
       <button type="button" class="add-btn" data-kind="icon" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" ${sv}>${saveInner('icon', it.title, ctx)}</button></div>
     <div class="idea-more" id="${id}" hidden>
       ${it.reason ? `<p class="why">${esc(it.reason)}</p>` : ''}
@@ -1217,7 +1218,7 @@ function listRow(l, i) {
       <button type="button" class="ic-btn" data-act="li-del" data-l="${l.id}" data-i="${i.id}" aria-label="${esc(i.title)}: Löschen">${ICON_TRASH}</button>
       <span class="grow"></span><button type="button" class="btn btn-small" data-act="li-open" data-i="${i.id}">Fertig</button></div>`;
   return `<li class="li-row${o ? ' is-open' : ''}${i.status === 'verschenkt' ? ' is-given' : ''}">
-    <div class="li-head"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${sub || linkIc || loose ? `<span class="li-sub">${sub}${sub && linkIc ? ' · ' : ''}${linkIc}${loose ? '<span class="hint-dot" title="Noch kein Anlass"></span>' : ''}</span>` : ''}</span><span class="sr-only"> (${esc(sr)})</span></button></div>
+    <div class="li-head"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.title, i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${sub || linkIc || loose ? `<span class="li-sub">${sub}${sub && linkIc ? ' · ' : ''}${linkIc}${loose ? '<span class="hint-dot" title="Noch kein Anlass"></span>' : ''}</span>` : ''}</span><span class="sr-only"> (${esc(sr)})</span></button></div>
     ${o ? `<div class="li-body">
     <div class="steps" role="group" aria-label="Status">${Object.keys(STATUS).map((st, n) => `<button type="button" class="step${n === k ? ' on' : n < k ? ' past' : ''}" aria-pressed="${n === k}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${st}"><span class="step-c">${ST_ICON[st]}</span>${STATUS[st]}</button>`).join('')}</div>
     ${ed ? `<form class="li-edit" data-form="li-edit" data-l="${l.id}" data-i="${i.id}" novalidate>
@@ -1294,7 +1295,7 @@ function viewPerson(id) {
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
     ${occs.length && (loose.length || active.length) ? '<h2 class="h-small li-sec">Weitere Ideen · ohne Anlass</h2>' : ''}
     ${loose.length ? `<ul class="li-list">${loose.map((i) => listRow(l, i)).join('')}</ul>` : (active.length ? (occs.length ? '<p class="hint">Alle Ideen haben einen Anlass.</p>' : '') : `<p class="empty">${f ? 'Noch keine Idee zu ' + esc(f) + '.' : me ? 'Noch leer. Notiere oben, was du dir wünschst, dann teil die Liste.' : 'Noch leer. Tipp oben eine Idee ein oder lass dir welche vorschlagen.'}</p>`)}
-    ${fu.length ? `<section class="follow" aria-labelledby="fu-h"><h2 class="h-small" id="fu-h">Passt zu Verschenktem</h2><ul class="follow-list">${fu.map((x) => `<li class="follow-row">${giftTile(x.hobby)}<span class="grow"><strong>${esc(x.title)}</strong><span class="small muted">ca. ${euro(x.price)} · weil ${esc(x.from.title)}${givenWhen(p, x.from) ? ' (' + esc(givenWhen(p, x.from)) + ')' : ''} gut ankam</span></span><button type="button" class="add-btn" data-act="fu-add" data-l="${l.id}" data-title="${esc(x.title)}" data-price="${x.price}" data-url="${esc(x.url)}" data-hobby="${esc(x.hobby || '')}" aria-label="${esc(x.title)}: Merken">${ICON_PLUS}</button></li>`).join('')}</ul></section>` : ''}
+    ${fu.length ? `<section class="follow" aria-labelledby="fu-h"><h2 class="h-small" id="fu-h">Passt zu Verschenktem</h2><ul class="follow-list">${fu.map((x) => `<li class="follow-row">${giftTile(x.title, x.hobby)}<span class="grow"><strong>${esc(x.title)}</strong><span class="small muted">ca. ${euro(x.price)} · weil ${esc(x.from.title)}${givenWhen(p, x.from) ? ' (' + esc(givenWhen(p, x.from)) + ')' : ''} gut ankam</span></span><button type="button" class="add-btn" data-act="fu-add" data-l="${l.id}" data-title="${esc(x.title)}" data-price="${x.price}" data-url="${esc(x.url)}" data-hobby="${esc(x.hobby || '')}" aria-label="${esc(x.title)}: Merken">${ICON_PLUS}</button></li>`).join('')}</ul></section>` : ''}
     ${given.length ? `<details class="section more" ${given.some((i) => i.id === listState.open) ? 'open' : ''}><summary>${me ? 'Schon bekommen' : 'Schon verschenkt'} (${given.length})</summary><ul class="li-list">${given.map((i) => listRow(l, i)).join('')}</ul></details>` : ''}
 `,
   };
