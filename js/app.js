@@ -356,7 +356,7 @@ function savedWhere(title) {
 }
 function saveBtnLabel(title) {
   const w = savedWhere(title);
-  return w.length ? '✓ Gemerkt' + (w.length === 1 ? (w[0] === 'Allgemein' ? ' in „Allgemein“' : ' für ' + w[0]) : '') : 'Merken';
+  return w.length ? 'Gemerkt' + (w.length === 1 ? (w[0] === 'Allgemein' ? ' in „Allgemein“' : ' für ' + w[0]) : '') : 'Merken';
 }
 function refreshSaveButtons(title) {
   document.querySelectorAll('[data-act="save-idea"]').forEach((b) => {
