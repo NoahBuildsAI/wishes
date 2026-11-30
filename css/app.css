@@ -591,3 +591,48 @@ p.orow-top { cursor: default; }
 .dd-facts p { margin: 0 0 6px; }
 .chip-find { border-style: dashed; color: var(--accent); }
 .chip-find::before { content: '✨\00a0'; }
+
+/* Ratgeber-Seiten: Geschenkkarten wie im Finder (aufklappbar, „+“ übernimmt in die App) */
+.rg-ideas { margin-top: 14px; }
+.rg-idea { position: relative; }
+.rg-idea > details > summary { list-style: none; cursor: pointer; padding-right: 62px; min-height: 64px; border-radius: 18px; }
+.rg-idea > details > summary::-webkit-details-marker { display: none; }
+.rg-idea .idea-title { margin: 0; font-size: 1rem; letter-spacing: 0; }
+.rg-idea .gtile { margin-right: 4px; }
+.rg-add { position: absolute; right: 10px; top: 10px; text-decoration: none; }
+.rg-idea .idea-more { padding-top: 0; color: var(--muted); font-size: .95rem; }
+.rg-shop { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-self: start; min-height: 44px; font-weight: 700; color: var(--accent); }
+.rg-shop .ad-label { font-size: .68rem; padding: 1px 5px; }
+.ad-note .ad-label { font-size: .68rem; padding: 0 4px; }
+.rg-cta .btn { width: 100%; background: var(--butter); border-color: var(--butter); color: var(--deep); }
+.rg-cta .btn:hover { background: #f5c900; border-color: #f5c900; color: var(--deep); }
+.rg-text { margin-top: 1.5rem; }
+.rg-text h2 { font-size: 1.25rem; margin: 1.5rem 0 .5rem; }
+.rg-text p { color: var(--muted); }
+.rg-faq { margin: 0; display: grid; gap: 6px; }
+.rg-faq dt { font-weight: 700; margin-top: 8px; }
+.rg-faq dd { margin: 0; color: var(--muted); }
+.rg-more { list-style: none; margin: 0; padding: 0 0 6px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.rg-more::-webkit-scrollbar { display: none; }
+.rg-more li { flex: none; scroll-snap-align: start; }
+.rg-more a { display: block; width: 136px; min-height: 96px; padding: 10px 12px; border-radius: 16px; background: var(--soft); color: var(--text); font-weight: 700; font-size: .9rem; line-height: 1.2; text-decoration: none; }
+.rg-more a:hover { color: var(--accent); }
+.rg-more i { display: block; width: 30px; height: 30px; border-radius: 10px; margin-bottom: 8px; }
+.foot-guide { margin-bottom: 18px; }
+.foot-title { font-weight: 800; font-size: 1.1rem; margin: 0 0 10px; }
+/* Eingabe der Liste: Notieren und Ideen finden an einer Stelle */
+.i-drop { margin: -6px 0 14px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; box-shadow: 0 10px 26px rgba(10, 42, 32, .12); overflow: hidden; }
+.drop-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.drop-opt + .drop-opt { border-top: 1px solid var(--border); }
+.drop-opt:hover { background: var(--soft); }
+.drop-opt strong { display: block; line-height: 1.25; }
+.drop-opt .small { display: block; }
+.drop-k { width: 32px; height: 32px; flex: none; border-radius: 10px; display: grid; place-items: center; font-weight: 800; }
+.k-add { background: var(--accent); color: #fff; }
+.k-find { background: var(--butter); }
+.drop-sugs { list-style: none; margin: 0; padding: 4px 10px 10px; display: grid; gap: 6px; border-top: 1px solid var(--border); }
+.drop-sug { display: flex; align-items: center; gap: 10px; background: var(--soft); border-radius: 14px; padding: 6px 6px 6px 6px; }
+.drop-sug .gtile { width: 40px; height: 40px; border-radius: 11px; }
+.drop-sug .gtile svg { width: 20px; height: 20px; }
+.drop-sug strong { display: block; font-size: .92rem; line-height: 1.25; }
+.drop-sug .small { display: block; }

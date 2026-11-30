@@ -988,6 +988,41 @@ function quickNewPerson() {
   } else { quickTarget = p.id; save(); render(true); toast(isNew ? p.name + ' angelegt' : p.name + ' gewählt'); }
   const q = document.getElementById('q-new'); if (q) q.focus();
 }
+/* Eingabefeld der Liste: beim Antippen klappt darunter „Notieren“ und „Ideen finden“ auf (mit 3 Vorschlägen).
+   „Ideen finden“ folgt dem Hobby-Filter oder einem eingetippten Hobby. */
+const dropState = { key: '', sugs: [] };
+function dropSugs(l, f) {
+  const key = l.id + '|' + f;
+  if (dropState.key === key && dropState.sugs.length) return dropState.sugs.slice(0, 3);
+  const p = l.p; const have = new Set(l.ideas.map((i) => i.title.toLowerCase()));
+  const opts = p ? { name: forName(p), interests: f ? [f] : p.interests, noGos: p.noGos, budget: personBudget(p, '') || 0, gender: p.gender || '', age: E.ageGroup(personAge(p)), rel: relGroup(p.relation) }
+    : { interests: f ? [f] : [] };
+  dropState.key = key; dropState.sugs = E.suggest(Object.assign(opts, { count: 8 })).filter((it) => !have.has(it.title.toLowerCase()));
+  return dropState.sugs.slice(0, 3);
+}
+function dropHtml() {
+  const l = listOf(listState.id); if (!l) return '';
+  const inp = document.getElementById('i-new'); const q = inp ? inp.value.trim() : '';
+  const f = listState.filter; const p = l.p; const me = !!(p && p.self);
+  const hit = q.length >= 3 ? (E.searchInterests(q).direct[0] || '') : '';
+  const hob = hit || f;
+  const who = p ? forName(p) : '';
+  const href = '#/finden' + (p ? '?person=' + (me ? ME : p.id) + (hob ? '&hobby=' + encodeURIComponent(hob) : '') : hob ? '?hobby=' + encodeURIComponent(hob) : '?reset=1');
+  const findTxt = (p ? 'Ideen für ' + who : 'Ideen') + (hob ? ' · ' + hob : '') + ' finden';
+  const target = l.all ? 'Landet in Allgemein' : me ? 'Landet auf deiner Wunschliste' : 'Landet auf der Liste von ' + l.name;
+  const sugs = dropSugs(l, f);
+  return `<button type="button" class="drop-opt" data-act="drop-note"><span class="drop-k k-add" aria-hidden="true">+</span><span class="grow"><strong>${q ? '„' + esc(q) + '“ notieren' : me ? 'Eigenen Wunsch notieren' : 'Eigene Idee notieren'}</strong><span class="muted small">${esc(target + (f ? ' bei ' + f : ''))}</span></span></button>
+    <a class="drop-opt" href="${href}"><span class="drop-k k-find" aria-hidden="true">✨</span><span class="grow"><strong>${esc(findTxt)}</strong><span class="muted small">${p ? 'Passend zu Alter, Hobbys und Budget' : 'Nach Hobby, Budget und Alter'}</span></span></a>
+    ${sugs.length ? `<ul class="drop-sugs" aria-label="Vorschläge">${sugs.map((it, n) => `<li class="drop-sug">${giftTile(it.category)}<span class="grow"><strong>${esc(it.title)}</strong><span class="muted small">${it.price ? 'ca. ' + euro(it.price) : ''}</span></span><button type="button" class="ic-btn ic-s" data-act="drop-add" data-i="${n}" aria-label="${esc(it.title)} übernehmen">+</button></li>`).join('')}</ul>` : ''}`;
+}
+function dropOpen(on) {
+  const d = document.getElementById('i-drop'); if (!d) return;
+  if (on) { d.innerHTML = dropHtml(); d.hidden = false; } else d.hidden = true;
+}
+document.addEventListener('focusin', (e) => { if (e.target.id === 'i-new') dropOpen(true); });
+document.addEventListener('input', (e) => { if (e.target.id === 'i-new') dropOpen(true); });
+document.addEventListener('click', (e) => { const d = document.getElementById('i-drop'); if (d && !d.hidden && !e.target.closest('#i-drop, form[data-form="idea"]')) dropOpen(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dropOpen(false); });
 /* Reihenfolge der Listen auf „Meine Menschen“: Standard = Allgemein, dann alle nach nächstem Geburtstag (auch die eigene).
    Frei änderbar per langem Drücken oder „Reihenfolge ändern“, gespeichert in data.order */
 let sortMode = false;
@@ -1290,7 +1325,8 @@ function viewPerson(id) {
         </div>` : ''}
       </div></details>` : ''}</div>
     <form data-form="idea" data-l="${l.id}" class="quick"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="${l.all ? 'Idee notieren …' : me ? 'Wunsch notieren …' : 'Idee für ' + esc(l.name) + (f ? ' (' + esc(f) + ')' : '') + ' …'}" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>
-    <div class="chips hob-filter" role="group" aria-label="Nach Hobby filtern">${hobbies.length >= 2 || f ? `<button type="button" class="chip chip-s" aria-pressed="${!f}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${f === h}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}<span class="chip-n">${l.ideas.filter((i) => i.hobby === h).length}</span></button>`).join('')}` : ''}<a class="chip chip-s chip-find" href="${findHref('')}" aria-label="${esc(l.all ? 'Ideen finden' : (f ? f + '-Ideen für ' : 'Ideen für ') + who + ' finden')}">Ideen finden</a></div>
+    <div class="i-drop" id="i-drop" hidden></div>
+    ${hobbies.length >= 2 || f ? `<div class="chips hob-filter" role="group" aria-label="Nach Hobby filtern"><button type="button" class="chip chip-s" aria-pressed="${!f}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${f === h}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}<span class="chip-n">${l.ideas.filter((i) => i.hobby === h).length}</span></button>`).join('')}</div>` : ''}
     ${occs.length ? `<div class="occs">${occs.map((x) => occCard(l, x, active.filter((i) => i.occ === x.o.id), loose, findHref)).join('')}</div>` : ''}
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
     ${occs.length && (loose.length || active.length) ? '<h2 class="h-small li-sec">Weitere Ideen · ohne Anlass</h2>' : ''}
@@ -1373,6 +1409,7 @@ function route() {
   const [a, b, c] = seg;
   if (!a) return viewHome();
   if (a === 'finden') return viewFinder(q);
+  if (a === 'merken') return viewMerken(q);
   if (a === 'wichteln' && !b) return viewWichtelList();
   if (a === 'wichteln' && b === 'neu') return viewWichtelNew('');
   if (a === 'wichteln' && c === 'bearbeiten') return viewWichtelNew(b);
@@ -1389,6 +1426,24 @@ function route() {
   if (a === 'menschen') return viewPerson(b);
   if (a === 'hilfe') return viewHelp();
   return viewNotFound();
+}
+/* Idee von einer Ratgeber-Seite übernehmen: #/merken?t=Titel&p=Preis&u=Link&h=Hobby → Start, dann „merken für …“ */
+function viewMerken(q) {
+  const idea = { title: String(q.t || '').trim().slice(0, 120), price: String(q.p || '').replace(/[^\d.,]/g, ''), url: isAffiliate(q.u) ? q.u : '', hobby: q.h || '' };
+  history.replaceState(null, '', '#/');
+  const v = viewHome(); const after = v.after;
+  v.after = () => {
+    if (after) after();
+    if (!idea.title) return;
+    if (savedWhere(idea.title).length) { toast('„' + idea.title + '“ ist schon gemerkt'); return; }
+    if (!data.people.length) {
+      const sv = newIdea({ id: uid('s'), title: idea.title, price: idea.price, url: idea.url, hobby: idea.hobby }); data.saved.unshift(sv); save(); render(true);
+      toast('In „Allgemein“ gemerkt', { label: 'Person zuordnen', fn: () => { if (data.saved.includes(sv)) saveIdeaSheet(Object.assign({}, sv, { savedId: sv.id }), ''); } });
+      return;
+    }
+    saveIdeaSheet(idea, '');
+  };
+  return v;
 }
 function render(keepScroll) {
   const v = route();
@@ -1866,6 +1921,14 @@ const actions = {
   },
   'li-share': (t) => { const d = t.closest('details.dd'); if (d) d.open = false; shareSheet(t.dataset.l); },
   'sort-start': () => setSort(true),
+  'drop-note': () => { const f = document.querySelector('form[data-form="idea"]'); if (f) forms.idea(f); },
+  'drop-add': (t) => {
+    const l = listOf(listState.id); if (!l) return;
+    const it = (dropState.sugs || [])[Number(t.dataset.i)]; if (!it) return;
+    const i = newIdea({ title: it.title, price: it.price || '', url: it.url || '', hobby: listState.filter || (E.ALL_INTERESTS.includes(it.category) ? it.category : '') });
+    l.ideas.unshift(i); dropState.sugs.splice(Number(t.dataset.i), 1); save(); dropOpen(false); render(true);
+    toast('„' + it.title + '“ ' + (l.p && l.p.self ? 'auf deiner Wunschliste' : l.all ? 'in Allgemein' : 'auf der Liste von ' + l.name), () => { l.ideas.splice(l.ideas.indexOf(i), 1); save(); render(true); });
+  },
   'sort-done': () => setSort(false),
   'sort-move': (t) => {
     const ids = homeLists().map((x) => x.id); const i = ids.indexOf(t.dataset.id); const j = i + Number(t.dataset.d);
@@ -2045,6 +2108,7 @@ const forms = {
     if (save()) { clearTimeout(draftTimer); clearDraft(); location.hash = '#/menschen/' + p.id; toast('Gespeichert'); }
   },
   idea: (f) => {
+    dropOpen(false);
     const title = f.title.value.trim(); if (!title) { f.title.focus(); return; }
     const l = listOf(f.dataset.l); if (!l) return;
     l.ideas.unshift(newIdea({ title, hobby: listState.filter || '' })); listState.open = '';
