@@ -10,7 +10,7 @@ import { SEO } from './ratgeber-texte.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, sessionStorage: { getItem: () => '' } };
 vm.createContext(ctx);
-for (const f of ['js/config.js', 'js/db.js', 'js/db-hobbys.js', 'js/engine.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
+for (const f of ['js/config.js', 'js/db.js', 'js/db-hobbys.js', 'js/engine.js', 'js/emoji.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
 const E = ctx.window.GiftEngine;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -242,7 +242,7 @@ function hubPage(h) {
       ? `<a class="rg-shop" href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${esc(E.localLabel(l.shop))} ${OUT}<span class="sr-only"> (öffnet neues Fenster)</span></a>`
       : `<a class="rg-shop" href="${esc(l.url)}" target="_blank" rel="sponsored noopener">Bei ${esc(l.shop)} ansehen ${OUT}<span class="ad-label">Anzeige</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`;
     return `<li class="idea rg-idea">
-  <details${i === 0 ? ' open' : ''}><summary class="idea-main"><span class="gtile ${THEME_TINT[th] || 't-pink'}" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="${THEME_ICON[th] || THEME_ICON['']}"/></svg></span><span class="idea-t"><h2 class="idea-title">${esc(it.title)}</h2><span class="idea-cat">ca. ${it.price} €${it.experience ? ' · Erlebnis' : ''}</span></span></summary>
+  <details${i === 0 ? ' open' : ''}><summary class="idea-main"><span class="gtile ${THEME_TINT[th] || 't-pink'}" aria-hidden="true"><span class="gemoji">${ctx.window.giftEmoji(it.title, hob)}</span></span><span class="idea-t"><h2 class="idea-title">${esc(it.title)}</h2><span class="idea-cat">ca. ${it.price} €${it.experience ? ' · Erlebnis' : ''}</span></span></summary>
   <div class="idea-more"><p>${esc(it.why)}${it.experience ? ' Gutschein zum Ausdrucken, klappt auch kurzfristig.' : ''}</p>${shop}</div></details>
   <a class="add-btn rg-add" href="${esc(add)}" aria-label="„${esc(it.title)}“ in Wishes merken">${PLUS}</a>
 </li>`;
