@@ -801,65 +801,85 @@ function viewFinder(q) {
 }
 
 /* ---------- Wichteln ---------- */
+const sentCount = (g) => g.people.filter((n) => (g.sent || {})[n]).length;
+const ICON_SEND = svgI('<path d="M4 12l16-8-6 16-3-7z"/><path d="M11 13l9-9"/>');
+const ICON_SHUFFLE = svgI('<path d="M3 7h3c5 0 7 10 12 10h3"/><path d="M3 17h3c1.6 0 2.9-1 4-2.4"/><path d="M14 9.4C15.1 8 16.4 7 18 7h3"/><path d="M19 4l3 3-3 3"/><path d="M19 14l3 3-3 3"/>');
+const ICON_COPY = svgI('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>');
+const moreLink = (href, icon, label, sub) => `<a class="more-link" href="${href}">${icon}<span class="grow">${esc(label)}${sub ? `<span class="muted small">${esc(sub)}</span>` : ''}</span></a>`;
+const wichtelGuide = () => `<details class="more-row"><summary>${ICON_BOOK}<span class="grow">Ideen bis 10 oder 20 €</span></summary>
+  <ul class="foot-links">${HUBS.filter(([s]) => s.startsWith('wichtel')).map(([s, t]) => `<li><a href="geschenke/${s}.html">${esc(t)}</a></li>`).join('')}</ul></details>`;
+const wichtelHow = (open) => `<details class="more-row"${open ? ' open' : ''}><summary>${ICON_SHUFFLE}<span class="grow">So geht’s</span></summary>
+  <ol class="w-steps"><li><strong>Namen eintragen</strong>, Budget und Datum festlegen. Paare können sich ausschließen.</li>
+  <li><strong>Auslosen.</strong> Du siehst selbst nicht, wer wen hat.</li>
+  <li><strong>Links verschicken</strong>, z. B. per WhatsApp. Jede Person deckt ihren Wichtel selbst auf und bekommt Ideen im Budget.</li></ol>
+  <p class="hint">Kein Konto, keine E-Mail-Adressen. Deinen eigenen Wunschzettel findest du unter <a href="#/menschen">Meine Menschen</a>.</p></details>`;
 function viewWichtelList() {
+  const parts = participations();
+  const hasDraft = !!readDrafts()['#/wichteln/neu'];
+  const empty = !data.groups.length && !parts.length && !hasDraft;
   return {
     title: 'Wichteln online auslosen – Wishes',
     tab: 'wichteln',
     html: `<h1>Wichteln</h1>
-    <p class="lead">Online auslosen, jede Person bekommt ihren eigenen Link.</p>
-    ${readDrafts()['#/wichteln/neu'] ? '<div class="card soft section-s"><p>Du hast eine angefangene Wichtelrunde.</p><div class="two-btns"><a class="btn btn-small" href="#/wichteln/neu">Entwurf fortsetzen</a><button type="button" class="btn btn-ghost btn-small" data-act="draft-new">Neu beginnen</button></div></div>' : `<a class="btn wide" href="#/wichteln/neu">Neue Wichtelrunde starten</a>`}
-    ${data.groups.length ? `<section class="section"><h2>Deine Runden</h2><ul class="list">${data.groups.slice().reverse().map((g) => {
-      const sent = Object.values(g.sent || {}).filter(Boolean).length;
-      return `<li><a class="list-row" href="#/wichteln/${g.id}"><span class="swatch" aria-hidden="true"></span><span class="grow"><strong>${esc(g.name)}</strong><span class="muted small">${g.people.length} Personen${g.date ? ' · ' + esc(fmtDate(g.date)) : ''}</span></span><span class="pill">${sent}/${g.people.length} Links verschickt</span></a></li>`;
+    <form data-form="w-quick" class="quick"><label class="sr-only" for="wq-name">Neue Runde</label><input id="wq-name" class="input" name="title" placeholder="Neue Runde, z. B. Familie …" autocomplete="off" enterkeyhint="go"><button type="submit" class="btn quick-btn" aria-label="Neue Wichtelrunde anlegen">+</button></form>
+    ${empty ? `<p class="lead w-lead">Namen eintragen, auslosen, jeder Person ihren Link schicken. Ohne Anmeldung.</p>` : ''}
+    ${hasDraft ? `<ul class="list section-s"><li class="list-row w-draft"><a class="grow w-draft-a" href="#/wichteln/neu"><span class="avatar" aria-hidden="true">${ICON_EDIT}</span><span class="grow"><strong>Angefangene Runde</strong><span class="muted small">Weitermachen, wo du warst</span></span></a><button type="button" class="ic-btn ic-s" data-act="draft-new" aria-label="Angefangene Runde verwerfen" title="Verwerfen">✕</button></li></ul>` : ''}
+    ${parts.length ? `<section class="section-s" aria-labelledby="wp-h"><h2 class="h-small" id="wp-h">Hier machst du mit</h2><ul class="list">${parts.map((r) => {
+      const st = partStale(r); const n = daysUntilDate(r.d);
+      return `<li><a class="list-row" href="#/w/${r.p}">${n != null && n >= 0 && !st ? countBlock({ days: n }) : '<span class="avatar av-gift" aria-hidden="true"></span>'}<span class="grow">${st ? `<strong>Dein Wichtel in „${esc(r.g)}“</strong><span class="muted small"><span class="hint-dot" aria-hidden="true"></span> Neu ausgelost – frag nach deinem neuen Link</span>` : `<strong>Du beschenkst ${esc(r.t)}</strong><span class="muted small">${esc(r.g)}${r.b ? ' · bis ' + euro(r.b) : ''}</span>`}</span></a></li>`;
     }).join('')}</ul></section>` : ''}
-    ${participations().length ? `<section class="section"><h2>Hier machst du mit</h2><ul class="list">${participations().map((r) => `<li><a class="list-row" href="#/w/${r.p}"><span class="swatch sw-checks" aria-hidden="true"></span><span class="grow">${partStale(r) ? `<strong>Dein Wichtel in „${esc(r.g)}“ – veraltet</strong><span class="small warn-text">Die Runde wurde neu ausgelost – öffne deinen neuen Link.</span>` : `<strong>Du beschenkst ${esc(r.t)}</strong><span class="muted small">${esc(r.g)}${r.d ? ' · ' + esc(fmtDate(r.d)) : ''}${r.b ? ' · bis ' + euro(r.b) : ''}</span>`}</span><span class="pill">${partStale(r) ? 'veraltet' : 'Ideen'}</span></a></li>`).join('')}</ul></section>` : ''}
-    <details class="section more"><summary>So geht Wichteln mit Wishes</summary><ol class="steps">
-      <li><strong>Namen eintragen</strong>, Budget und Datum festlegen.</li>
-      <li><strong>Auslosen</strong> – auf Wunsch ziehen sich Paare nicht gegenseitig.</li>
-      <li><strong>Links verschicken</strong>, z. B. per WhatsApp. Jede Person deckt ihren Wichtel selbst auf und bekommt passende Geschenkideen.</li></ol></details>
-    <p class="hint section">Deinen eigenen Wunschzettel findest du unter <a href="#/menschen">Meine Menschen</a>.</p>`,
+    ${data.groups.length ? `<section class="section-s" aria-labelledby="wg-h"><h2 class="h-small" id="wg-h">Deine Runden</h2><ul class="list">${data.groups.slice().reverse().map((g) => {
+      const s = sentCount(g); const n = daysUntilDate(g.date); const all = s === g.people.length;
+      return `<li><a class="list-row" href="#/wichteln/${g.id}">${n != null && n >= 0 ? countBlock({ days: n }) : '<span class="avatar av-gift" aria-hidden="true"></span>'}<span class="grow"><strong>${esc(g.name)}</strong><span class="muted small">${all ? '✓ Alle ' + g.people.length + ' Links verschickt' : `<span class="hint-dot" aria-hidden="true"></span> ${s} von ${g.people.length} Links verschickt`}</span></span></a></li>`;
+    }).join('')}</ul></section>` : ''}
+    ${moreCard(wichtelHow(empty) + wichtelGuide())}`,
   };
 }
 function nameRow(i, v) {
-  return `<li class="row gap name-row"><label class="sr-only" for="wn-${i}">Name ${i + 1}</label>
-    <input id="wn-${i}" class="input" name="pname" value="${esc(v)}" placeholder="Name ${i + 1}" autocomplete="off" enterkeyhint="next" data-live="w-names">
-    <button type="button" class="icon-btn" data-act="w-remove" aria-label="Name ${i + 1} entfernen">✕</button></li>`;
+  return `<li class="name-row list-row"><span class="avatar" aria-hidden="true">${v.trim() ? initial(v) : '?'}</span><label class="sr-only" for="wn-${i}">Name ${i + 1}</label>
+    <input id="wn-${i}" class="input name-in" name="pname" value="${esc(v)}" placeholder="Name" autocomplete="off" enterkeyhint="next" data-live="w-names">
+    <button type="button" class="ic-btn ic-s ic-x" data-act="w-remove" aria-label="${v.trim() ? esc(v.trim()) : 'Name ' + (i + 1)} entfernen">✕</button></li>`;
 }
 function exclRow(i, pair, names) {
   const opts = (sel, skip) => '<option value="">wählen</option>' + names.filter((n) => !skip || n !== skip).map((n) => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
-  return `<li class="row gap excl-row"><label class="sr-only" for="wx-a-${i}">Erste Person</label><select id="wx-a-${i}" class="input" name="xa" aria-label="${i + 1}. Ausschluss, erste Person">${opts(pair[0])}</select>
-    <span aria-hidden="true">⇄</span><label class="sr-only" for="wx-b-${i}">Zweite Person</label><select id="wx-b-${i}" class="input" name="xb" aria-label="${i + 1}. Ausschluss, zweite Person">${opts(pair[1], pair[0])}</select>
-    <button type="button" class="icon-btn" data-act="w-excl-remove" aria-label="${pair[0] && pair[1] ? 'Ausschluss ' + esc(pair[0]) + ' und ' + esc(pair[1]) + ' entfernen' : (i + 1) + '. Ausschluss entfernen'}">✕</button></li>`;
+  return `<li class="row gap excl-row"><label class="sr-only" for="wx-a-${i}">Erste Person</label><select id="wx-a-${i}" class="input" name="xa" aria-label="${i + 1}. Paar, erste Person">${opts(pair[0])}</select>
+    <span aria-hidden="true">⇄</span><label class="sr-only" for="wx-b-${i}">Zweite Person</label><select id="wx-b-${i}" class="input" name="xb" aria-label="${i + 1}. Paar, zweite Person">${opts(pair[1], pair[0])}</select>
+    <button type="button" class="ic-btn ic-s ic-x" data-act="w-excl-remove" aria-label="${pair[0] && pair[1] ? 'Paar ' + esc(pair[0]) + ' und ' + esc(pair[1]) + ' entfernen' : (i + 1) + '. Paar entfernen'}">✕</button></li>`;
 }
-function viewWichtelNew(editId) {
+function nameCount() {
+  const n = readNames().filter((x) => x.trim()).length;
+  const el = document.getElementById('w-count'); if (el) el.textContent = n ? n + ' dabei' + (n < 3 ? ' · mindestens 3' : '') : 'mindestens 3, du selbst eingeschlossen';
+}
+function viewWichtelNew(editId, q) {
   const d = new Date(); const xmas = d.getFullYear() + '-12-24';
   const g = editId ? group(editId) : null;
   if (editId && !g) return viewNotFound('Diese Wichtelrunde gibt es auf diesem Gerät nicht (mehr).');
-  draft = { wNames: g ? g.people.slice() : ['', '', ''], wExcl: g ? (g.excl || []).map((x) => x.slice()) : [], wEdit: g ? g.id : '' };
+  const meName = selfP() && selfP().name ? selfP().name : '';
+  draft = { wNames: g ? g.people.slice() : (meName ? [meName] : []), wExcl: g ? (g.excl || []).map((x) => x.slice()) : [], wEdit: g ? g.id : '' };
   const dateVal = g ? g.date : (d.getMonth() === 11 && d.getDate() > 24 ? '' : xmas);
+  const presetName = g ? g.name : String((q && q.name) || '').slice(0, 60);
   return {
     title: (g ? g.name + ' bearbeiten' : 'Neue Wichtelrunde') + ' – Wishes',
     tab: 'wichteln',
-    after: () => refreshExcl(),
-    html: `<p class="crumb">${g ? `<a href="#/wichteln/${g.id}">← Zurück zur Runde</a>` : '<a href="#/wichteln">← Wichteln</a>'}</p><h1>${g ? esc(g.name) + ' bearbeiten' : 'Neue Wichtelrunde'}</h1>
-    ${g ? '<p class="hint">Nach dem Speichern wird neu ausgelost. Bereits verschickte Links zeigen dann weiter die alte Auslosung – du schickst danach allen den neuen Link.</p>' : ''}
+    after: () => { refreshExcl(); nameCount(); },
+    html: `<div class="li-head"><a class="ic-back" href="${g ? '#/wichteln/' + g.id : '#/wichteln'}" aria-label="Zurück">←</a><span class="avatar av-gift" aria-hidden="true"></span><div class="grow"><h1>${g ? esc(g.name) : presetName ? esc(presetName) : 'Neue Runde'}</h1><p class="muted small li-sub">${g ? 'Bearbeiten' : presetName ? 'Neue Wichtelrunde' : 'Wichteln'}</p></div></div>
+    ${g && sentCount(g) ? `<p class="card warn w-note">Nach dem Speichern wird neu ausgelost. Schick danach allen den neuen Link.</p>` : ''}
     <form data-form="wichtel" novalidate>
       <div id="w-errors"></div>
-      <div class="field"><label for="w-name">Name der Runde <span class="opt">(optional)</span></label><input id="w-name" class="input" name="gname" value="${esc(g ? g.name : '')}" placeholder="z. B. Familienwichteln ${d.getFullYear()}" autocomplete="off"></div>
-      <div class="row gap wrap">
-        <div class="field grow"><label for="w-date">Wann wird beschert? <span class="opt">(optional)</span></label><input id="w-date" type="date" class="input" name="gdate" min="${localIso()}" value="${esc(dateVal)}"></div>
-        <div class="field grow"><label for="w-budget">Budget pro Geschenk <span class="opt">(optional)</span></label><div class="input-unit"><input id="w-budget" type="number" inputmode="numeric" min="1" step="1" class="input" name="gbudget" value="${esc(g ? g.budget : 20)}"><span>€</span></div></div>
-      </div>
-      <fieldset class="field"><legend>Wer macht mit?</legend><p class="hint">Mindestens 3, dich selbst eingeschlossen.</p>
+      <fieldset class="field w-who"><legend>Wer macht mit? <span class="opt" id="w-count"></span></legend>
+        <div class="quick w-add"><label class="sr-only" for="w-new">Name hinzufügen</label><input id="w-new" class="input" placeholder="Name eintragen …" autocomplete="off" enterkeyhint="done" data-enter="w-new" data-live="w-new"><button type="button" class="btn quick-btn" data-act="w-add" aria-label="Name hinzufügen">+</button></div>
         <ol class="name-list" id="w-names">${draft.wNames.map((v, i) => nameRow(i, v)).join('')}</ol>
-
-        <button type="button" class="btn btn-ghost" data-act="w-add">+ Weitere Person</button></fieldset>
-      <details class="field" ${draft.wExcl.length ? 'open' : ''}><summary>Paare ausschließen <span class="opt" id="excl-count">${draft.wExcl.length ? '(' + draft.wExcl.length + ')' : '(optional)'}</span></summary>
-        <p class="hint">Diese Personen ziehen sich nicht gegenseitig – praktisch für Paare.</p>
+        <p class="hint w-paste">Tipp: Mehrere Namen auf einmal mit Komma, z. B. „Anna, Ben, Clara“.</p></fieldset>
+      <div class="w-set">
+        <div class="field"><label for="w-budget">Budget</label><div class="input-unit"><input id="w-budget" type="number" inputmode="numeric" min="1" step="1" class="input" name="gbudget" value="${esc(g ? g.budget : 20)}" placeholder="frei"><span>€</span></div></div>
+        <div class="field"><label for="w-date">Bescherung</label><input id="w-date" type="date" class="input" name="gdate" min="${localIso()}" value="${esc(dateVal)}"></div>
+      </div>
+      <div class="field"><label for="w-name">Name der Runde <span class="opt">(optional)</span></label><input id="w-name" class="input" name="gname" value="${esc(presetName)}" placeholder="Wichteln ${d.getFullYear()}" autocomplete="off"></div>
+      <div class="more-card section-s"><details class="more-row" ${draft.wExcl.length ? 'open' : ''}><summary>${svgI('<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5"/>')}<span class="grow">Paare ausschließen <span class="opt" id="excl-count">${draft.wExcl.length ? '(' + draft.wExcl.length + ')' : ''}</span></span></summary>
+        <p class="hint">Diese zwei ziehen sich nicht gegenseitig, praktisch für Paare.</p>
         <ul class="excl-list" id="w-excl"></ul>
-        <button type="button" class="btn btn-ghost" data-act="w-excl-add">+ Ausschluss hinzufügen</button></details>
-      <button type="submit" class="btn wide">${g ? 'Weiter: Prüfen und neu auslosen' : 'Weiter: Prüfen und auslosen'}</button>
-      <p class="hint">Fragen? Schau in die <a href="#/hilfe">Hilfe</a>.</p>
+        <button type="button" class="add-link" data-act="w-excl-add">+ Paar hinzufügen</button></details></div>
+      <button type="submit" class="btn wide w-go">${ICON_SHUFFLE}<span>${g ? 'Speichern und neu auslosen' : 'Auslosen'}</span></button>
     </form>`,
   };
 }
@@ -926,28 +946,36 @@ function viewWichtelGroup(id) {
   const g = group(id);
   if (!g) return viewNotFound('Diese Wichtelrunde gibt es auf diesem Gerät nicht (mehr).');
   const sent = g.sent || {};
-  const allSent = g.people.every((n) => sent[n]);
+  const s = sentCount(g); const total = g.people.length;
+  const next = g.people.find((n) => !sent[n]);
+  const days = daysUntilDate(g.date);
+  const meName = selfP() && selfP().name ? selfP().name.trim().toLowerCase() : '';
+  const sub = [g.budget ? euro(g.budget) : 'Budget frei', g.date ? (days != null && days >= 0 ? inDays(days) : new Date(g.date + 'T12:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })) : ''].filter(Boolean).join(' · ');
   return {
     title: g.name + ' – Wichteln – Wishes',
     tab: 'wichteln',
-    html: `<div class="row gap list-top"><p class="crumb grow"><a href="#/wichteln">← Wichteln</a></p><span class="head-acts"><a class="ic-btn" href="#/wichteln/${g.id}/bearbeiten" aria-label="Runde bearbeiten" title="Bearbeiten">${ICON_EDIT}</a></span></div>
-    <h1>${esc(g.name)}</h1>
-    <p class="muted">${g.people.length} Personen${g.budget ? ' · bis ' + euro(g.budget) : ''}${g.date ? ' · ' + esc(fmtDate(g.date)) + ' (' + inDays(daysUntilDate(g.date)) + ')' : ''}</p>
-    ${(g.excl || []).length ? `<p class="muted small">Ausschlüsse: ${g.excl.map(([a2, b2]) => esc(a2) + ' ⇄ ' + esc(b2)).join(', ')}</p>` : ''}
-    <div class="card success" role="status"><strong>${allSent ? '✓ Alle Links sind verschickt.' : '✓ Ausgelost!'}</strong> ${allSent ? 'Jetzt heißt es: Geschenke besorgen.' : 'Schicke jetzt jeder Person ihren persönlichen Link. Nur sie sieht, wen sie beschenkt. Hake ab, wem du ihn geschickt hast.'}</div>
-    <p class="result-summary">${Object.keys(sent).filter((n) => sent[n]).length} von ${g.people.length} Links verschickt</p>
-    <ul class="list send-list">${g.people.map((n) => `<li class="send-row">
-      <div class="row gap"><span class="avatar" aria-hidden="true">${initial(n)}</span><strong class="grow">${esc(n)}${(g.stale || []).includes(n) && !sent[n] ? '<span class="stale">⚠ hat noch einen alten Link – bitte neu senden</span>' : ''}</strong>
-        <label class="check small"><input type="checkbox" data-live="w-sent" data-g="${g.id}" data-n="${esc(n)}" ${sent[n] ? 'checked' : ''}><span>verschickt</span><span class="sr-only"> (Link an ${esc(n)})</span></label></div>
-      <div class="send-btns"><button type="button" class="btn btn-small${n === g.people.find((x) => !sent[x]) ? '' : ' btn-ghost'}" data-act="w-send" data-g="${g.id}" data-n="${esc(n)}" aria-label="${canShare() ? 'Teilen' : 'Per WhatsApp'}: Link für ${esc(n)}">${canShare() ? 'Teilen' : 'Per WhatsApp'}</button>
-      <button type="button" class="btn btn-ghost btn-small" data-act="w-copy" data-g="${g.id}" data-n="${esc(n)}" aria-label="Link kopieren für ${esc(n)}">Link kopieren</button></div></li>`).join('')}</ul>
-    <p class="hint">Machst du selbst mit? Öffne nur deinen eigenen Link – sonst ist die Überraschung weg.</p>
-    <section class="section card soft"><h2>Nachricht für eure Gruppe</h2>
-      <p id="w-groupmsg">${esc(groupMessage(g))}</p>
-      <button type="button" class="btn btn-ghost" data-act="w-copymsg" data-g="${g.id}">Text kopieren</button></section>
-    <details class="section more"><summary>Runde verwalten</summary><div class="row gap wrap">
-      <button type="button" class="btn btn-ghost" data-act="w-redraw" data-g="${g.id}">Neu auslosen</button>
-      <button type="button" class="btn btn-ghost danger-text" data-act="w-delete" data-g="${g.id}">Runde löschen</button></div></details>`,
+    html: `<div class="li-head"><a class="ic-back" href="#/wichteln" aria-label="Zurück zu Wichteln">←</a><span class="avatar av-gift" aria-hidden="true"></span><div class="grow"><h1>${esc(g.name)}</h1><p class="muted small li-sub">${esc(sub)}</p></div>
+      <details class="dd"><summary class="ic-btn" aria-label="Mehr zu ${esc(g.name)}" title="Mehr">${ICON_MORE}</summary><div class="dd-menu">
+        <a class="dd-item" href="#/wichteln/${g.id}/bearbeiten">${ICON_EDIT}<span>Bearbeiten</span></a>
+        <button type="button" class="dd-item" data-act="w-copymsg" data-g="${g.id}">${ICON_COPY}<span>Text für die Gruppe kopieren</span></button>
+        <button type="button" class="dd-item" data-act="w-redraw" data-g="${g.id}">${ICON_SHUFFLE}<span>Neu auslosen</span></button>
+        <button type="button" class="dd-item" data-act="w-delete" data-g="${g.id}">${ICON_TRASH}<span>Runde löschen</span></button>
+        ${(g.excl || []).length ? `<div class="dd-facts"><p><strong>Paare:</strong> ${g.excl.map(([a2, b2]) => esc(a2) + ' ⇄ ' + esc(b2)).join(', ')}</p></div>` : ''}
+      </div></details></div>
+    <div class="w-prog" role="status"><div class="w-bar" aria-hidden="true"><i style="width:${Math.round((s / total) * 100)}%"></i></div><p class="small"><strong>${s} von ${total}</strong> Links verschickt</p></div>
+    ${next ? `<button type="button" class="btn wide w-next" data-act="w-send" data-g="${g.id}" data-n="${esc(next)}">${ICON_SEND}<span>Link an ${esc(next)} senden</span></button>
+      ${s ? '' : '<p class="hint w-explain">Ausgelost. Jede Person bekommt ihren eigenen Link und sieht nur, wen sie beschenkt. Du siehst es nicht.</p>'}`
+      : '<p class="card soft w-done">Alle Links sind raus. Jetzt nur noch Geschenke besorgen. 🎁</p>'}
+    <ul class="list w-people">${g.people.map((n) => {
+      const st = (g.stale || []).includes(n) && !sent[n];
+      const isMe = meName && n.trim().toLowerCase() === meName;
+      return `<li class="list-row w-person${sent[n] ? ' is-sent' : ''}"><span class="avatar" aria-hidden="true">${initial(n)}</span>
+      <span class="grow"><strong>${esc(n)}${isMe ? '<span class="me-tag">ich</span>' : ''}</strong>
+        <button type="button" class="w-stat small" data-act="w-toggle" data-g="${g.id}" data-n="${esc(n)}" aria-pressed="${!!sent[n]}" aria-label="${esc(n)}: ${sent[n] ? 'Link verschickt. Antippen, um es zurückzunehmen' : 'als verschickt abhaken'}">${sent[n] ? '✓ verschickt' : `<span class="hint-dot" aria-hidden="true"></span> ${st ? 'neu senden' : 'noch offen'}`}</button></span>
+      <button type="button" class="ic-btn ic-s" data-act="w-copy" data-g="${g.id}" data-n="${esc(n)}" aria-label="Link für ${esc(n)} kopieren" title="Link kopieren">${ICON_LINK}</button>
+      <button type="button" class="ic-btn ic-s" data-act="w-send" data-g="${g.id}" data-n="${esc(n)}" aria-label="Link an ${esc(n)} senden" title="Senden">${ICON_SEND}</button></li>`;
+    }).join('')}</ul>
+    <p class="hint">${meName && g.people.some((n) => n.trim().toLowerCase() === meName) ? 'Du machst selbst mit: Öffne nur deinen eigenen Link, sonst ist die Überraschung weg.' : 'Machst du selbst mit? Öffne nur deinen eigenen Link, sonst ist die Überraschung weg.'}</p>`,
   };
 }
 const groupMessage = (g) => `🎅 Wir wichteln${g.date ? ' am ' + fmtDate(g.date) : ''}! Budget: ${g.budget ? 'bis ' + euro(g.budget) : 'frei'}. Jede:r bekommt gleich einen persönlichen Link, der verrät, wen ihr beschenkt. Tipp: Erstellt euren Wunschzettel und postet den Link hier: ${shareUrl('wunschzettel', 'wichteln')}`;
@@ -983,17 +1011,14 @@ function viewReveal(payload) {
     title: 'Dein Wichtel – Wishes', tab: 'wichteln',
     html: `${outdatedNote}<section class="reveal">${RIBBONS}<div class="reveal-card"><p class="muted">${esc(w.g || 'Wichteln')} · für ${esc(w.f)}</p>
       <p class="reveal-label">Du beschenkst</p><h1 class="reveal-name${String(w.t).length > 10 ? ' xs' : String(w.t).length > 6 ? ' sm' : ''}">${esc(w.t)}</h1><p class="muted">${meta}</p>
-      ${w.at ? `<p class="muted small">Ausgelost am ${esc(fmtDate(w.at))}. Wurde danach neu ausgelost, bekommst du einen neuen Link.</p>` : ''}</div></section>
-    <section class="section">${chipGroup('r_interests', 'Was mag ' + w.t + '?', 'Wähle aus, was du weißt – die Ideen passen sich an.')}
-      <button type="button" class="btn wide" id="r-jump" data-act="r-jump">Zu den Ideen für ${esc(w.t)} ↓</button></section>
-    <section class="section" aria-labelledby="r-h"><h2 id="r-h">Ideen für ${esc(w.t)}</h2>
+      ${w.at ? `<p class="muted small">Ausgelost am ${esc(fmtDate(w.at))}</p>` : ''}</div></section>
+    <section class="section" aria-labelledby="r-h"><h2 id="r-h">Ideen für ${esc(w.t)}${w.b ? ' bis ' + euro(w.b) : ''}</h2>
+      ${chipGroup('r_interests', 'Was mag ' + w.t + '?', 'Weißt du etwas? Dann passen die Ideen besser.')}
       <div id="r-results" aria-live="polite">${ideasList(revealState.results, w.t)}</div>
       <button type="button" class="btn btn-ghost wide" data-act="r-more" data-p="${esc(payload)}">10 weitere Ideen</button>${adNote}</section>
-    <section class="section card soft"><h2>Hat ${esc(w.t)} einen Wunschzettel?</h2><p>Frag in eurer Gruppe nach dem Link. Und schreib am besten auch deinen eigenen – dann weiß dein Wichtel, was dir gefällt.</p>
-      <a class="btn" href="#/wunschzettel?name=${encodeURIComponent(w.f)}">Meinen Wunschzettel erstellen</a></section>
-    <section class="section"><div class="row gap wrap">
-      <button type="button" class="btn btn-ghost" data-act="r-save" data-p="${esc(payload)}">${esc(w.t)} in „Meine Menschen“ speichern</button>
-      <a class="btn btn-ghost" href="#/wichteln/neu">Eigene Wichtelrunde starten</a></div></section>`,
+    ${moreCard(moreLink('#/wunschzettel?name=' + encodeURIComponent(w.f), ICON_NOTE, 'Meinen Wunschzettel schreiben', 'Damit dein Wichtel weiß, was dir gefällt') +
+      `<button type="button" class="more-link" data-act="r-save" data-p="${esc(payload)}">${ICON_PLUS}<span class="grow">${esc(w.t)} in „Meine Menschen“ speichern<span class="muted small">Ideen merken und wiederfinden</span></span></button>` +
+      moreLink('#/wichteln/neu', ICON_SHUFFLE, 'Eigene Wichtelrunde starten', ''))}`,
   };
 }
 
@@ -1443,14 +1468,14 @@ function viewPerson(id) {
 function viewHelp() {
   const mail = CFG.feedbackMail ? `<p>Fragen oder Ideen? Schreib an <a href="mailto:${esc(CFG.feedbackMail)}">${esc(CFG.feedbackMail)}</a>.</p>` : '';
   const qa = [
-    ['Wie funktioniert die Wichtel-Auslosung?', 'Du trägst alle Namen ein und tippst auf „Jetzt auslosen“. Danach schickst du jeder Person ihren eigenen Link. Wer den Link öffnet, sieht nur, wen er oder sie beschenkt – plus passende Geschenkideen. Ein Konto braucht niemand.'],
+    ['Wie funktioniert die Wichtel-Auslosung?', 'Du trägst alle Namen ein und tippst auf „Auslosen“. Danach schickst du jeder Person ihren eigenen Link. Wer den Link öffnet, sieht nur, wen er oder sie beschenkt – plus passende Geschenkideen. Ein Konto braucht niemand.'],
     ['Kann ich als Organisator:in selbst mitmachen?', 'Ja. Trag dich einfach mit ein und öffne nur deinen eigenen Link. Die Zuordnung der anderen zeigt Wishes dir nicht an.'],
     ['Wo werden meine Daten gespeichert?', 'Nur auf deinem Gerät, im Speicher deines Browsers. Wishes hat keinen Server, der deine Personen oder Ideen speichert. Wichtel- und Wunschzettel-Links enthalten die nötigen Angaben selbst.'],
     ['Warum steht an manchen Links „Anzeige“?', 'Das sind Partner-Links zu Shops. Kaufst du dort, erhält Wishes eine kleine Provision. Der Preis für dich bleibt gleich. So bleibt Wishes kostenlos.'],
     ['Woher kommen die Geschenkideen?', 'Aus einer handverlesenen Sammlung mit über 300 Ideen, sortiert nach Interessen, Preis und No-Gos. Die Auswahl ist regelbasiert, keine künstliche Intelligenz.'],
     ['Wie bekomme ich meine Daten auf ein neues Handy?', 'Unter „Menschen“ → „Sicherung herunterladen“. Die Datei öffnest du auf dem neuen Gerät über „Sicherung einspielen“.'],
     ['Kann ich meinen Wunschzettel später ändern?', 'Ja. Öffne „Meine Wunschliste“ (unter Meine Menschen), ändere deine Wünsche und tippe auf „Teilen“. Da der Link die Wünsche selbst enthält, bekommst du dabei einen neuen Link – schick ihn einfach noch einmal in die Gruppe. Jeder Wunschzettel zeigt, von wann er ist.'],
-    ['Was passiert mit alten Wichtel-Links nach dem Neu-Auslosen?', 'Jeder Link enthält die Person, die beschenkt wird. Alte Links lassen sich weiter öffnen, zeigen aber die alte Auslosung (mit ihrem Datum). Lost du neu aus oder änderst die Teilnehmer, ändert sich die Zuordnung – deshalb braucht jede Person dann ihren neuen Link. Wishes warnt dich vorher.'],
+    ['Was passiert mit alten Wichtel-Links nach dem Neu-Auslosen?', 'Jeder Link enthält die Person, die beschenkt wird. Alte Links lassen sich weiter öffnen, zeigen aber die alte Auslosung (mit ihrem Datum). Lost du neu aus oder änderst die Teilnehmer, ändert sich die Zuordnung – deshalb braucht jede Person dann ihren neuen Link. Wishes warnt dich vorher und zeigt dir, wer einen neuen Link braucht.'],
     ['Was bedeuten Idee, Gekauft und Verschenkt?', '„Idee“ ist ein Einfall, „Gekauft“ heißt, das Geschenk liegt bereit, und „Verschenkt“ verschiebt es in die Liste „Schon verschenkt“. So schenkst du nichts doppelt.'],
     ['Kann ich Wishes als App installieren?', 'Ja. Öffne das Browser-Menü und wähle „Zum Startbildschirm hinzufügen“ bzw. „App installieren“. Wishes funktioniert dann auch offline.'],
   ];
@@ -1514,7 +1539,7 @@ function route() {
   if (a === 'finden') return viewFinder(q);
   if (a === 'merken') return viewMerken(q);
   if (a === 'wichteln' && !b) return viewWichtelList();
-  if (a === 'wichteln' && b === 'neu') return viewWichtelNew('');
+  if (a === 'wichteln' && b === 'neu') return viewWichtelNew('', q);
   if (a === 'wichteln' && c === 'bearbeiten') return viewWichtelNew(b);
   if (a === 'wichteln') return viewWichtelGroup(b);
   if (a === 'w' && b) return viewReveal(b);
@@ -1715,9 +1740,10 @@ const actions = {
   'focus-field': (t) => { const el = document.getElementById(t.dataset.id); if (el) { const det = el.closest('details'); if (det) det.open = true; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); } },
   'draft-new': () => {
     const all = readDrafts(); const old = all['#/wichteln/neu']; delete all['#/wichteln/neu']; writeDrafts(all);
-    location.hash = '#/wichteln/neu';
-    toast('Neue Runde begonnen – alter Entwurf verworfen', () => { const d = readDrafts(); d['#/wichteln/neu'] = old; writeDrafts(d); render(true); });
+    render(true);
+    toast('Angefangene Runde verworfen', () => { const d = readDrafts(); d['#/wichteln/neu'] = old; writeDrafts(d); render(true); });
   },
+
   'draft-discard': () => {
     const all = readDrafts(); const key = draftRoute(); const old = all[key];
     clearDraft(); render(true);
@@ -1829,20 +1855,37 @@ const actions = {
   },
 
   /* Wichteln */
-  'w-add': () => {
-    const names = readNames(); names.push('');
+  'w-add': (t, e, raw) => {
+    const inp = document.getElementById('w-new'); if (!inp) return;
+    const parts = (typeof raw === 'string' ? raw : inp.value).split(/[\r\n,;]+/).map((x) => x.trim()).filter(Boolean);
+    if (!parts.length) { inp.focus(); return; }
+    const names = readNames().filter((n) => n.trim());
+    const have = new Set(names.map((n) => n.trim().toLowerCase()));
+    const dup = parts.filter((x) => have.has(x.toLowerCase()));
+    names.push(...parts.filter((x) => !have.has(x.toLowerCase())));
     document.getElementById('w-names').innerHTML = names.map((v, i) => nameRow(i, v)).join('');
-    document.getElementById('wn-' + (names.length - 1)).focus();
+    inp.value = ''; inp.focus(); refreshExcl(); nameCount(); scheduleDraftSave();
+    if (document.getElementById('err-w-new')) clearFieldError(inp);
+    if (names.length >= 3) { const eb = document.getElementById('w-errors'); if (eb && /mindestens 3|Noch \d/.test(eb.textContent)) eb.innerHTML = ''; }
+    if (dup.length) toast('„' + dup.join('“, „') + '“ ist schon dabei. Ergänze z. B. den Nachnamen.');
+    else if (parts.length > 1) toast(parts.length + ' Namen hinzugefügt');
   },
   'w-remove': (t) => {
     const names = readNames();
     const idx = [...document.querySelectorAll('#w-names li')].indexOf(t.closest('li'));
     const before = names.slice(); const removed = names[idx];
-    if (names.length <= 3) { names[idx] = ''; } else names.splice(idx, 1);
+    names.splice(idx, 1);
     document.getElementById('w-names').innerHTML = names.map((v, i) => nameRow(i, v)).join('');
-    refreshExcl();
-    if (removed && removed.trim()) toast('„' + removed.trim() + '“ entfernt', () => { const ul = document.getElementById('w-names'); if (!ul) return; ul.innerHTML = before.map((v, i) => nameRow(i, v)).join(''); refreshExcl(); });
-    const next = document.getElementById('wn-' + Math.min(idx, names.length - 1)); if (next) next.focus();
+    refreshExcl(); nameCount();
+    if (removed && removed.trim()) toast('„' + removed.trim() + '“ entfernt', () => { const ul = document.getElementById('w-names'); if (!ul) return; ul.innerHTML = before.map((v, i) => nameRow(i, v)).join(''); refreshExcl(); nameCount(); });
+    const next = document.getElementById('wn-' + Math.min(idx, names.length - 1)) || document.getElementById('w-new'); if (next) next.focus();
+  },
+  'w-toggle': (t) => {
+    const g = group(t.dataset.g); if (!g) return; const n = t.dataset.n;
+    const was = !!(g.sent || {})[n];
+    g.sent = Object.assign({}, g.sent, { [n]: !was }); save(); render(true);
+    const again = document.querySelector('.w-stat[data-n="' + CSS.escape(n) + '"]'); if (again) again.focus();
+    toast(was ? 'Haken für ' + n + ' entfernt' : n + ' abgehakt');
   },
   'w-excl-add': () => {
     if (readNames().map((n) => n.trim()).filter(Boolean).length < 2) { toast('Trag zuerst mindestens zwei Namen ein.'); return; }
@@ -2145,14 +2188,21 @@ function showErrors(boxId, errs, form) {
 }
 const forms = {
   share: (f) => shareGo(f),
+  'w-quick': (f) => {
+    const n = f.title.value.trim();
+    if (n) { const all = readDrafts(); delete all['#/wichteln/neu']; writeDrafts(all); }
+    location.hash = '#/wichteln/neu' + (n ? '?name=' + encodeURIComponent(n) : '');
+  },
   wichtel: (f) => {
+    const pending = document.getElementById('w-new');
+    if (pending && pending.value.trim()) { actions['w-add'](); return forms.wichtel(f); }
     const nameInputs = [...f.querySelectorAll('#w-names input')];
     const names = nameInputs.map((i) => i.value.trim());
     const errs = [];
     const multi = nameInputs.find((i) => /[,;]/.test(i.value));
     if (multi) { splitNameField(multi); return forms.wichtel(f); }
     const filled = names.filter(Boolean);
-    if (filled.length < 3) errs.push({ msg: 'Trag mindestens 3 Namen ein (oder füge eine Liste mit Kommas ein).', el: nameInputs.find((i) => !i.value.trim()) });
+    if (filled.length < 3) errs.push({ msg: filled.length ? 'Noch ' + (3 - filled.length) + ' ' + (3 - filled.length === 1 ? 'Name' : 'Namen') + ', dann kann gelost werden. Zum Wichteln braucht ihr mindestens 3.' : 'Trag mindestens 3 Namen ein, z. B. „Anna, Ben, Clara“.', el: nameInputs.find((i) => !i.value.trim()) || document.getElementById('w-new') });
     const seen = {};
     nameInputs.forEach((i) => { const k = i.value.trim().toLowerCase(); if (!k) return; if (seen[k]) errs.push({ msg: '„' + i.value.trim() + '“ steht doppelt in der Liste. Ergänze z. B. den Nachnamen.', el: i }); seen[k] = 1; });
     readExcl().forEach(([a, b], k) => {
@@ -2188,12 +2238,14 @@ const forms = {
             if (save()) { clearTimeout(draftTimer); clearDraft(); location.hash = '#/wichteln/' + g.id; }
           }
         };
-        openSheet('Alles richtig?', `<dl class="summary">
+        const sentN = editing ? Object.values(editing.sent || {}).filter(Boolean).length : 0;
+        if (!sentN) { confirmFn(); if (!editing) toast('Ausgelost! Jetzt die Links verschicken.'); return; }
+        openSheet('Neu auslosen?', `<dl class="summary">
           <dt>Runde</dt><dd>${esc(fields.name)}</dd>
           <dt>Bescherung</dt><dd>${fields.date ? esc(fmtDate(fields.date)) : 'kein Datum'}</dd>
           <dt>Budget</dt><dd>${budget ? 'bis ' + euro(budget) : 'kein Budget'}</dd>
           <dt>${filled.length} Personen</dt><dd>${filled.map(esc).join(', ')}</dd>
-          <dt>Ausschlüsse</dt><dd>${excl.length ? excl.map(([a, b]) => esc(a) + ' ⇄ ' + esc(b)).join(', ') : 'keine'}</dd></dl>
+          <dt>Paare</dt><dd>${excl.length ? excl.map(([a, b]) => esc(a) + ' ⇄ ' + esc(b)).join(', ') : 'keine'}</dd></dl>
           ${editing ? `<p class="card warn">Beim Speichern wird neu ausgelost.${Object.values(editing.sent || {}).some(Boolean) ? ' <strong>' + (Object.values(editing.sent).filter(Boolean).length === 1 ? 'Der bereits verschickte Link zeigt' : 'Die ' + Object.values(editing.sent).filter(Boolean).length + ' bereits verschickten Links zeigen') + ' dann weiter die alte Auslosung</strong> – schick danach allen den neuen Link.' : ''}</p>` : ''}
           <div class="row gap wrap"><button type="button" class="btn" data-act="confirm-yes">${editing ? 'Jetzt neu auslosen' : 'Jetzt auslosen'}</button><button type="button" class="btn btn-ghost" data-act="close-sheet">Zurück zum Bearbeiten</button></div>`);
         return;
@@ -2310,6 +2362,7 @@ document.addEventListener('keydown', (e) => {
   if (t && t.dataset.enter === 'pick-add') { e.preventDefault(); pickAdd(); return; }
   if (t && t.dataset.enter === 'hob-enter') { e.preventDefault(); const f = document.querySelector('#hob-sugg [data-act="hob-pick"]'); if (t.value.trim()) hobAddValue(t.dataset.w, f ? f.dataset.v : t.value); return; }
   if (t && t.dataset.enter === 'q-np') { e.preventDefault(); quickNewPerson(); return; }
+  if (t && t.dataset.enter === 'w-new') { e.preventDefault(); if (t.value.trim()) actions['w-add'](); else { const go = document.querySelector('.w-go'); if (go) go.focus(); } return; }
   if (t && t.dataset.enter === 'pick-url') { e.preventDefault(); const b = document.querySelector('[data-act="li-pick-save"]'); if (b) actions['li-pick-save'](b); return; }
   /* Im Wichtel-Formular und im Wunschzettel löst Enter nie das Absenden aus: zum nächsten Feld springen */
   const wf = e.target.closest('form[data-form="wichtel"], form[data-form="wish"], form[data-form="person"]');
@@ -2339,6 +2392,11 @@ document.addEventListener('keydown', (e) => {
 /* Mehrere Namen auf einmal einfügen (getrennt durch Zeilen, Kommas oder Semikolons) */
 document.addEventListener('paste', (e) => {
   const t = e.target;
+  if (t && t.id === 'w-new') {
+    const txt0 = (e.clipboardData || window.clipboardData).getData('text');
+    if (txt0.split(/[\r\n,;]+/).filter((x) => x.trim()).length < 2) return;
+    e.preventDefault(); actions['w-add'](null, null, txt0); return;
+  }
   if (!t || t.name !== 'pname') return;
   const txt = (e.clipboardData || window.clipboardData).getData('text');
   const parts = txt.split(/[\r\n,;]+/).map((x) => x.trim()).filter(Boolean);
@@ -2346,7 +2404,7 @@ document.addEventListener('paste', (e) => {
   e.preventDefault();
   const names = readNames(); const i = [...document.querySelectorAll('#w-names input')].indexOf(t);
   names.splice(i, 1, ...parts);
-  const clean = names.filter((n, k) => n.trim() || k < 3);
+  const clean = names.filter((n) => n.trim());
   document.getElementById('w-names').innerHTML = clean.map((v, k) => nameRow(k, v)).join('');
   refreshExcl();
   toast(parts.length + ' Namen eingefügt');
@@ -2387,6 +2445,8 @@ document.addEventListener('input', (e) => {
     }, 250);
   }
   if (k === 'f-last') { finder.lastMinute = t.checked; updateFinder(false); }
+  if (k === 'w-new' && /[,;\n]/.test(t.value)) { const done = t.value.split(/[\r\n,;]+/); if (done.slice(0, -1).some((x) => x.trim())) { const rest = done.pop(); t.value = done.join(','); actions['w-add'](); t.value = rest.trimStart(); } return; }
+  if (k === 'w-names') { const av = t.closest('li') && t.closest('li').querySelector('.avatar'); if (av) av.textContent = t.value.trim() ? t.value.trim().charAt(0).toUpperCase() : '?'; nameCount(); }
   if (k === 'w-names' && /[,;]/.test(t.value)) {
     const done = t.value.split(/[\r\n,;]+/).map((x) => x.trim()).filter(Boolean);
     if (done.length >= 2) { splitNameField(t); return; }
