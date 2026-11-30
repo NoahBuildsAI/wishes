@@ -547,3 +547,34 @@ p.orow-top { cursor: default; }
 .occ-bar.over i { background: #e0b100; }
 .follow { background: var(--soft); }
 .occ-b .gbadge { border-color: var(--surface); }
+
+/* Meine Menschen: eigene Liste in der Reihe, Reihenfolge änderbar */
+.me-tag { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: .72rem; font-weight: 700; color: var(--muted); vertical-align: 2px; }
+.pill-lite { background: var(--surface); border: 1.5px solid var(--border); }
+#home-lists a.list-row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.sort-tip { margin: -4px 0 0; text-align: center; }
+.sort-link { background: none; border: 0; min-height: 44px; padding: 6px 10px; font: 600 .875rem var(--font); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sort-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.sort-row { gap: 10px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.sort-row.dragging { background: var(--accent-soft); box-shadow: 0 6px 18px rgba(10, 42, 32, .18); cursor: grabbing; position: relative; z-index: 2; }
+.sort-handle { font-size: 1.3rem; color: var(--line); width: 18px; text-align: center; flex: none; }
+.ic-s { width: 40px; height: 40px; font: 700 1rem var(--font); }
+.ic-s:disabled { opacity: .35; cursor: default; }
+
+/* Kopf der Liste: eine Zeile, Nebenaktionen im „⋯“ */
+.li-head { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; }
+.li-head h1 { margin: 0; font-size: clamp(1.4rem, 6vw, 1.8rem); line-height: 1.1; overflow-wrap: anywhere; }
+.li-head .grow { min-width: 0; }
+.li-sub { margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ic-back { flex: none; width: 36px; height: 44px; display: grid; place-items: center; margin-left: -6px; font: 800 1.4rem var(--font); color: var(--accent); text-decoration: none; }
+.dd { position: relative; flex: none; }
+.dd > summary { list-style: none; }
+.dd > summary::-webkit-details-marker { display: none; }
+.dd-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: min(290px, calc(100vw - 40px)); background: var(--surface); border-radius: 16px; box-shadow: 0 10px 30px rgba(10, 42, 32, .2); padding: 6px; }
+.dd-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--text); font: 600 .95rem var(--font); text-align: left; text-decoration: none; cursor: pointer; }
+.dd-item:hover { background: var(--soft); }
+.dd-item svg { color: var(--accent); flex: none; }
+.dd-facts { border-top: 1px solid var(--border); margin-top: 4px; padding: 8px 10px 4px; font-size: .9rem; }
+.dd-facts p { margin: 0 0 6px; }
+.chip-find { border-style: dashed; color: var(--accent); }
+.chip-find::before { content: '✨\00a0'; }

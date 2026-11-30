@@ -79,7 +79,7 @@ function selfFromWish(w) {
 function normalize(d) {
   const people = arr(d.people).map(normPerson);
   if (d.wish && d.wish.n && !people.some((p) => p.self)) people.push(selfFromWish(d.wish));
-  return { people, groups: arr(d.groups), wish: d.wish || null, saved: arr(d.saved).map((x) => Object.assign({ status: 'idee', hobby: '', note: '' }, x)), revealed: d.revealed || {}, part: d.part || {}, rint: d.rint || {}, v1Imported: !!d.v1Imported };
+  return { people, groups: arr(d.groups), wish: d.wish || null, saved: arr(d.saved).map((x) => Object.assign({ status: 'idee', hobby: '', note: '' }, x)), revealed: d.revealed || {}, part: d.part || {}, rint: d.rint || {}, order: arr(d.order).filter((x) => typeof x === 'string'), v1Imported: !!d.v1Imported };
 }
 function importV1(d) {
   try {
@@ -394,6 +394,7 @@ let ideaSeq = 0;
 /* Sucht man Ideen für die eigene Wunschliste, wird erst von der Liste aus geteilt */
 const forSelf = (ctx) => !!(ctx && finder.pid && selfP() && finder.pid === selfP().id && ctx === finder.pidName);
 const ICON_SHARE = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+const ICON_MORE = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 const ICON_EDIT = '<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 /* Geschenkkarte: Icon-Kachel (Thema des Hobbys) mit Status-Abzeichen – gleich in Finder und Listen */
 const svgI = (d, w) => `<svg aria-hidden="true" viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -528,6 +529,7 @@ function upcoming() {
 }
 const countBlock = (u) => `<span class="count${u.warn ? ' warn' : ''}" aria-hidden="true">${u.days >= 998 ? '<span>ohne</span><span>Datum</span>' : u.days === 0 ? '<b class="s">heute</b>' : `<b>${u.days}</b><span>${u.days === 1 ? 'Tag' : 'Tage'}</span>`}</span>`;
 const RIBBONS = '<span class="ribbon-v" aria-hidden="true"></span><span class="ribbon-h" aria-hidden="true"></span>';
+const cntTxt = (ideas) => { const n = ideas.filter((i) => i.status !== 'verschenkt').length; return n ? n + (n === 1 ? ' Idee' : ' Ideen') : 'Noch keine Ideen'; };
 const initial = (name) => esc((name || '?').trim().charAt(0).toUpperCase() || '?');
 const ICON_BOOK = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>';
 const ICON_SAVE = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
@@ -750,7 +752,7 @@ function viewWichtelList() {
       <li><strong>Namen eintragen</strong>, Budget und Datum festlegen.</li>
       <li><strong>Auslosen</strong> – auf Wunsch ziehen sich Paare nicht gegenseitig.</li>
       <li><strong>Links verschicken</strong>, z. B. per WhatsApp. Jede Person deckt ihren Wichtel selbst auf und bekommt passende Geschenkideen.</li></ol></details>
-    <p class="hint section">Deinen eigenen Wunschzettel findest du unter <a href="#/menschen">Meine Menschen › Für mich</a>.</p>`,
+    <p class="hint section">Deinen eigenen Wunschzettel findest du unter <a href="#/menschen">Meine Menschen</a>.</p>`,
   };
 }
 function nameRow(i, v) {
@@ -984,6 +986,67 @@ function quickNewPerson() {
   } else { quickTarget = p.id; save(); render(true); toast(isNew ? p.name + ' angelegt' : p.name + ' gewählt'); }
   const q = document.getElementById('q-new'); if (q) q.focus();
 }
+/* Reihenfolge der Listen auf „Meine Menschen“: Standard = Allgemein, dann alle nach nächstem Geburtstag (auch die eigene).
+   Frei änderbar per langem Drücken oder „Reihenfolge ändern“, gespeichert in data.order */
+let sortMode = false;
+function homeLists() {
+  const bd = (p) => (p ? (nextBirthday(p) || { days: 999 }).days : 999);
+  const items = [{ id: ALL, all: true }].concat(data.people.map((p) => ({ id: p.self ? ME : p.id, p })));
+  if (!selfP()) items.push({ id: ME, p: null });
+  const def = [items[0]].concat(items.slice(1).sort((a, b) => bd(a.p) - bd(b.p)));
+  const idx = (x) => { const i = data.order.indexOf(x.id); return i < 0 ? Infinity : i; };
+  return def.map((x, n) => ({ x, n })).sort((a, b) => (idx(a.x) - idx(b.x)) || (a.n - b.n)).map((o) => o.x);
+}
+function homeRow(x, n, total, cnt) {
+  const p = x.p; const self = x.id === ME;
+  let av; let name; let sub;
+  if (x.all) { av = '<span class="avatar av-gift" aria-hidden="true"></span>'; name = 'Allgemein'; sub = data.saved.length ? cnt(data.saved) : 'Ideen, die noch zu niemandem gehören'; }
+  else if (self) {
+    const nm = p && p.name ? p.name : '';
+    av = `<span class="avatar" aria-hidden="true">${nm ? initial(nm) : '★'}</span>`; name = esc(nm || 'Meine Wunschliste') + '<span class="me-tag">ich</span>';
+    const k = p ? p.ideas.filter((i) => i.status !== 'verschenkt').length : 0; sub = k ? k + (k === 1 ? ' Wunsch' : ' Wünsche') : 'Wünsche sammeln und teilen';
+  } else { av = `<span class="avatar" aria-hidden="true">${initial(p.name)}</span>`; name = esc(p.name); sub = esc(cnt(p.ideas)); }
+  const plain = x.all ? 'Allgemein' : self ? 'Meine Wunschliste' : p.name;
+  if (sortMode) return `<li class="list-row sort-row" data-sort-id="${esc(x.id)}"><span class="sort-handle" aria-hidden="true">⠿</span>${av}<span class="grow"><strong>${name}</strong></span><button type="button" class="ic-btn ic-s" data-act="sort-move" data-id="${esc(x.id)}" data-d="-1" aria-label="${esc(plain)} nach oben"${n === 0 ? ' disabled' : ''}>↑</button><button type="button" class="ic-btn ic-s" data-act="sort-move" data-id="${esc(x.id)}" data-d="1" aria-label="${esc(plain)} nach unten"${n === total - 1 ? ' disabled' : ''}>↓</button></li>`;
+  const nb = p ? nextBirthday(p) : null;
+  const right = nb ? `<span class="pill${self ? ' pill-lite' : ''}"><span class="sr-only">Geburtstag </span>${inDays(nb.days)}</span>` : '';
+  return `<li><a class="list-row" href="#/menschen/${esc(x.id)}" data-sort-id="${esc(x.id)}">${av}<span class="grow"><strong>${name}</strong><span class="muted small">${sub}</span></span>${right}</a></li>`;
+}
+function setSort(on) { sortMode = on; render(true); }
+function sortIds() { return [...document.querySelectorAll('#home-lists [data-sort-id]')].map((el) => el.dataset.sortId); }
+/* „⋯“-Menü schließt bei Klick daneben oder Escape */
+document.addEventListener('click', (e) => { document.querySelectorAll('details.dd[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('details.dd[open]').forEach((d) => { d.open = false; const s = d.querySelector('summary'); if (s) s.focus(); }); });
+/* Langes Drücken auf eine Liste startet das Sortieren */
+(() => {
+  let timer = null; let start = null; let fired = false;
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  document.addEventListener('pointerdown', (e) => {
+    const row = e.target.closest && e.target.closest('#home-lists a[data-sort-id]'); if (!row || sortMode) return;
+    fired = false; start = { x: e.clientX, y: e.clientY };
+    timer = setTimeout(() => { fired = true; timer = null; if (navigator.vibrate) navigator.vibrate(15); setSort(true); }, 550);
+  });
+  document.addEventListener('pointermove', (e) => { if (timer && start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) cancel(); });
+  document.addEventListener('pointerup', cancel); document.addEventListener('pointercancel', cancel);
+  document.addEventListener('click', (e) => { if (fired) { fired = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('#home-lists [data-sort-id]')) e.preventDefault(); });
+  /* Ziehen am Griff */
+  let drag = null;
+  document.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest && e.target.closest('.sort-row'); if (!h || e.target.closest('button')) return;
+    drag = h; h.classList.add('dragging'); try { h.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+    e.preventDefault();
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const rows = [...drag.parentNode.querySelectorAll('.sort-row')].filter((r) => r !== drag);
+    const below = rows.find((r) => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+    if (below) { if (drag.nextElementSibling !== below) drag.parentNode.insertBefore(drag, below); } else { const last = rows[rows.length - 1]; if (last && last.nextElementSibling !== drag) last.after(drag); }
+  });
+  const drop = () => { if (!drag) return; drag.classList.remove('dragging'); drag = null; saveOrder(sortIds()); render(true); };
+  document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);
+})();
+function saveOrder(ids) { data.order = ids; save(); }
 function viewPeople() {
   const people = others().sort((a, b) => ((nextBirthday(a) || { days: 999 }).days - (nextBirthday(b) || { days: 999 }).days));
   const me = selfP();
@@ -997,13 +1060,12 @@ function viewPeople() {
       <div class="row gap q-np" id="q-np" hidden><label class="sr-only" for="q-np-name">Name der neuen Person</label><input id="q-np-name" class="input" placeholder="Name, z. B. Frank" data-enter="q-np" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" data-act="q-np-add">Anlegen</button></div></div>
     ${(() => { const up = upcoming().filter((u) => u.days <= 60).slice(0, 3); return up.length ? `<section class="section-s upcoming" aria-labelledby="up-h"><h2 class="h-small" id="up-h">Demnächst</h2><ul class="list">${up.map((u) => `<li><a class="list-row" href="${u.href}">${countBlock(u)}<span class="grow"><strong>${esc(u.text)}</strong><span class="muted small">${esc(u.sub)}</span></span><span class="sr-only">${inDays(u.days)}</span></a></li>`).join('')}</ul></section>` : ''; })()}
     ${data.v1Imported && people.length ? '<p class="hint">Deine Daten aus der alten Wishes-Version wurden übernommen.</p>' : ''}
-    <ul class="list section">
-      <li><a class="list-row" href="#/menschen/${ALL}"><span class="avatar av-gift" aria-hidden="true"></span><span class="grow"><strong>Allgemein</strong><span class="muted small">${data.saved.length ? cnt(data.saved) : 'Ideen, die noch zu niemandem gehören'}</span></span></a></li>
-      ${people.map((p) => { const nb = nextBirthday(p); return `<li><a class="list-row" href="#/menschen/${p.id}"><span class="avatar" aria-hidden="true">${initial(p.name)}</span><span class="grow"><strong>${esc(p.name)}</strong><span class="muted small">${esc(cnt(p.ideas))}</span></span>${nb ? `<span class="pill"><span class="sr-only">Geburtstag </span>${inDays(nb.days)}</span>` : ''}</a></li>`; }).join('')}
-      <li><a class="list-row add-person" href="#/menschen/neu"><span class="avatar" aria-hidden="true">+</span><span class="grow"><strong>Person hinzufügen</strong>${people.length ? '' : '<span class="muted small">Eigene Liste, Geburtstag und Hobbys</span>'}</span></a></li>
+    <ul class="list section${sortMode ? ' sorting' : ''}" id="home-lists">
+      ${sortMode ? '<li class="sort-bar"><span class="grow muted small">Ziehen oder Pfeile nutzen</span><button type="button" class="btn btn-small" data-act="sort-done">Fertig</button></li>' : ''}
+      ${homeLists().map((x, n, all) => homeRow(x, n, all.length, cnt)).join('')}
+      ${sortMode ? '' : `<li><a class="list-row add-person" href="#/menschen/neu"><span class="avatar" aria-hidden="true">+</span><span class="grow"><strong>Person hinzufügen</strong>${people.length ? '' : '<span class="muted small">Eigene Liste, Geburtstag und Hobbys</span>'}</span></a></li>`}
     </ul>
-    <section class="section"><h2 class="h-small">Für mich</h2>
-      <a class="list-row" href="#/menschen/${ME}"><span class="avatar av-checks" aria-hidden="true">★</span><span class="grow"><strong>Meine Wunschliste</strong><span class="muted small">${me && me.ideas.length ? esc(cnt(me.ideas)) + ' · teilen mit Familie und Freunden' : 'Wünsche sammeln und als Link teilen'}</span></span></a></section>
+    ${sortMode ? '' : '<p class="sort-tip"><button type="button" class="sort-link" data-act="sort-start">Reihenfolge ändern</button></p>'}
     ${moreCard(guideRow() + `<details class="more-row"><summary>${ICON_SAVE}<span class="grow">Daten sichern und Kalender</span></summary>
       <p class="hint">Alles ist nur auf diesem Gerät gespeichert. Wichtig: Löschst du die Browserdaten oder nutzt ein privates Fenster, ist alles weg. Sichere es deshalb gelegentlich – so kannst du es auch auf ein neues Handy übertragen.</p>
       <div class="row gap wrap"><button type="button" class="btn btn-ghost" data-act="ics-all">Geburtstage in Kalender übernehmen</button>
@@ -1208,19 +1270,22 @@ function viewPerson(id) {
   const editHref = p ? '#/menschen/' + p.id + '/bearbeiten' : '';
   return {
     title: l.name + ' – Wishes', tab: 'menschen',
-    html: `<div class="row gap list-top"><p class="crumb grow"><a href="#/menschen">← Meine Menschen</a></p><span class="head-acts">${l.ideas.length ? `<button type="button" class="ic-btn" data-act="li-share" data-l="${l.id}" aria-label="Liste teilen" title="Teilen">${ICON_SHARE}</button>` : ''}${p ? `<a class="ic-btn" href="${editHref}" aria-label="${me ? 'Meine Angaben' : esc(l.name)} bearbeiten" title="Bearbeiten">${ICON_EDIT}</a>` : ''}</span></div>
-    <div class="person-head">${l.all ? '<span class="avatar big av-gift" aria-hidden="true"></span>' : me ? '<span class="avatar big av-checks" aria-hidden="true">★</span>' : `<span class="avatar big" aria-hidden="true">${initial(l.name)}</span>`}<div class="grow"><h1>${esc(l.name)}</h1>${l.all ? '<p class="muted small">Ideen, die noch zu niemandem gehören</p>' : me ? `<p class="muted small">${p.name ? 'Von ' + esc(p.name) + ' · ' : ''}Teile sie mit Familie und Freunden</p>` : (p.relation ? `<p class="muted small">${esc(p.relation)}</p>` : '')}</div></div>
-    ${p && (facts || p.notes) ? `<details class="more person-more"><summary>${esc(facts || (me ? 'Meine Angaben' : 'Angaben zu ' + p.name))}</summary><div class="card facts">
-      ${ageTxt ? `<p><strong>Alter:</strong> ${esc(ageTxt)}</p>` : ''}
-      ${p.interests.length ? `<p><strong>${me ? 'Das mag ich' : 'Interessen'}:</strong> ${p.interests.map((t) => `<span class="tag">${esc(t)}</span>`).join(' ')}</p>` : ''}
-      ${p.noGos.length ? `<p><strong>No-Gos:</strong> ${p.noGos.map((t) => `<span class="tag tag-no">${esc(t)}</span>`).join(' ')}</p>` : ''}
-      ${me && (p.size || p.shoe) ? `<p><strong>Größen:</strong> ${esc([p.size ? 'Kleidung ' + p.size : '', p.shoe ? 'Schuhe ' + p.shoe : ''].filter(Boolean).join(' · '))}</p>` : ''}
-      ${p.notes ? `<p><strong>${me ? 'Hinweis' : 'Notizen'}:</strong> ${esc(p.notes)}</p>` : ''}
-      ${nb && !me ? `<button type="button" class="btn btn-ghost btn-small" data-act="ics-one" data-p="${p.id}">Geburtstag in Kalender</button>` : ''}
-    </div></details>` : ''}
+    html: `<div class="li-head"><a class="ic-back" href="#/menschen" aria-label="Zurück zu Meine Menschen">←</a>${l.all ? '<span class="avatar av-gift" aria-hidden="true"></span>' : `<span class="avatar" aria-hidden="true">${me ? (p.name ? initial(p.name) : '★') : initial(l.name)}</span>`}<div class="grow"><h1>${esc(l.name)}</h1><p class="muted small li-sub">${esc(l.all ? 'Ideen, die noch zu niemandem gehören' : facts || (me ? 'Teile sie mit Familie und Freunden' : p.relation || cntTxt(l.ideas)))}</p></div>
+      ${l.ideas.length || p ? `<details class="dd"><summary class="ic-btn" aria-label="Mehr zu ${esc(l.name)}" title="Mehr">${ICON_MORE}</summary><div class="dd-menu">
+        ${l.ideas.length ? `<button type="button" class="dd-item" data-act="li-share" data-l="${l.id}">${ICON_SHARE}<span>${me ? 'Wunschliste teilen' : 'Liste teilen'}</span></button>` : ''}
+        ${p ? `<a class="dd-item" href="${editHref}">${ICON_EDIT}<span>${me ? 'Meine Angaben bearbeiten' : 'Bearbeiten'}</span></a>` : ''}
+        ${p && (facts || p.notes || p.relation) ? `<div class="dd-facts facts">
+          ${p.relation && !me ? `<p><strong>Beziehung:</strong> ${esc(p.relation)}</p>` : ''}
+          ${ageTxt ? `<p><strong>Alter:</strong> ${esc(ageTxt)}</p>` : ''}
+          ${p.interests.length ? `<p><strong>${me ? 'Das mag ich' : 'Interessen'}:</strong> ${p.interests.map((t) => `<span class="tag">${esc(t)}</span>`).join(' ')}</p>` : ''}
+          ${p.noGos.length ? `<p><strong>No-Gos:</strong> ${p.noGos.map((t) => `<span class="tag tag-no">${esc(t)}</span>`).join(' ')}</p>` : ''}
+          ${me && (p.size || p.shoe) ? `<p><strong>Größen:</strong> ${esc([p.size ? 'Kleidung ' + p.size : '', p.shoe ? 'Schuhe ' + p.shoe : ''].filter(Boolean).join(' · '))}</p>` : ''}
+          ${p.notes ? `<p><strong>${me ? 'Hinweis' : 'Notizen'}:</strong> ${esc(p.notes)}</p>` : ''}
+          ${nb && !me ? `<button type="button" class="btn btn-ghost btn-small" data-act="ics-one" data-p="${p.id}">Geburtstag in Kalender</button>` : ''}
+        </div>` : ''}
+      </div></details>` : ''}</div>
     <form data-form="idea" data-l="${l.id}" class="quick"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="${l.all ? 'Idee notieren …' : me ? 'Wunsch notieren …' : 'Idee für ' + esc(l.name) + (f ? ' (' + esc(f) + ')' : '') + ' …'}" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>
-    <div class="find-row"><a class="find-link" href="${findHref('')}">${l.all ? 'Ideen finden' : (f ? esc(f) + '-Ideen für ' : 'Ideen für ') + esc(who) + ' finden'}</a></div>
-    ${hobbies.length >= 2 || f ? `<div class="chips hob-filter" role="group" aria-label="Nach Hobby filtern"><button type="button" class="chip chip-s" aria-pressed="${!f}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${f === h}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}<span class="chip-n">${l.ideas.filter((i) => i.hobby === h).length}</span></button>`).join('')}</div>` : ''}
+    <div class="chips hob-filter" role="group" aria-label="Nach Hobby filtern">${hobbies.length >= 2 || f ? `<button type="button" class="chip chip-s" aria-pressed="${!f}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${f === h}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}<span class="chip-n">${l.ideas.filter((i) => i.hobby === h).length}</span></button>`).join('')}` : ''}<a class="chip chip-s chip-find" href="${findHref('')}" aria-label="${esc(l.all ? 'Ideen finden' : (f ? f + '-Ideen für ' : 'Ideen für ') + who + ' finden')}">Ideen finden</a></div>
     ${occs.length ? `<div class="occs">${occs.map((x) => occCard(l, x, active.filter((i) => i.occ === x.o.id), loose, findHref)).join('')}</div>` : ''}
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
     ${occs.length && (loose.length || active.length) ? '<h2 class="h-small li-sec">Weitere Ideen · ohne Anlass</h2>' : ''}
@@ -1240,7 +1305,7 @@ function viewHelp() {
     ['Warum steht an manchen Links „Anzeige“?', 'Das sind Partner-Links zu Shops. Kaufst du dort, erhält Wishes eine kleine Provision. Der Preis für dich bleibt gleich. So bleibt Wishes kostenlos.'],
     ['Woher kommen die Geschenkideen?', 'Aus einer handverlesenen Sammlung mit über 300 Ideen, sortiert nach Interessen, Preis und No-Gos. Die Auswahl ist regelbasiert, keine künstliche Intelligenz.'],
     ['Wie bekomme ich meine Daten auf ein neues Handy?', 'Unter „Menschen“ → „Sicherung herunterladen“. Die Datei öffnest du auf dem neuen Gerät über „Sicherung einspielen“.'],
-    ['Kann ich meinen Wunschzettel später ändern?', 'Ja. Öffne „Meine Wunschliste“ (unter Meine Menschen › Für mich), ändere deine Wünsche und tippe auf „Teilen“. Da der Link die Wünsche selbst enthält, bekommst du dabei einen neuen Link – schick ihn einfach noch einmal in die Gruppe. Jeder Wunschzettel zeigt, von wann er ist.'],
+    ['Kann ich meinen Wunschzettel später ändern?', 'Ja. Öffne „Meine Wunschliste“ (unter Meine Menschen), ändere deine Wünsche und tippe auf „Teilen“. Da der Link die Wünsche selbst enthält, bekommst du dabei einen neuen Link – schick ihn einfach noch einmal in die Gruppe. Jeder Wunschzettel zeigt, von wann er ist.'],
     ['Was passiert mit alten Wichtel-Links nach dem Neu-Auslosen?', 'Jeder Link enthält die Person, die beschenkt wird. Alte Links lassen sich weiter öffnen, zeigen aber die alte Auslosung (mit ihrem Datum). Lost du neu aus oder änderst die Teilnehmer, ändert sich die Zuordnung – deshalb braucht jede Person dann ihren neuen Link. Wishes warnt dich vorher.'],
     ['Was bedeuten Idee, Gekauft und Verschenkt?', '„Idee“ ist ein Einfall, „Gekauft“ heißt, das Geschenk liegt bereit, und „Verschenkt“ verschiebt es in die Liste „Schon verschenkt“. So schenkst du nichts doppelt.'],
     ['Kann ich Wishes als App installieren?', 'Ja. Öffne das Browser-Menü und wähle „Zum Startbildschirm hinzufügen“ bzw. „App installieren“. Wishes funktioniert dann auch offline.'],
@@ -1337,6 +1402,7 @@ function render(keepScroll) {
   lastRoute = r;
 }
 window.addEventListener('hashchange', () => {
+  sortMode = false;
   if (!$sheet.hidden) closeSheet();
   /* Hinweise (und ihr „Rückgängig“) gehören zur Ansicht, in der sie entstanden sind */
   if (location.hash !== toastHash) { $toast.classList.remove('show'); toastUndo = null; }
@@ -1793,7 +1859,15 @@ const actions = {
     const [i] = l.ideas.splice(idx, 1); to.ideas.unshift(i); listState.open = ''; save(); render(true);
     toast('„' + i.title + '“ steht jetzt bei ' + (to.all ? '„Allgemein“' : to.name), () => { const a = listOf(to.id); const b = listOf(l.id); if (!a || !b) return; a.ideas.splice(a.ideas.indexOf(i), 1); b.ideas.splice(idx, 0, i); save(); render(true); });
   },
-  'li-share': (t) => shareSheet(t.dataset.l),
+  'li-share': (t) => { const d = t.closest('details.dd'); if (d) d.open = false; shareSheet(t.dataset.l); },
+  'sort-start': () => setSort(true),
+  'sort-done': () => setSort(false),
+  'sort-move': (t) => {
+    const ids = homeLists().map((x) => x.id); const i = ids.indexOf(t.dataset.id); const j = i + Number(t.dataset.d);
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]]; saveOrder(ids); render(true);
+    const b = document.querySelector(`[data-act="sort-move"][data-id="${CSS.escape(t.dataset.id)}"][data-d="${t.dataset.d}"]`); if (b && !b.disabled) b.focus();
+  },
   'share-design': (t) => { $sheet.querySelectorAll('[data-act="share-design"]').forEach((x) => x.setAttribute('aria-pressed', String(x === t))); const f = $sheet.querySelector('form[data-form="share"]'); if (f) f.elements.design.value = t.dataset.v; },
   'idea-status': (t) => {
     const p = person(t.dataset.p); const i = p && p.ideas.find((x) => x.id === t.dataset.i); if (!i) return;
