@@ -1142,7 +1142,7 @@ function occCard(l, x, items, loose, findHref) {
   return `<section class="occ${n || me ? '' : ' occ-empty'}">
     <button type="button" class="occ-h" data-act="occ-toggle" data-o="${x.o.id}" aria-expanded="${open}" aria-controls="occ-${x.o.id}">${dateTile(x)}
       <span class="occ-t"><strong>${esc(x.name)}</strong><span class="small muted">${sub}</span></span>
-      <span class="occ-badge${n || me ? '' : ' none'}">${me ? (n ? n + (n === 1 ? ' Wunsch' : ' Wünsche') : 'Noch keine Wünsche') : n ? n + (n === 1 ? ' Geschenk' : ' Geschenke') + (bought ? ' · ' + bought + ' ✓' : '') : 'Noch nichts'}</span><span class="occ-chev" aria-hidden="true">›</span></button>
+      <span class="occ-badge${n || me ? '' : ' none'}">${me ? (n ? n + (n === 1 ? ' Wunsch' : ' Wünsche') : 'Noch keine Wünsche') : n ? n + (n === 1 ? ' Geschenk' : ' Geschenke') + (bought ? ' · ' + bought + ' ✓' : '') : 'Noch offen'}</span><span class="occ-chev" aria-hidden="true">›</span></button>
     <div class="occ-b" id="occ-${x.o.id}" ${open ? '' : 'hidden'}>
       ${x.budget ? `<div class="occ-bar${spent > x.budget ? ' over' : ''}" role="img" aria-label="${spent} von ${x.budget} € verplant"><i style="width:${pc}%"></i></div><p class="occ-bartxt"><span>${spent ? spent + ' € verplant' : 'Noch nichts verplant'}</span><span>Budget ${x.budget} €</span></p>` : ''}
       ${n ? `<ul class="li-list">${items.map((i) => listRow(l, i)).join('')}</ul>` : `<p class="small occ-none">${me ? 'Was wünschst du dir zu ' + esc(x.name) + '?' : 'Für ' + esc(x.name) + ' ist noch nichts dabei.'}${loose.length ? ' Nimm eine Idee von unten:' : ''}</p>`}
