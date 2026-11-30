@@ -3,7 +3,7 @@ export const SEO = {
   more: [
     ['So findest du ein gutes Wichtelgeschenk unter 10 Euro', ['Ein gutes Wichtelgeschenk muss nicht teuer sein. Wichtig ist, dass es benutzt, gegessen oder belacht wird. Bei einem Budget von 10 Euro funktionieren drei Arten von Geschenken am besten: kleine Alltagshelfer, etwas Leckeres und Dinge, die für einen Lacher sorgen.', 'Beim Wichteln im Büro, mit Kolleg:innen oder im Verein kennst du die beschenkte Person oft kaum. Dann ist ein neutrales Geschenk wie heiße Schokolade, ein Rätselbuch oder ein Kartenspiel eine sichere Wahl. In der Familie oder im Freundeskreis darf es persönlicher sein, zum Beispiel ein kleines Teil für das Hobby.']],
     ['Lustige Wichtelgeschenke oder lieber nützlich?', ['Lustige Wichtelgeschenke sorgen beim Auspacken für Stimmung, landen aber oft schnell in der Schublade. Unser Tipp: Kombiniere beides. Lustige Socken, ein Notizblock mit witzigem Spruch oder Glückskekse mit eigener Botschaft sind witzig und trotzdem nützlich.']],
-    ['Wichtelgeschenke für Frauen und Männer', ['Die meisten Ideen auf dieser Seite passen für alle. Wer gezielter sucht, gibt im Wishes-Geschenkfinder Hobbys und Budget ein und bekommt passende Wichtelgeschenke unter 10 Euro vorgeschlagen.']],
+    ['Wichtelgeschenke für Frauen und Männer', ['Die meisten Ideen auf dieser Seite passen für alle. Wer gezielter sucht, gibt im Wishes-Geschenkfinder Interessen und Budget ein und bekommt passende Wichtelgeschenke unter 10 Euro vorgeschlagen.']],
   ],
   faq: [
     ['Was schenkt man beim Wichteln für 10 Euro?', 'Bewährt haben sich Kartenspiele, lustige Socken, Süßes wie heiße Schokolade am Stiel, kleine Pflanzen und Alltagshelfer wie Handwärmer.'],
