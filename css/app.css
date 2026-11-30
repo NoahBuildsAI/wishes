@@ -18,7 +18,8 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background-color: var(--deep); background-image: radial-gradient(rgba(255, 127, 176, .35) 2px, transparent 2.5px); background-size: 22px 22px; }
 /* body grün, html dunkel gepunktet: unter dem Footer (iPhone-Leiste, Überscrollen) geht das Punkte-Band weiter statt in Grün zu kippen */
-body { margin: 0; background: var(--green); color: var(--text); font: 16px/1.5 var(--font); }
+body { margin: 0; background-color: var(--deep); background-image: linear-gradient(var(--green), var(--green)); background-size: 100% calc(100% - 240px); background-repeat: no-repeat; color: var(--text); font: 16px/1.5 var(--font); }
+/* Safari (iOS 26) färbt die untere Leiste mit der body-Hintergrundfarbe: deshalb dunkel, Grün nur als Bild-Ebene oben */
 h1, h2, h3 { font-family: var(--font); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 .5rem; }
 h1 { font-size: 1.9rem; }
 h2 { font-size: 1.375rem; }
