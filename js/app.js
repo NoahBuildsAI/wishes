@@ -376,7 +376,7 @@ function savedBar() {
   const n = titles.filter((t) => savedWhere(t).length).length;
   const who = data.people.find((p) => finder.name && p.name.toLowerCase() === finder.name.trim().toLowerCase());
   bar.hidden = !n;
-  bar.innerHTML = n ? `<a class="saved-bar" href="${who ? '#/menschen/' + who.id : (data.people.length ? '#/menschen' : '#/menschen/' + ALL)}"><span aria-hidden="true">✓</span><span class="grow">${n} ${n === 1 ? 'Idee' : 'Ideen'} gemerkt</span><span class="saved-go">Ansehen →</span></a>` : '';
+  bar.innerHTML = n ? `<a class="saved-link" href="${who ? '#/menschen/' + who.id : (data.people.length ? '#/menschen' : '#/menschen/' + ALL)}">${n} gemerkt · ansehen</a>` : '';
 }
 /* Platzhalter-Bild je Thema, bis Partner-Feeds echte Produktfotos liefern */
 const THEME_ICON = {
@@ -606,10 +606,9 @@ function facetData() {
   const h = draft.f_interests || []; const n = (draft.f_noGos || []).length;
   return [
     ['who', finder.name.trim() ? 'Für ' + finder.name.trim() : 'Für wen?', !!finder.name.trim()],
-    ['rel', finder.rel ? REL_GROUPS.find((r) => r[0] === finder.rel)[1] : 'Beziehung', !!finder.rel],
-    ['hob', h.length ? h.slice(0, 2).join(', ') + (h.length > 2 ? ' +' + (h.length - 2) : '') : 'Hobbys', h.length > 0],
     ['budget', finder.budget ? 'bis ' + finder.budget + ' €' : 'Budget', !!finder.budget],
-    ['age', finder.age ? (AGE_GROUPS.find((a) => a[0] === finder.age) || [])[1] : 'Alter', !!finder.age],
+    ['hob', h.length ? h.slice(0, 2).join(', ') + (h.length > 2 ? ' +' + (h.length - 2) : '') : 'Hobbys', h.length > 0],
+    ['rel', finder.rel ? REL_GROUPS.find((r) => r[0] === finder.rel)[1] : 'Beziehung', !!finder.rel],
     ['gender', finder.gender ? (finder.gender === 'f' ? 'Frau' : 'Mann') : 'Geschlecht', !!finder.gender],
     ['nogo', n ? n + (n === 1 ? ' No-Go' : ' No-Gos') : 'No-Gos', n > 0],
   ];
@@ -621,15 +620,9 @@ function refreshFacets(focus) {
   document.querySelectorAll('.fpanel').forEach((el) => { el.hidden = el.id !== 'fp-' + finder.open; });
   if (focus) { const b = box.querySelector('[data-v="' + focus + '"]'); if (b) b.focus({ preventScroll: true }); }
 }
+/* Nur die Anzahl: die Filter stehen schon in den Chips darüber */
 function finderSummary() {
-  const parts = [];
-  if (draft.f_interests.length) parts.push(draft.f_interests.slice(0, 3).join(', ') + (draft.f_interests.length > 3 ? ' …' : ''));
-  if (finder.rel && !(finder.rel === 'kind' && finder.age === 'kid')) parts.push(REL_SUMMARY[finder.rel] || '');
-  if (finder.gender) parts.push(finder.gender === 'f' ? 'für eine Frau' : 'für einen Mann');
-  if (finder.lastMinute) parts.push('Erlebnisse und Gutscheine');
-  if (finder.age) parts.push(AGE_SUMMARY[finder.age]);
-  if (finder.budget) parts.push('bis ' + finder.budget + ' €');
-  return finder.results.length + ' Ideen' + (parts.length ? ' · ' + parts.join(' · ') : '');
+  return finder.results.length + (finder.results.length === 1 ? ' Idee' : ' Ideen');
 }
 /* Keine Treffer: ehrlich sagen und die Idee direkt selbst eintragen lassen */
 function finderEmptyHtml() {
@@ -644,8 +637,7 @@ function finderEmptyHtml() {
 }
 function finderResultsHtml(freshFrom) {
   if (!finder.results.length && draft.f_interests.length) return finderEmptyHtml();
-  return `<p class="result-summary" id="f-summary">${esc(finderSummary())}</p>
-    <div id="saved-bar" hidden></div>
+  return `<div class="res-head"><p class="result-summary" id="f-summary">${esc(finderSummary())}</p><span id="saved-bar" hidden></span></div>
     ${ideasList(finder.results, finder.name, '', { nope: 'f-nope', freshFrom })}
     ${finder.results.length ? `${finder.noMore ? '<p class="hint center">Das waren alle passenden Ideen.</p>' : '<button type="button" class="btn btn-ghost wide" data-act="f-more">10 weitere Ideen</button>'}` : ''}`;
 }
@@ -710,7 +702,6 @@ function viewFinder(q) {
   if (key !== finder.key || !finder.results.length) { finderResults(false); finder.key = key; }
   const budgetBtns = BUDGETS.map((b) => `<button type="button" class="chip" aria-pressed="${finder.budget === b}" data-act="f-budget" data-v="${b}">bis ${b} €</button>`).join('') +
     `<button type="button" class="chip" aria-pressed="${!finder.budget}" data-act="f-budget" data-v="0">egal</button>`;
-  const ageBtns = AGE_GROUPS.map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.age === v}" data-act="f-age" data-v="${v}">${l}</button>`).join('');
   const relBtns = REL_GROUPS.concat([['', 'egal']]).map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.rel === v}" data-act="f-rel" data-v="${v}">${l}</button>`).join('');
   const genderBtns = [['f', 'Frau'], ['m', 'Mann'], ['', 'egal']].map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.gender === v}" data-act="f-gender" data-v="${v}">${l}</button>`).join('');
   return {
@@ -726,7 +717,6 @@ function viewFinder(q) {
       <div hidden>${chipGroup('f_interests', 'Was mag die Person?', '')}</div>
       <fieldset class="fpanel field" id="fp-rel" ${finder.open === 'rel' ? '' : 'hidden'}><legend class="sr-only">Beziehung</legend><div class="chips" role="group">${relBtns}</div></fieldset>
       <fieldset class="fpanel field" id="fp-budget" ${finder.open === 'budget' ? '' : 'hidden'}><legend class="sr-only">Budget</legend><div class="chips" role="group">${budgetBtns}</div></fieldset>
-      <fieldset class="fpanel field" id="fp-age" ${finder.open === 'age' ? '' : 'hidden'}><legend class="sr-only">Alter</legend><div class="chips" role="group">${ageBtns}</div></fieldset>
       <fieldset class="fpanel field" id="fp-gender" ${finder.open === 'gender' ? '' : 'hidden'}><legend class="sr-only">Geschlecht</legend><div class="chips" role="group">${genderBtns}</div></fieldset>
       <div class="fpanel" id="fp-nogo" ${finder.open === 'nogo' ? '' : 'hidden'}>${chipGroup('f_noGos', 'Was geht gar nicht?', '')}</div>
     </div>
