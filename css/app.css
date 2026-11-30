@@ -636,7 +636,6 @@ p.orow-top { cursor: default; }
 .drop-sug .gtile svg { width: 20px; height: 20px; }
 .drop-sug strong { display: block; font-size: .92rem; line-height: 1.25; }
 .drop-sug .small { display: block; }
-.pick-all { align-self: flex-start; margin: 4px 0 8px; }
 
 /* Hobby-Chips: ohne Ideen etwas leiser, „Mehr“ gestrichelt */
 .chip-zero { color: var(--muted); }
