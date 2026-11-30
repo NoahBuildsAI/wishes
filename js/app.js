@@ -459,12 +459,29 @@ function occDate(p, o) {
   const m = /^(\d{2})-(\d{2})$/.exec(OCC_FIXED[o.kind] || o.date || '');
   return m ? { m: Number(m[1]) - 1, d: Number(m[2]) } : null;
 }
+/* Anlass: jährlich (nur Tag/Monat) oder einmalig (eigener Anlass mit o.year).
+   ago = Tage seit dem letzten Termin, last = dessen Datum (ISO); ask = Nachfrage „Was wurde verschenkt?“ (1–30 Tage danach, einmal je Termin) */
+const isoOf = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+const occLater = new Set();
 function occInfo(p, o) {
   const dt = occDate(p, o); const nb = o.kind === 'bd' ? nextBirthday(p) : null;
-  return { o, name: o.kind === 'custom' ? (o.name || 'Anlass') : OCC_NAMES[o.kind] || 'Anlass', dt, days: dt ? daysUntil(dt.m, dt.d) : null, turns: nb && nb.turns, budget: Number(o.budget) || 0 };
+  const once = o.kind === 'custom' && /^\d{4}$/.test(String(o.year || '')) ? Number(o.year) : 0;
+  let days = null; let ago = null; let last = '';
+  if (dt && once) { days = daysUntilDate(isoOf(once, dt.m, dt.d)); if (days < 0) { ago = -days; last = isoOf(once, dt.m, dt.d); } }
+  else if (dt) {
+    days = daysUntil(dt.m, dt.d); const t = today(); let y = t.getFullYear();
+    if (new Date(y, dt.m, dt.d) > t) y -= 1;
+    last = isoOf(y, dt.m, dt.d); ago = Math.round((t - new Date(y, dt.m, dt.d)) / 86400000);
+  }
+  const pending = arr(p && p.ideas).filter((i) => i.occ === o.id && i.status !== 'verschenkt');
+  const ask = !!(ago && ago <= 30 && last && o.asked !== last && pending.length && !occLater.has(o.id + last));
+  const past = !!(once && days != null && days < 0 && !ask);
+  return { o, name: o.kind === 'custom' ? (o.name || 'Anlass') : OCC_NAMES[o.kind] || 'Anlass', dt, days, ago, last, once, ask, past, pending, turns: nb && nb.turns, budget: Number(o.budget) || 0 };
 }
-/* Anlässe einer Person, der nächste zuerst (ohne Datum ans Ende) */
-const occList = (p) => arr(p && p.occasions).map((o) => occInfo(p, o)).sort((a, b) => (a.days == null ? 999 : a.days) - (b.days == null ? 999 : b.days));
+/* Anlässe einer Person, der nächste zuerst (ohne Datum ans Ende); vorbei-Nachfragen ganz oben; vergangene einmalige nicht (→ occPast) */
+const occSortKey = (x) => (x.ask ? -1000 + (x.ago || 0) : x.days == null ? 999 : x.days);
+const occList = (p) => arr(p && p.occasions).map((o) => occInfo(p, o)).filter((x) => !x.past).sort((a, b) => occSortKey(a) - occSortKey(b));
+const occPast = (p) => arr(p && p.occasions).map((o) => occInfo(p, o)).filter((x) => x.past).sort((a, b) => (b.days || 0) - (a.days || 0));
 const occName = (p, id) => { const o = arr(p && p.occasions).find((x) => x.id === id); return o ? occInfo(p, o).name : ''; };
 /* Budget für die Suche: der gewählte Anlass, sonst der nächste mit Budget */
 function personBudget(p, occId) {
@@ -515,7 +532,7 @@ function participations() {
 function upcoming() {
   const list = [];
   data.people.forEach((p) => occList(p).forEach((x) => {
-    if (x.days == null || x.o.kind === 'xmas') return;
+    if (x.days == null || x.days < 0 || x.o.kind === 'xmas') return;
     const sub = fmtDayMonth(x.dt.m, x.dt.d) + (x.turns ? ' · wird ' + x.turns : '');
     if (p.self) { if (x.o.kind === 'bd') list.push({ days: x.days, text: 'Du hast Geburtstag', sub: sub + ' · Wunschliste teilen', href: '#/menschen/' + p.id }); return; }
     list.push({ days: x.days, text: x.o.kind === 'bd' ? p.name + ' hat Geburtstag' : x.name + ' · ' + p.name, sub, href: '#/menschen/' + p.id });
@@ -1179,11 +1196,13 @@ function viewPeople() {
 const dayOpts = (sel) => Array.from({ length: 31 }, (_, i) => `<option ${sel === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
 const monOpts = (sel) => MONTHS.map((m, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>${m}</option>`).join('');
 const budgetIn = (k, v) => `<div class="input-unit occ-budget"><label class="sr-only" for="ob-${k}">Budget</label><input id="ob-${k}" class="input" name="ob_${k}" type="number" inputmode="numeric" min="1" value="${esc(v || '')}" placeholder="Budget"><span>€</span></div>`;
+const yearOpts = (sel) => { const y0 = today().getFullYear(); const ys = Array.from({ length: 6 }, (_, i) => y0 + i); if (sel && !ys.includes(Number(sel))) ys.unshift(Number(sel)); return ys.map((y) => `<option value="${y}" ${Number(sel) === y ? 'selected' : ''}>nur ${y}</option>`).join(''); };
 function customOccRow(o) {
   const md = /^(\d{2})-(\d{2})$/.exec(o.date || '') || [0, 0, 0];
   return `<div class="orow on" data-custom="${esc(o.id)}"><div class="row gap"><label class="sr-only" for="oc-n-${o.id}">Name des Anlasses</label><input id="oc-n-${o.id}" class="input grow" name="ocn_${o.id}" value="${esc(o.name || '')}" placeholder="z. B. Namenstag" autocomplete="off"><button type="button" class="icon-btn" data-act="occ-del" aria-label="Anlass entfernen">✕</button></div>
     <div class="row gap wrap"><label class="sr-only" for="oc-d-${o.id}">Tag</label><select id="oc-d-${o.id}" class="input" name="ocd_${o.id}"><option value="">Tag</option>${dayOpts(Number(md[2]))}</select>
-    <label class="sr-only" for="oc-m-${o.id}">Monat</label><select id="oc-m-${o.id}" class="input" name="ocm_${o.id}"><option value="">Monat</option>${monOpts(md[1] ? Number(md[1]) - 1 : -1)}</select>${budgetIn(o.id, o.budget)}</div></div>`;
+    <label class="sr-only" for="oc-m-${o.id}">Monat</label><select id="oc-m-${o.id}" class="input" name="ocm_${o.id}"><option value="">Monat</option>${monOpts(md[1] ? Number(md[1]) - 1 : -1)}</select>
+    <label class="sr-only" for="oc-y-${o.id}">Wie oft</label><select id="oc-y-${o.id}" class="input" name="ocy_${o.id}"><option value="">jedes Jahr</option>${yearOpts(o.year)}</select>${budgetIn(o.id, o.budget)}</div></div>`;
 }
 /* Anlässe im Personenformular: Geburtstag (Jahr optional), Weihnachten, Jahrestag, Valentinstag, eigene. Alter nur ohne Geburtsjahr */
 function occasionFields(p, isNew) {
@@ -1335,12 +1354,25 @@ function listRow(l, i) {
     </div>` : ''}</li>`;
 }
 const dateTile = (x) => `<span class="dtile" aria-hidden="true">${x.dt ? `<b>${x.dt.d}</b><span>${MON3[x.dt.m]}</span>` : '<b>?</b><span>Datum</span>'}</span>`;
+/* Nach dem Anlass: einmal ruhig nachfragen, was verschenkt wurde */
+function occAsk(l, x, me) {
+  const who = me ? 'du' : esc(l.name);
+  const open = x.pending.filter((i) => i.status !== 'gekauft').length;
+  return `<section class="occ occ-ask-box"><form data-form="occ-done" data-l="${l.id}" data-o="${esc(x.o.id)}">
+    <div class="occ-h as-div">${dateTile(x)}<span class="occ-t"><strong>${esc(x.name)}</strong><span class="small muted">${inDays(-x.ago)}</span></span><span class="occ-badge none">Kurz nachsehen</span></div>
+    <div class="occ-ask"><p class="occ-ask-q">${esc(x.name)} ist vorbei. Was ${me ? 'hast du' : 'hat ' + who} bekommen?</p>
+      <ul class="ask-list">${x.pending.map((i) => `<li><label class="ask-row"><input type="checkbox" name="g" value="${esc(i.id)}" ${i.status === 'gekauft' ? 'checked' : ''}>${giftTile(i.hobby)}<span class="grow"><strong>${esc(i.title)}</strong><span class="muted small">${[i.price ? euro(i.price) : '', i.status === 'gekauft' ? 'Gekauft' : 'Idee'].filter(Boolean).join(' · ')}</span></span></label></li>`).join('')}</ul>
+      ${x.once ? '<p class="small muted">Was nicht verschenkt wurde, kommt zu „ohne Anlass“.</p>' : open || x.pending.length > 1 ? `<fieldset class="ask-keep"><legend class="small">Was nicht verschenkt wurde:</legend><div class="seg"><label><input type="radio" name="keep" value="1" checked><span>Fürs nächste Mal</span></label><label><input type="radio" name="keep" value="0"><span>Ohne Anlass</span></label></div></fieldset>` : ''}
+      <div class="row gap"><button type="submit" class="btn">Fertig</button><button type="button" class="btn btn-ghost" data-act="occ-later" data-o="${esc(x.o.id + x.last)}">Später</button></div></div>
+  </form></section>`;
+}
 function occCard(l, x, items, loose, findHref) {
   const open = !!listState.occ[x.o.id];
   const n = items.length; const bought = items.filter((i) => i.status === 'gekauft').length;
   const spent = items.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
-  const sub = x.days == null ? 'Datum fehlt' : inDays(x.days) + (x.turns ? ' · wird ' + x.turns : '');
   const me = !!(l.p && l.p.self);
+  if (x.ask) return occAsk(l, x, me);
+  const sub = x.days == null ? 'Datum fehlt' : inDays(x.days) + (x.turns ? ' · wird ' + x.turns : '') + (x.once ? ' · ' + fmtDate(isoOf(x.once, x.dt.m, x.dt.d)) : '');
   const pc = x.budget ? Math.min(100, Math.round(spent / x.budget * 100)) : 0;
   return `<section class="occ${n || me ? '' : ' occ-empty'}">
     <button type="button" class="occ-h" data-act="occ-toggle" data-o="${x.o.id}" aria-expanded="${open}" aria-controls="occ-${x.o.id}">${dateTile(x)}
@@ -1398,6 +1430,7 @@ function viewPerson(id) {
     <div class="i-drop" id="i-drop" hidden></div>
     ${hobbies.length || fs.length || p ? `<div class="chips hob-filter${listState.hobAll ? ' all' : ''}" role="group" aria-label="Nach Hobby filtern">${hobbies.length ? `<button type="button" class="chip chip-s" aria-pressed="${!fs.length}" data-act="li-filter" data-v="">Alle</button>` : ''}${hobbies.map((h) => `<button type="button" class="chip chip-s${hobN(h) ? '' : ' chip-zero'}" aria-pressed="${fs.includes(h)}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}${hobN(h) ? `<span class="chip-n">${hobN(h)}</span>` : ''}</button>`).join('')}<button type="button" class="chip chip-s chip-more" data-act="hob-more" aria-expanded="${!!listState.hobAll}" hidden></button>${p ? `<button type="button" class="chip chip-s chip-add" data-act="hob-add" data-w="li" aria-expanded="${hobAdd.where === 'li'}">+ Hobby</button>` : ''}</div>${hobAddPanel('li')}` : ''}
     ${occs.length ? `<div class="occs">${occs.map((x) => occCard(l, x, active.filter((i) => i.occ === x.o.id), loose, findHref)).join('')}</div>` : ''}
+    ${(() => { const past = p ? occPast(p) : []; return past.length ? `<details class="more occ-past"><summary>Vergangene Anlässe (${past.length})</summary><ul class="list">${past.map((x) => { const g = l.ideas.filter((i) => i.occ === x.o.id && i.status === 'verschenkt').length; return `<li class="list-row">${dateTile(x)}<span class="grow"><strong>${esc(x.name)}</strong><span class="muted small">${fmtDate(isoOf(x.once, x.dt.m, x.dt.d))} · einmalig${g ? ' · ' + g + ' verschenkt' : ''}</span></span></li>`; }).join('')}</ul></details>` : ''; })()}
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
     ${occs.length && (loose.length || active.length) ? '<h2 class="h-small li-sec">Weitere Ideen · ohne Anlass</h2>' : ''}
     ${loose.length ? `<ul class="li-list">${loose.map((i) => listRow(l, i)).join('')}</ul>` : (active.length ? (occs.length ? '<p class="hint">Alle Ideen haben einen Anlass.</p>' : '') : `<p class="empty">${f ? 'Noch keine Idee zu ' + esc(f) + '.' : me ? 'Noch leer. Notiere oben, was du dir wünschst, dann teil die Liste.' : 'Noch leer. Tipp oben eine Idee ein oder lass dir welche vorschlagen.'}</p>`)}
@@ -1932,6 +1965,7 @@ const actions = {
     if (canShare()) { await shareLink(d.title, text, url); return; }
     const ok = await copyText(text + '\n' + url); if (ok) toast('Idee mit Link kopiert – jetzt einfügen und schicken'); else linkSheet('Idee schicken', 'Kopiere den Link und schick ihn weiter.', url, text);
   },
+  'occ-later': (t) => { occLater.add(t.dataset.o); render(true); },
   'occ-toggle': (t) => {
     const o = t.dataset.o; listState.occ = listState.occ || {}; listState.occ[o] = !listState.occ[o];
     const b = document.getElementById('occ-' + o); if (b) b.hidden = !listState.occ[o]; t.setAttribute('aria-expanded', String(!!listState.occ[o]));
@@ -2192,14 +2226,26 @@ const forms = {
     if (f.oc_val.checked) occasions.push({ id: 'val', kind: 'val', budget: ob('val') });
     document.querySelectorAll('#occ-custom [data-custom]').forEach((row) => {
       const cid = row.dataset.custom; const n = (f.elements['ocn_' + cid] || {}).value || '';
-      if (n.trim()) occasions.push({ id: cid, kind: 'custom', name: n.trim(), date: md(f.elements['ocd_' + cid].value, f.elements['ocm_' + cid].value), budget: ob(cid) });
+      if (n.trim()) occasions.push({ id: cid, kind: 'custom', name: n.trim(), date: md(f.elements['ocd_' + cid].value, f.elements['ocm_' + cid].value), year: (f.elements['ocy_' + cid] || {}).value || '', budget: ob(cid) });
     });
+    const oldP = person(f.dataset.id); occasions.forEach((o) => { const old = oldP && arr(oldP.occasions).find((x) => x.id === o.id); if (old && old.asked) o.asked = old.asked; });
     const fields = { name, birthday, ageRange: by ? '' : f.ageRange.value, gender: f.gender.value, interests: (draft.p_interests || []).slice(), noGos: (draft.p_noGos || []).slice(), notes: f.notes.value.trim(), occasions };
     if (f.relation) fields.relation = f.relation.value.trim();
     if (f.size) { fields.size = f.size.value.trim(); fields.shoe = f.shoe.value.trim(); }
     let p = person(f.dataset.id);
     if (p) Object.assign(p, fields); else { p = normPerson(fields); data.people.push(p); }
     if (save()) { clearTimeout(draftTimer); clearDraft(); location.hash = '#/menschen/' + p.id; toast('Gespeichert'); }
+  },
+  'occ-done': (f) => {
+    const l = listOf(f.dataset.l); if (!l || !l.p) return;
+    const o = arr(l.p.occasions).find((x) => x.id === f.dataset.o); if (!o) return;
+    const x = occInfo(l.p, o);
+    const given = new Set([...f.querySelectorAll('input[name="g"]:checked')].map((c) => c.value));
+    const keepEl = f.querySelector('input[name="keep"]:checked'); const keep = !x.once && (!keepEl || keepEl.value === '1');
+    const before = x.pending.map((i) => ({ i, status: i.status, occ: i.occ, givenAt: i.givenAt })); const prevAsked = o.asked;
+    x.pending.forEach((i) => { if (given.has(i.id)) { i.status = 'verschenkt'; i.givenAt = x.last; } else if (!keep) i.occ = ''; });
+    o.asked = x.last; save(); render(true);
+    toast(given.size ? given.size + (given.size === 1 ? ' Geschenk' : ' Geschenke') + ' als verschenkt gemerkt' : 'Erledigt', () => { before.forEach((b) => Object.assign(b.i, { status: b.status, occ: b.occ, givenAt: b.givenAt })); o.asked = prevAsked; save(); render(true); });
   },
   idea: (f) => {
     dropOpen(false);
