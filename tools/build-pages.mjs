@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { SEO } from './ratgeber-texte.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = { window: {}, sessionStorage: { getItem: () => '' } };
@@ -190,10 +191,11 @@ const head = (title, desc, depth) => `<!DOCTYPE html>
 <body class="static">
 <header class="topbar"><a class="brand" href="${depth}" aria-label="Wishes Startseite"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c-3-6-9-4-7 0 1 2 4 1.5 7 0z"/><path d="M12 11c3-6 9-4 7 0-1 2-4 1.5-7 0z"/><path d="M12 11l-4 9"/><path d="M12 11l4 9"/></svg>Wishes</a><a class="topbar-help" href="${depth}#/finden">Geschenkfinder</a></header>
 <main class="page" id="main">`;
-const foot = (depth) => `</main>
+const TILE_BG = ['#ffdbe8', '#d8ecd9', '#ffeab0', '#dfe7f6'];
+const foot = (depth, self = '') => `</main>
 <footer class="page foot">
-  <div class="foot-guide"><p class="foot-title">Mehr Geschenkideen</p>
-  <ul class="foot-links">${HUBS.map((h) => `<li><a href="${depth}geschenke/${h.slug}.html">${esc(h.nav)}</a></li>`).join('')}</ul></div>
+  <nav class="foot-guide" aria-labelledby="mehr-h"><p class="foot-title" id="mehr-h">Mehr Geschenkideen</p>
+  <ul class="rg-more">${HUBS.filter((h) => h.slug !== self).map((h, i) => `<li><a href="${depth}geschenke/${h.slug}.html"><i style="background:${TILE_BG[i % 4]}" aria-hidden="true"></i>${esc(h.nav)}</a></li>`).join('')}</ul></nav>
   <nav class="foot-band" aria-label="App und Rechtliches"><p class="foot-brand">wishes <span>· Geschenke ohne Stress.</span></p>
   <p class="foot-legal"><a href="${depth}">Wishes-App</a><a href="${depth}#/hilfe">Hilfe</a><a href="${depth}impressum.html">Impressum</a><a href="${depth}datenschutz.html">Datenschutz</a><a href="${depth}werbehinweis.html">Werbehinweis</a><a href="${depth}bildnachweise.html">Bildnachweise</a></p></nav>
 </footer>
@@ -201,26 +203,66 @@ const foot = (depth) => `</main>
 </html>
 `;
 
+/* Geschenkkarte wie im Finder: Icon-Kachel nach Thema, „+“ übernimmt die Idee in die App (#/merken) */
+const THEME_ICON = {
+  'Sport & Draußen': 'M3 20l6-10 4 6 3-4 5 8z',
+  'Genuss': 'M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v7M8 21h8',
+  'Kreativ': 'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7.5 11h.01M10 7h.01M15 7.5h.01',
+  'Technik & Spiele': 'M6 9h12a4 4 0 0 1 0 8l-2-2H8l-2 2a4 4 0 0 1 0-8zM8 11v4M6 13h4M16 12h.01M18 14h.01',
+  'Zuhause & Wohlfühlen': 'M3 11l9-7 9 7v9H3zM10 20v-5h4v5',
+  'Kultur & Lernen': 'M4 5h7v15H4zM13 5h7v15h-7z',
+  '': 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-4 0M12 7c2-4 6-3 4 0',
+};
+const THEME_TINT = { 'Sport & Draußen': 't-green', 'Genuss': 't-butter', 'Kreativ': 't-pink', 'Technik & Spiele': 't-blue', 'Zuhause & Wohlfühlen': 't-butter', 'Kultur & Lernen': 't-blue', '': 't-pink' };
+/* Hobby je Idee (für Icon und Liste in der App), grob nach Stichwort */
+const HOBBY_RULES = [
+  [/koch|cocktail|barista|kaffee|tee-|salz|gewürz|schokolade|popcorn|waffel|glückskeks|dinner/i, 'Kochen'],
+  [/grill/i, 'Grillen'], [/whisky/i, 'Whisky & Gin'], [/wein/i, 'Wein'], [/bier/i, 'Bier & Craft Beer'],
+  [/wellness|massage|badebombe|lippen/i, 'Wellness'], [/kette|schmuck/i, 'Schmuck'],
+  [/kerze|decke|pyjama|socken|schal|bilderrahmen|lampe|handwärmer/i, 'Wohnen & Einrichten'],
+  [/orchidee|kaktus|kräuter/i, 'Zimmerpflanzen'],
+  [/puzzle/i, 'Puzzles'], [/escape|rätsel|krimi/i, 'Rätsel & Escape-Spiele'], [/spiel/i, 'Brettspiele'],
+  [/kopfhörer|schlüsselfinder|handyhalterung|taschenlampe|flugsimulator/i, 'Gadgets'], [/rennwagen/i, 'Autos & Motorrad'],
+  [/foto|sternenkarte/i, 'Fotografie'], [/töpfer/i, 'Töpfern'], [/notizblock|erinnerungsbuch/i, 'Schreiben'],
+  [/tanz/i, 'Tanzen'], [/kletter/i, 'Klettern'], [/paddling/i, 'Wassersport'], [/ballon|fallschirm|kurzurlaub/i, 'Reisen'],
+  [/messer|flaschenöffner|geldbörse|brotbox|thermobecher/i, 'DIY & Handwerk'],
+];
+const hobbyFor = (t) => (HOBBY_RULES.find(([re]) => re.test(t)) || [])[1] || '';
+const themeOf = (hob) => Object.keys(E.INTEREST_CATS).find((k) => E.INTEREST_CATS[k].includes(hob)) || '';
+const PLUS = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+const OUT = '<svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/></svg>';
+
 function hubPage(h) {
+  const seo = SEO[h.slug] || { more: [], faq: [] };
   const items = h.items.map((it, i) => {
     const l = E.linkFor(it);
-    return `<li class="idea">
-  <div class="idea-top"><h2 class="idea-title">${i + 1}. ${esc(it.title)}</h2><span class="price">ca. ${it.price} €</span></div>
-  <p class="muted small">${esc(it.why)}${it.experience ? ' · <span class="badge">Gutschein zum Ausdrucken</span>' : ''}</p>
-  <div class="idea-actions">${l.local ? `<a class="btn btn-small" href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${esc(E.localLabel(l.shop))}<span class="sr-only"> (öffnet neues Fenster)</span></a>` : `<a class="btn btn-small shop-btn" href="${esc(l.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige · ${esc(l.shop)}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`}</div>
+    const hob = hobbyFor(it.title); const th = themeOf(hob);
+    const add = '../#/merken?' + new URLSearchParams({ t: it.title, p: String(it.price), u: l.url, h: hob }).toString();
+    const shop = l.local
+      ? `<a class="rg-shop" href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${esc(E.localLabel(l.shop))} ${OUT}<span class="sr-only"> (öffnet neues Fenster)</span></a>`
+      : `<a class="rg-shop" href="${esc(l.url)}" target="_blank" rel="sponsored noopener">Bei ${esc(l.shop)} ansehen ${OUT}<span class="ad-label">Anzeige</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`;
+    return `<li class="idea rg-idea">
+  <details${i === 0 ? ' open' : ''}><summary class="idea-main"><span class="gtile ${THEME_TINT[th] || 't-pink'}" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="${THEME_ICON[th] || THEME_ICON['']}"/></svg></span><span class="idea-t"><h2 class="idea-title">${esc(it.title)}</h2><span class="idea-cat">ca. ${it.price} €${it.experience ? ' · Erlebnis' : ''}</span></span></summary>
+  <div class="idea-more"><p>${esc(it.why)}${it.experience ? ' Gutschein zum Ausdrucken, klappt auch kurzfristig.' : ''}</p>${shop}</div></details>
+  <a class="add-btn rg-add" href="${esc(add)}" aria-label="„${esc(it.title)}“ in Wishes merken">${PLUS}</a>
 </li>`;
   }).join('\n');
+  const ld = seo.faq.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: seo.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }).replace(/</g, '\\u003c')}</script>\n` : '';
   return head(h.title + ' | Wishes', h.desc, '../') + `
 <p class="crumb"><a href="../">← Wishes</a></p>
 <h1>${esc(h.title)}</h1>
 ${h.intro.map((p) => `<p class="lead">${esc(p)}</p>`).join('\n')}
-<p class="hint ad-note">Diese Seite enthält Partner-Links, gekennzeichnet mit „Anzeige“. Kaufst du darüber, erhält Wishes eine kleine Provision – der Preis bleibt für dich gleich. <a href="../werbehinweis.html">Mehr dazu</a></p>
-<ul class="ideas">
+<p class="hint ad-note">Shop-Links sind Partner-Links (<span class="ad-label">Anzeige</span>). Kaufst du darüber, erhält Wishes eine kleine Provision, der Preis bleibt für dich gleich. <a href="../werbehinweis.html">Mehr dazu</a></p>
+<ul class="ideas rg-ideas">
 ${items}
 </ul>
-<section class="section card soft"><h2>Nichts Passendes dabei?</h2><p>Im Wishes-Geschenkfinder wählst du Interessen und Budget – und bekommst sofort passende Ideen aus über 300 Geschenken.</p><a class="btn" href="../#/finden${h.finder ? '?' + h.finder : ''}">Zum Geschenkfinder</a></section>
-<section class="section card soft"><h2>Wichteln geplant?</h2><p>Lose eure Runde online aus – ohne Anmeldung. Jede Person bekommt einen eigenen Link.</p><a class="btn btn-ghost" href="../#/wichteln/neu">Wichteln auslosen</a></section>
-` + foot('../');
+<p class="hint center">Mit „+“ merkst du dir eine Idee in Wishes, für dich oder jemand anderen.</p>
+<section class="section card soft rg-cta"><h2>Nichts Passendes dabei?</h2><p>Wähl Hobbys und Budget, Wishes schlägt dir passende Ideen aus über 300 Geschenken vor.</p><a class="btn rg-go" href="../#/finden${h.finder ? '?' + h.finder : ''}">Passende Ideen finden</a></section>
+<article class="rg-text">
+${seo.more.map(([t, ps]) => `<h2>${esc(t)}</h2>\n${ps.map((p) => `<p>${esc(p)}</p>`).join('\n')}`).join('\n')}
+${seo.faq.length ? `<h2>Häufige Fragen</h2>\n<dl class="rg-faq">${seo.faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>` : ''}
+</article>
+${ld}` + foot('../', h.slug);
 }
 
 const LEGAL = [
