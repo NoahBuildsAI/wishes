@@ -613,19 +613,63 @@ function facetData() {
       ['rel', finder.rel ? REL_GROUPS.find((r) => r[0] === finder.rel)[1] : 'Beziehung', !!finder.rel]] : []),
   ];
 }
+/* „+ Hobby“: kleines Feld unter der Hobby-Reihe (Personenseite und Finder), mit Suche und Vorschlägen */
+const hobAdd = { where: '' };
+function hobAddCtx(where) {
+  if (where === 'li') { const l = listOf(listState.id); const p = l && l.p; return p ? { p, have: p.interests, gender: p.gender, age: personAge(p), who: p.self ? 'dir' : p.name } : null; }
+  const anon = !(finder.pid && finder.name.trim() === finder.pidName);
+  const p = anon ? null : person(finder.pid);
+  return { p, have: finder.hobBase || [], gender: finder.gender, age: finder.age, who: p ? (p.self ? 'dir' : p.name) : '' };
+}
+function hobSuggHtml(where, q) {
+  const c = hobAddCtx(where); if (!c) return '';
+  const have = c.have.map((x) => norm(x));
+  let list;
+  if (q.trim()) { const r = E.searchInterests(q); list = r.direct.concat(r.related); if (!r.direct.length) list.unshift(q.trim()); }
+  else list = E.popularInterests(c.gender, c.age);
+  return list.filter((x) => !have.includes(norm(x))).slice(0, 6).map((h) => `<button type="button" class="chip chip-s" data-act="hob-pick" data-w="${where}" data-v="${esc(h)}">+ ${esc(h)}</button>`).join('');
+}
+function hobAddPanel(where) {
+  if (hobAdd.where !== where) return '';
+  const c = hobAddCtx(where); if (!c) return '';
+  const lbl = c.who === 'dir' ? 'Was magst du noch?' : c.who ? 'Was mag ' + esc(c.who) + ' noch?' : 'Welches Hobby?';
+  return `<div class="hob-add" id="hob-add-${where}"><label class="hob-add-l" for="hob-q">${lbl}</label>
+    <input id="hob-q" class="input search-input" type="text" placeholder="Hobby suchen, z. B. Grillen" autocomplete="off" enterkeyhint="done" data-enter="hob-enter" data-w="${where}">
+    <div class="chips" id="hob-sugg" aria-live="polite">${hobSuggHtml(where, '')}</div>
+    ${c.p ? `<p class="hint">Wird in ${c.who === 'dir' ? 'deinem' : esc(c.who) + 's'} Profil gespeichert.</p>` : ''}</div>`;
+}
+function hobAddToggle(where) {
+  hobAdd.where = hobAdd.where === where ? '' : where;
+  if (where === 'li') render(true); else refreshFacets();
+  if (hobAdd.where) { const i = document.getElementById('hob-q'); if (i) i.focus({ preventScroll: true }); }
+}
+function hobAddValue(where, v) {
+  v = (E.ALL_INTERESTS.find((x) => norm(x) === norm(v)) || v).trim(); if (!v) return;
+  const c = hobAddCtx(where); if (!c) return;
+  if (c.p && !c.p.interests.some((x) => norm(x) === norm(v))) { c.p.interests.push(v); save(); }
+  hobAdd.where = '';
+  if (where === 'li') { render(true); toast(v + ' hinzugefügt'); return; }
+  finder.hobBase = finder.hobBase || [];
+  if (!finder.hobBase.includes(v)) finder.hobBase.push(v);
+  const list = draft.f_interests; if (!list.includes(v)) list.push(v);
+  refreshChips('f_interests'); onDraftChange('f_interests');
+  toast(v + ' hinzugefügt');
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'hob-q') { const b = document.getElementById('hob-sugg'); if (b) b.innerHTML = hobSuggHtml(e.target.dataset.w, e.target.value); } });
 /* Hobby-Reihe wie auf der Personenseite: „Alle“ oder genau ein Hobby, „+ Anderes“ öffnet die Suche */
 function hobRowHtml() {
   const base = finder.hobBase || []; const sel = draft.f_interests || [];
   const all = base.length > 0 && base.every((x) => sel.includes(x));
   const chips = base.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${!all && sel.includes(h)}" data-act="f-hob" data-v="${esc(h)}">${esc(h)}</button>`).join('');
   return (base.length > 1 ? `<button type="button" class="chip chip-s" aria-pressed="${all}" data-act="f-hob" data-v="">Alle</button>` : '') + chips +
-    `<button type="button" class="chip chip-s chip-more" data-act="f-hob-add" aria-haspopup="dialog">${base.length ? '+ Anderes' : '+ Hobby'}</button>`;
+    `<button type="button" class="chip chip-s chip-add" data-act="hob-add" data-w="f" aria-expanded="${hobAdd.where === 'f'}">+ Hobby</button>`;
 }
 const facetsHtml = () => facetData().map(([k, label, on]) => `<button type="button" class="facet${on ? ' on' : ''}" data-act="f-facet" data-v="${k}" ${k === 'hob' ? 'aria-haspopup="dialog"' : `aria-expanded="${finder.open === k}" aria-controls="fp-${k}"`}>${esc(label)}<span class="facet-c" aria-hidden="true">${k === 'hob' ? '+' : (finder.open === k ? '▴' : '▾')}</span></button>`).join('');
 function refreshFacets(focus) {
   const box = document.getElementById('f-facets'); if (!box) return;
   box.innerHTML = facetsHtml();
   const hr = document.getElementById('f-hobs'); if (hr) hr.innerHTML = hobRowHtml();
+  const ha = document.getElementById('f-hobadd'); if (ha) ha.innerHTML = hobAddPanel('f');
   document.querySelectorAll('.fpanel').forEach((el) => { el.hidden = el.id !== 'fp-' + finder.open; });
   if (focus) { const b = box.querySelector('[data-v="' + focus + '"]'); if (b) b.focus({ preventScroll: true }); }
 }
@@ -721,6 +765,7 @@ function viewFinder(q) {
     html: `<div class="row gap wrap head-row"><h1 class="grow">Geschenk finden</h1><a class="btn btn-ghost btn-small" id="f-reset" href="#/finden?reset=1" ${finder.name || finder.gender || finder.age || finder.rel || finder.interests.length || finder.noGos.length || finder.lastMinute ? '' : 'hidden'}>Neue Suche</a></div>
     <div class="facets" id="f-facets" role="group" aria-label="Filter">${facetsHtml()}</div>
     <div class="chips hob-filter f-hobs" id="f-hobs" role="group" aria-label="Nach Hobby filtern">${hobRowHtml()}</div>
+    <div id="f-hobadd">${hobAddPanel('f')}</div>
     <div class="finder">
       <div class="fpanel" id="fp-who" ${finder.open === 'who' ? '' : 'hidden'}>
       ${data.people.length ? `<div class="field"><p class="label-like" id="f-people-l">Für jemanden aus deiner Liste?</p><div class="chips" role="group" aria-labelledby="f-people-l">${others().concat(selfP() ? [selfP()] : []).map((p) => `<a class="chip" href="${q.person === p.id ? '#/finden?reset=1' : '#/finden?person=' + p.id}" ${q.person === p.id || finder.pid === p.id ? 'aria-current="true"' : ''}>${esc(label(p))}</a>`).join('')}</div><p class="hint">Übernimmt Hobbys, Alter und Budget aus dem Profil.</p></div>` : ''}
@@ -1311,7 +1356,7 @@ function occCard(l, x, items, loose, findHref) {
 function viewPerson(id) {
   const l = listOf(id);
   if (!l) return viewNotFound('Diese Liste gibt es nicht (mehr).');
-  if (listState.id !== l.id) Object.assign(listState, { id: l.id, filters: [], open: '', occ: null, hobAll: false });
+  if (listState.id !== l.id) { Object.assign(listState, { id: l.id, filters: [], open: '', occ: null, hobAll: false }); hobAdd.where = ''; }
   const p = l.p; const me = !!(p && p.self); const nb = p ? nextBirthday(p) : null;
   const occs = p ? occList(p) : [];
   if (!listState.occ) { listState.occ = {}; const first = occs.find((x) => x.days != null) || occs[0]; if (first) listState.occ[first.o.id] = true; }
@@ -1351,7 +1396,7 @@ function viewPerson(id) {
       </div></details>` : ''}</div>
     <form data-form="idea" data-l="${l.id}" class="quick"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="${l.all ? 'Idee notieren …' : me ? 'Wunsch notieren …' : 'Idee für ' + esc(l.name) + (f ? ' (' + esc(f) + ')' : '') + ' …'}" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>
     <div class="i-drop" id="i-drop" hidden></div>
-    ${hobbies.length || fs.length ? `<div class="chips hob-filter${listState.hobAll ? ' all' : ''}" role="group" aria-label="Nach Hobby filtern"><button type="button" class="chip chip-s" aria-pressed="${!fs.length}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s${hobN(h) ? '' : ' chip-zero'}" aria-pressed="${fs.includes(h)}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}${hobN(h) ? `<span class="chip-n">${hobN(h)}</span>` : ''}</button>`).join('')}<button type="button" class="chip chip-s chip-more" data-act="hob-more" aria-expanded="${!!listState.hobAll}" hidden></button></div>` : ''}
+    ${hobbies.length || fs.length || p ? `<div class="chips hob-filter${listState.hobAll ? ' all' : ''}" role="group" aria-label="Nach Hobby filtern">${hobbies.length ? `<button type="button" class="chip chip-s" aria-pressed="${!fs.length}" data-act="li-filter" data-v="">Alle</button>` : ''}${hobbies.map((h) => `<button type="button" class="chip chip-s${hobN(h) ? '' : ' chip-zero'}" aria-pressed="${fs.includes(h)}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}${hobN(h) ? `<span class="chip-n">${hobN(h)}</span>` : ''}</button>`).join('')}<button type="button" class="chip chip-s chip-more" data-act="hob-more" aria-expanded="${!!listState.hobAll}" hidden></button>${p ? `<button type="button" class="chip chip-s chip-add" data-act="hob-add" data-w="li" aria-expanded="${hobAdd.where === 'li'}">+ Hobby</button>` : ''}</div>${hobAddPanel('li')}` : ''}
     ${occs.length ? `<div class="occs">${occs.map((x) => occCard(l, x, active.filter((i) => i.occ === x.o.id), loose, findHref)).join('')}</div>` : ''}
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
     ${occs.length && (loose.length || active.length) ? '<h2 class="h-small li-sec">Weitere Ideen · ohne Anlass</h2>' : ''}
@@ -1686,7 +1731,8 @@ const actions = {
     refreshChips('f_interests'); onDraftChange('f_interests');
     const b = document.querySelector('#f-hobs [data-v="' + v.replace(/"/g, '\\"') + '"]'); if (b) b.focus({ preventScroll: true });
   },
-  'f-hob-add': () => { finder.open = ''; refreshFacets(); pickOpen('f_interests', 'Anderes Hobby'); },
+  'hob-add': (t) => { finder.open = ''; hobAddToggle(t.dataset.w); },
+  'hob-pick': (t) => hobAddValue(t.dataset.w, t.dataset.v),
   'f-age': (t) => {
     finder.age = finder.age === t.dataset.v ? '' : t.dataset.v;
     t.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(finder.age === c.dataset.v)));
@@ -2216,6 +2262,7 @@ document.addEventListener('keydown', (e) => {
   const t = e.target.closest('[data-enter]');
   if (t && t.dataset.enter === 'chip-add') { e.preventDefault(); addCustomChip(t.dataset.key); return; }
   if (t && t.dataset.enter === 'pick-add') { e.preventDefault(); pickAdd(); return; }
+  if (t && t.dataset.enter === 'hob-enter') { e.preventDefault(); const f = document.querySelector('#hob-sugg [data-act="hob-pick"]'); if (t.value.trim()) hobAddValue(t.dataset.w, f ? f.dataset.v : t.value); return; }
   if (t && t.dataset.enter === 'q-np') { e.preventDefault(); quickNewPerson(); return; }
   if (t && t.dataset.enter === 'pick-url') { e.preventDefault(); const b = document.querySelector('[data-act="li-pick-save"]'); if (b) actions['li-pick-save'](b); return; }
   /* Im Wichtel-Formular und im Wunschzettel löst Enter nie das Absenden aus: zum nächsten Feld springen */
