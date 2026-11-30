@@ -201,9 +201,9 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 @media (max-width: 420px) { .idea-more { padding-left: 12px; } }
 .idea-more p { margin: 0; }
 .nope { justify-self: start; min-height: 36px; padding: 4px 0; border: 0; background: none; color: var(--muted); font: 600 .88rem var(--font); text-decoration: underline; cursor: pointer; }
-.saved-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 14px; min-height: 48px; border-radius: 16px; background: var(--butter); color: var(--deep); font-weight: 700; text-decoration: none; }
-.saved-bar .grow { flex: 1; }
-.saved-go { font-size: .9rem; }
+.res-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.res-head .result-summary { margin: 0; }
+.saved-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; font-weight: 600; color: var(--accent); }
 .hint.center { text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .idea.fresh { animation: idea-in .35s ease-out; } @keyframes idea-in { from { opacity: 0; transform: translateY(6px); } } }
 .price { font-weight: 700; white-space: nowrap; }
