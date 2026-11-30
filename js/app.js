@@ -319,7 +319,7 @@ function pickOpen(key, title) {
   openSheet(title || 'Hobbys wählen', `<label class="pick-label" for="pick-q">Suchen oder eigenes Hobby eintragen</label>
     <div class="pick-q-row"><input id="pick-q" class="input search-input" type="text" enterkeyhint="done" placeholder="z. B. Yoga, Oldtimer …" data-pick-q data-enter="pick-add" autocomplete="off" autocapitalize="sentences" aria-controls="pick-list">
     <button type="button" class="btn btn-ghost pick-own" data-act="pick-add">+ Eigenes</button></div>
-    ${key === 'f_interests' && finder.pid && (person(finder.pid) || {}).interests && person(finder.pid).interests.length > 1 ? `<button type="button" class="btn btn-ghost btn-small pick-all" data-act="f-allhob">Alle Hobbys von ${esc(finder.pidName === 'mich' ? 'mir' : finder.pidName)}</button>` : ''}
+    ${key === 'f_interests' && finder.pid && finder.name.trim() === finder.pidName && (person(finder.pid) || {}).interests && person(finder.pid).interests.length > 1 ? `<button type="button" class="btn btn-ghost btn-small pick-all" data-act="f-allhob">Alle Hobbys von ${esc(finder.pidName === 'mich' ? 'mir' : finder.pidName)}</button>` : ''}
     <div id="pick-list" class="pick-list" aria-live="polite"></div>
     <button type="button" class="btn wide pick-done" id="pick-done" data-act="close-sheet">Fertig</button>`);
   pickRender();
@@ -605,13 +605,17 @@ function personAge(p) {
 /* Kompakte Filterzeile im Finder: ein Tipp klappt die jeweilige Auswahl auf */
 function facetData() {
   const h = draft.f_interests || [];
-  const pr = finder.pid ? person(finder.pid) : null;
+  const anon = !(finder.pid && finder.name.trim() === finder.pidName);
+  const pr = !anon ? person(finder.pid) : null;
   const all = pr && pr.interests.length > 1 && h.length === pr.interests.length && pr.interests.every((x) => h.includes(x));
-  /* Nur Für wen, Budget, Hobbys. Geschlecht, Alter, Beziehung, No-Gos kommen aus dem Profil */
+  /* Mit Person aus der Liste: nur Für wen, Budget, Hobbys, der Rest kommt aus dem Profil.
+     Ohne Person zusätzlich Alter und Beziehung, weil sie die Treffer am stärksten ändern (Kinder-, Senioren-, Partner-Ideen). */
   return [
     ['who', finder.name.trim() ? 'Für ' + finder.name.trim() : 'Für wen?', !!finder.name.trim()],
     ['budget', finder.budget ? 'bis ' + finder.budget + ' €' : 'Budget', !!finder.budget],
     ['hob', all ? 'Alle Hobbys' : h.length ? h.slice(0, 2).join(', ') + (h.length > 2 ? ' +' + (h.length - 2) : '') : 'Hobbys', h.length > 0],
+    ...(anon ? [['age', finder.age ? (AGE_GROUPS.find((a) => a[0] === finder.age) || [])[1] : 'Alter', !!finder.age],
+      ['rel', finder.rel ? REL_GROUPS.find((r) => r[0] === finder.rel)[1] : 'Beziehung', !!finder.rel]] : []),
   ];
 }
 const facetsHtml = () => facetData().map(([k, label, on]) => `<button type="button" class="facet${on ? ' on' : ''}" data-act="f-facet" data-v="${k}" ${k === 'hob' ? 'aria-haspopup="dialog"' : `aria-expanded="${finder.open === k}" aria-controls="fp-${k}"`}>${esc(label)}<span class="facet-c" aria-hidden="true">${k === 'hob' ? '+' : (finder.open === k ? '▴' : '▾')}</span></button>`).join('');
@@ -701,6 +705,8 @@ function viewFinder(q) {
   }
   const key = JSON.stringify([finder.name, finder.gender, finder.age, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute, finder.rel]);
   if (key !== finder.key || !finder.results.length) { finderResults(false); finder.key = key; }
+  const ageBtns = AGE_GROUPS.concat([['', 'egal']]).map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.age === v}" data-act="f-age" data-v="${v}">${l}</button>`).join('');
+  const relBtns = REL_GROUPS.concat([['', 'egal']]).map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.rel === v}" data-act="f-rel" data-v="${v}">${l}</button>`).join('');
   const budgetBtns = BUDGETS.map((b) => `<button type="button" class="chip" aria-pressed="${finder.budget === b}" data-act="f-budget" data-v="${b}">bis ${b} €</button>`).join('') +
     `<button type="button" class="chip" aria-pressed="${!finder.budget}" data-act="f-budget" data-v="0">egal</button>`;
   return {
@@ -714,6 +720,8 @@ function viewFinder(q) {
       <div class="field"><label for="f-name">${data.people.length ? 'Oder für jemand anderen' : 'Für wen?'} <span class="opt">(optional)</span></label>
         <input id="f-name" class="input" placeholder="z. B. Mama oder Jonas" value="${esc(finder.name)}" data-live="f-name" autocomplete="off"><p class="hint" id="f-match"></p></div></div>
       <div hidden>${chipGroup('f_interests', 'Was mag die Person?', '')}</div>
+      <fieldset class="fpanel field" id="fp-age" ${finder.open === 'age' ? '' : 'hidden'}><legend class="sr-only">Alter</legend><div class="chips" role="group">${ageBtns}</div></fieldset>
+      <fieldset class="fpanel field" id="fp-rel" ${finder.open === 'rel' ? '' : 'hidden'}><legend class="sr-only">Beziehung</legend><div class="chips" role="group">${relBtns}</div></fieldset>
       <fieldset class="fpanel field" id="fp-budget" ${finder.open === 'budget' ? '' : 'hidden'}><legend class="sr-only">Budget</legend><div class="chips" role="group">${budgetBtns}</div></fieldset>
     </div>
     <section class="section" aria-labelledby="f-res-h"><h2 id="f-res-h" class="sr-only">Ideen</h2>
