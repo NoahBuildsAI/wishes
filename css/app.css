@@ -233,7 +233,7 @@ a.list-row:hover, .list-row.as-btn:hover { background: var(--accent-soft); color
 .count { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 56px; flex: none; border-radius: 14px; background: var(--green); color: #fff; font-size: .7rem; font-weight: 600; line-height: 1.1; }
 .count b { font-size: 1.5rem; font-weight: 800; line-height: 1; color: var(--butter); }
 .count b.s { font-size: .85rem; }
-.count.warn { background: var(--tomato); color: var(--deep); font-weight: 700; }
+.count.warn { background: #fff3c4; color: var(--deep); font-weight: 700; }
 .count.warn b { color: var(--deep); }
 .person-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .person-head h1 { margin: 0; }
@@ -640,3 +640,56 @@ p.orow-top { cursor: default; }
 /* Hobby-Chips: ohne Ideen etwas leiser, „Mehr“ gestrichelt */
 .chip-zero { color: var(--muted); }
 .chip-more { border-style: dashed; color: var(--accent); }
+
+/* Wichteln: ruhig, eine Hauptaktion, Nebenaktionen als kleine Icons */
+.more-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border: 0; background: none; color: var(--text); font: 600 1rem var(--font); text-align: left; text-decoration: none; cursor: pointer; }
+.more-link:hover { background: var(--soft); color: var(--text); }
+.more-link + .more-link, .more-row + .more-link, .more-link + .more-row { border-top: 1px solid var(--border); }
+.more-link > svg { width: 20px; height: 20px; flex: none; color: var(--accent); }
+.more-link .small { display: block; font-weight: 400; }
+.more-link::after { content: '›'; font-size: 1.6rem; line-height: 1; color: var(--muted); }
+.more-card > .more-link:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+.more-card > .more-link:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+.w-lead { margin: 4px 0 14px; color: var(--muted); font-size: 1rem; }
+.w-steps { margin: 0 0 8px; padding-left: 1.2rem; display: grid; gap: 6px; }
+.w-draft { padding-right: 10px; }
+.w-draft-a { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; min-height: 48px; }
+.w-draft .avatar svg { width: 18px; height: 18px; }
+.w-who { margin-bottom: 6px; }
+.w-who legend { font-weight: 700; margin-bottom: 8px; }
+.w-who .quick { margin-bottom: 8px; }
+.name-list .name-row { min-height: 56px; padding: 6px 6px 6px 8px; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.name-row .avatar { width: 36px; height: 36px; font-size: .95rem; }
+.name-row .name-in { flex: 1 1 0; min-width: 0; min-height: 44px; border: 0; background: transparent; padding: 6px 4px; font-weight: 700; }
+.name-row .name-in:focus { outline: none; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+.ic-x { color: var(--muted); border-color: transparent; background: transparent; font-weight: 400; }
+.ic-x:hover { color: var(--text); border-color: var(--border); background: var(--surface); }
+.w-paste { margin: 0 0 4px; }
+.w-set { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 10px; }
+.w-set .field { margin-bottom: 0; }
+.w-set + .field { margin-top: 14px; }
+.w-go { margin-top: 18px; }
+.w-go svg, .w-next svg { width: 20px; height: 20px; }
+.w-note { margin: 0 0 12px; }
+.w-prog { margin: 0 0 14px; }
+.w-prog p { margin: 6px 0 0; color: var(--muted); }
+.w-prog strong { color: var(--text); }
+.w-bar { height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; }
+.w-bar i { display: block; height: 100%; background: var(--green); border-radius: 4px; transition: width .3s; }
+.w-next { margin-bottom: 6px; }
+.w-explain { margin: 0 0 14px; }
+.w-done { margin: 0 0 14px; }
+.w-people { margin-top: 12px; }
+.w-person { gap: 8px; padding-right: 8px; }
+.w-person .grow { min-width: 0; }
+.w-person strong { display: block; overflow-wrap: anywhere; }
+.w-stat { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: 0 0 0 -6px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 500 .85rem var(--font); cursor: pointer; }
+.w-stat:hover { background: var(--surface); }
+.w-stat .hint-dot { margin: 0 2px 0 0; }
+.w-person.is-sent .w-stat { color: var(--ok); font-weight: 600; }
+.w-person.is-sent { background: #f4f8f5; }
+.w-person .ic-btn svg { width: 18px; height: 18px; }
+@media (max-width: 360px) { .w-set { grid-template-columns: 1fr; } }
+.w-add { flex-wrap: wrap; }
+.w-add .input { flex: 1 1 0; min-width: 0; }
+.w-add .field-error { flex-basis: 100%; order: 3; margin: 0 8px 4px; }
