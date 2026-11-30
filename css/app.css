@@ -414,8 +414,19 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .li-info b { margin-left: auto; font-weight: 600; text-align: right; }
 .li-info b .hint-dot { margin: 0 6px 0 0; }
 .li-info button { cursor: pointer; border-radius: 0; }
-.li-info button:last-child { border-radius: 0 0 14px 14px; }
+.li-info > button:last-child { border-radius: 0 0 14px 14px; }
 .li-info .li-note { font-style: normal; }
+.li-info > .li-shop { padding: 0 6px 0 0; gap: 4px; }
+.li-shop a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 6px 8px 12px; color: var(--text); text-decoration: none; border-radius: 14px 0 0 0; }
+.li-shop a:hover .li-go { text-decoration: underline; }
+.li-shop-t { display: grid; line-height: 1.25; }
+.li-shop-t .small { font-size: .75rem; color: var(--muted); font-weight: 600; }
+.li-shop-t .small:empty { display: none; }
+.li-go { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.li-go svg { color: var(--accent); }
+.li-info .li-link, .li-link { flex: none; min-height: 0; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--surface); color: var(--accent); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.li-link:hover { border-color: var(--accent); background: var(--accent-soft); }
+.li-link svg { color: var(--accent); }
 .li-title { font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .is-given .li-title { text-decoration: line-through; color: var(--muted); }
 .li-note { font-size: .875rem; color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
