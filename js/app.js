@@ -1408,6 +1408,7 @@ function route() {
   const [a, b, c] = seg;
   if (!a) return viewHome();
   if (a === 'finden') return viewFinder(q);
+  if (a === 'merken') return viewMerken(q);
   if (a === 'wichteln' && !b) return viewWichtelList();
   if (a === 'wichteln' && b === 'neu') return viewWichtelNew('');
   if (a === 'wichteln' && c === 'bearbeiten') return viewWichtelNew(b);
@@ -1424,6 +1425,24 @@ function route() {
   if (a === 'menschen') return viewPerson(b);
   if (a === 'hilfe') return viewHelp();
   return viewNotFound();
+}
+/* Idee von einer Ratgeber-Seite übernehmen: #/merken?t=Titel&p=Preis&u=Link&h=Hobby → Start, dann „merken für …“ */
+function viewMerken(q) {
+  const idea = { title: String(q.t || '').trim().slice(0, 120), price: String(q.p || '').replace(/[^\d.,]/g, ''), url: isAffiliate(q.u) ? q.u : '', hobby: q.h || '' };
+  history.replaceState(null, '', '#/');
+  const v = viewHome(); const after = v.after;
+  v.after = () => {
+    if (after) after();
+    if (!idea.title) return;
+    if (savedWhere(idea.title).length) { toast('„' + idea.title + '“ ist schon gemerkt'); return; }
+    if (!data.people.length) {
+      const sv = newIdea({ id: uid('s'), title: idea.title, price: idea.price, url: idea.url, hobby: idea.hobby }); data.saved.unshift(sv); save(); render(true);
+      toast('In „Allgemein“ gemerkt', { label: 'Person zuordnen', fn: () => { if (data.saved.includes(sv)) saveIdeaSheet(Object.assign({}, sv, { savedId: sv.id }), ''); } });
+      return;
+    }
+    saveIdeaSheet(idea, '');
+  };
+  return v;
 }
 function render(keepScroll) {
   const v = route();
