@@ -829,7 +829,7 @@ function viewWichtelGroup(id) {
   return {
     title: g.name + ' – Wichteln – Wishes',
     tab: 'wichteln',
-    html: `<p class="crumb"><a href="#/wichteln">← Wichteln</a></p>
+    html: `<div class="row gap list-top"><p class="crumb grow"><a href="#/wichteln">← Wichteln</a></p><span class="head-acts"><a class="ic-btn" href="#/wichteln/${g.id}/bearbeiten" aria-label="Runde bearbeiten" title="Bearbeiten">${ICON_EDIT}</a></span></div>
     <h1>${esc(g.name)}</h1>
     <p class="muted">${g.people.length} Personen${g.budget ? ' · bis ' + euro(g.budget) : ''}${g.date ? ' · ' + esc(fmtDate(g.date)) + ' (' + inDays(daysUntilDate(g.date)) + ')' : ''}</p>
     ${(g.excl || []).length ? `<p class="muted small">Ausschlüsse: ${g.excl.map(([a2, b2]) => esc(a2) + ' ⇄ ' + esc(b2)).join(', ')}</p>` : ''}
@@ -838,16 +838,15 @@ function viewWichtelGroup(id) {
     <ul class="list send-list">${g.people.map((n) => `<li class="send-row">
       <div class="row gap"><span class="avatar" aria-hidden="true">${initial(n)}</span><strong class="grow">${esc(n)}${(g.stale || []).includes(n) && !sent[n] ? '<span class="stale">⚠ hat noch einen alten Link – bitte neu senden</span>' : ''}</strong>
         <label class="check small"><input type="checkbox" data-live="w-sent" data-g="${g.id}" data-n="${esc(n)}" ${sent[n] ? 'checked' : ''}><span>verschickt</span><span class="sr-only"> (Link an ${esc(n)})</span></label></div>
-      <div class="send-btns"><button type="button" class="btn btn-small" data-act="w-send" data-g="${g.id}" data-n="${esc(n)}" aria-label="${canShare() ? 'Teilen' : 'Per WhatsApp'}: Link für ${esc(n)}">${canShare() ? 'Teilen' : 'Per WhatsApp'}</button>
+      <div class="send-btns"><button type="button" class="btn btn-small${n === g.people.find((x) => !sent[x]) ? '' : ' btn-ghost'}" data-act="w-send" data-g="${g.id}" data-n="${esc(n)}" aria-label="${canShare() ? 'Teilen' : 'Per WhatsApp'}: Link für ${esc(n)}">${canShare() ? 'Teilen' : 'Per WhatsApp'}</button>
       <button type="button" class="btn btn-ghost btn-small" data-act="w-copy" data-g="${g.id}" data-n="${esc(n)}" aria-label="Link kopieren für ${esc(n)}">Link kopieren</button></div></li>`).join('')}</ul>
     <p class="hint">Machst du selbst mit? Öffne nur deinen eigenen Link – sonst ist die Überraschung weg.</p>
     <section class="section card soft"><h2>Nachricht für eure Gruppe</h2>
       <p id="w-groupmsg">${esc(groupMessage(g))}</p>
       <button type="button" class="btn btn-ghost" data-act="w-copymsg" data-g="${g.id}">Text kopieren</button></section>
-    <section class="section"><h2>Runde verwalten</h2><div class="row gap wrap">
-      <a class="btn btn-ghost" href="#/wichteln/${g.id}/bearbeiten">Bearbeiten</a>
+    <details class="section more"><summary>Runde verwalten</summary><div class="row gap wrap">
       <button type="button" class="btn btn-ghost" data-act="w-redraw" data-g="${g.id}">Neu auslosen</button>
-      <button type="button" class="btn btn-ghost danger-text" data-act="w-delete" data-g="${g.id}">Runde löschen</button></div></section>`,
+      <button type="button" class="btn btn-ghost danger-text" data-act="w-delete" data-g="${g.id}">Runde löschen</button></div></details>`,
   };
 }
 const groupMessage = (g) => `🎅 Wir wichteln${g.date ? ' am ' + fmtDate(g.date) : ''}! Budget: ${g.budget ? 'bis ' + euro(g.budget) : 'frei'}. Jede:r bekommt gleich einen persönlichen Link, der verrät, wen ihr beschenkt. Tipp: Erstellt euren Wunschzettel und postet den Link hier: ${shareUrl('wunschzettel', 'wichteln')}`;
@@ -1048,6 +1047,8 @@ function readIdeaForm(f, i) {
 const listState = { id: '', filter: '', open: '' };
 const hostOf = (u) => { try { return new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const hrefOf = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
+const ICON_SHARE = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+const ICON_EDIT = '<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const ICON_SEARCH = '<svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const ICON_PRODUCT = '<svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
 /* Etikett: „Suche · Amazon“ (noch kein bestimmtes Produkt) oder „Produkt · Amazon“ */
@@ -1173,8 +1174,8 @@ function viewPerson(id) {
   const editHref = p ? '#/menschen/' + p.id + '/bearbeiten' : '';
   return {
     title: l.name + ' – Wishes', tab: 'menschen',
-    html: `<div class="row gap list-top"><p class="crumb grow"><a href="#/menschen">← Meine Menschen</a></p>${l.ideas.length ? `<button type="button" class="btn btn-small btn-butter" data-act="li-share" data-l="${l.id}">Teilen</button>` : ''}</div>
-    <div class="person-head">${l.all ? '<span class="avatar big av-gift" aria-hidden="true"></span>' : me ? '<span class="avatar big av-checks" aria-hidden="true">★</span>' : `<span class="avatar big" aria-hidden="true">${initial(l.name)}</span>`}<div class="grow"><h1>${esc(l.name)}</h1>${l.all ? '<p class="muted small">Ideen, die noch zu niemandem gehören</p>' : me ? `<p class="muted small">${p.name ? 'Von ' + esc(p.name) + ' · ' : ''}Teile sie mit Familie und Freunden</p>` : (p.relation ? `<p class="muted small">${esc(p.relation)}</p>` : '')}</div>${p ? `<a class="btn btn-ghost btn-small" href="${editHref}">Bearbeiten</a>` : ''}</div>
+    html: `<div class="row gap list-top"><p class="crumb grow"><a href="#/menschen">← Meine Menschen</a></p><span class="head-acts">${l.ideas.length ? `<button type="button" class="ic-btn" data-act="li-share" data-l="${l.id}" aria-label="Liste teilen" title="Teilen">${ICON_SHARE}</button>` : ''}${p ? `<a class="ic-btn" href="${editHref}" aria-label="${me ? 'Meine Angaben' : esc(l.name)} bearbeiten" title="Bearbeiten">${ICON_EDIT}</a>` : ''}</span></div>
+    <div class="person-head">${l.all ? '<span class="avatar big av-gift" aria-hidden="true"></span>' : me ? '<span class="avatar big av-checks" aria-hidden="true">★</span>' : `<span class="avatar big" aria-hidden="true">${initial(l.name)}</span>`}<div class="grow"><h1>${esc(l.name)}</h1>${l.all ? '<p class="muted small">Ideen, die noch zu niemandem gehören</p>' : me ? `<p class="muted small">${p.name ? 'Von ' + esc(p.name) + ' · ' : ''}Teile sie mit Familie und Freunden</p>` : (p.relation ? `<p class="muted small">${esc(p.relation)}</p>` : '')}</div></div>
     ${p && (facts || p.notes) ? `<details class="more person-more"><summary>${esc(facts || (me ? 'Meine Angaben' : 'Angaben zu ' + p.name))}</summary><div class="card facts">
       ${ageTxt ? `<p><strong>Alter:</strong> ${esc(ageTxt)}</p>` : ''}
       ${p.interests.length ? `<p><strong>${me ? 'Das mag ich' : 'Interessen'}:</strong> ${p.interests.map((t) => `<span class="tag">${esc(t)}</span>`).join(' ')}</p>` : ''}
@@ -1184,13 +1185,13 @@ function viewPerson(id) {
       ${nb && !me ? `<button type="button" class="btn btn-ghost btn-small" data-act="ics-one" data-p="${p.id}">Geburtstag in Kalender</button>` : ''}
     </div></details>` : ''}
     <form data-form="idea" data-l="${l.id}" class="quick"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="${l.all ? 'Idee notieren …' : me ? 'Wunsch notieren …' : 'Idee für ' + esc(l.name) + (f ? ' (' + esc(f) + ')' : '') + ' …'}" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>
-    <div class="find-row"><span class="muted small">${me ? 'Keine Idee, was du dir wünschst?' : 'Keine Idee?'}</span><a class="btn btn-small find-btn" href="${findHref('')}">${l.all ? 'Ideen finden' : (f ? esc(f) + '-Ideen für ' : 'Ideen für ') + esc(who) + ' finden'}</a></div>
+    <div class="find-row"><a class="find-link" href="${findHref('')}">${l.all ? 'Ideen finden' : (f ? esc(f) + '-Ideen für ' : 'Ideen für ') + esc(who) + ' finden'}</a></div>
     ${hobbies.length >= 2 || f ? `<div class="chips hob-filter" role="group" aria-label="Nach Hobby filtern"><button type="button" class="chip chip-s" aria-pressed="${!f}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${f === h}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}<span class="chip-n">${l.ideas.filter((i) => i.hobby === h).length}</span></button>`).join('')}</div>` : ''}
     ${occs.length ? `<div class="occs">${occs.map((x) => occCard(l, x, active.filter((i) => i.occ === x.o.id), loose, findHref)).join('')}</div>` : ''}
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
     ${occs.length && (loose.length || active.length) ? '<h2 class="h-small li-sec">Weitere Ideen · ohne Anlass</h2>' : ''}
     ${loose.length ? `<ul class="li-list">${loose.map((i) => listRow(l, i)).join('')}</ul>` : (active.length ? (occs.length ? '<p class="hint">Alle Ideen haben einen Anlass.</p>' : '') : `<p class="empty">${f ? 'Noch keine Idee zu ' + esc(f) + '.' : me ? 'Noch leer. Notiere oben, was du dir wünschst, dann teil die Liste.' : 'Noch leer. Tipp oben eine Idee ein oder lass dir welche vorschlagen.'}</p>`)}
-    ${fu.length ? `<section class="follow" aria-labelledby="fu-h"><h2 class="h-small" id="fu-h">Passt zu Verschenktem</h2><ul class="follow-list">${fu.map((x) => `<li class="follow-row"><span class="grow"><strong>${esc(x.title)}</strong><span class="small muted">Weil ${esc(x.from.title)}${givenWhen(p, x.from) ? ' (' + esc(givenWhen(p, x.from)) + ')' : ''} gut ankam · ca. ${euro(x.price)}</span></span><button type="button" class="btn btn-small" data-act="fu-add" data-l="${l.id}" data-title="${esc(x.title)}" data-price="${x.price}" data-url="${esc(x.url)}" data-hobby="${esc(x.hobby || '')}">Merken</button></li>`).join('')}</ul></section>` : ''}
+    ${fu.length ? `<section class="follow" aria-labelledby="fu-h"><h2 class="h-small" id="fu-h">Passt zu Verschenktem</h2><ul class="follow-list">${fu.map((x) => `<li class="follow-row"><span class="grow"><strong>${esc(x.title)}</strong><span class="small muted">Weil ${esc(x.from.title)}${givenWhen(p, x.from) ? ' (' + esc(givenWhen(p, x.from)) + ')' : ''} gut ankam · ca. ${euro(x.price)}</span></span><button type="button" class="btn btn-ghost btn-small" data-act="fu-add" data-l="${l.id}" data-title="${esc(x.title)}" data-price="${x.price}" data-url="${esc(x.url)}" data-hobby="${esc(x.hobby || '')}">+ Merken</button></li>`).join('')}</ul></section>` : ''}
     ${given.length ? `<details class="section more" ${given.some((i) => i.id === listState.open) ? 'open' : ''}><summary>${me ? 'Schon bekommen' : 'Schon verschenkt'} (${given.length})</summary><ul class="li-list">${given.map((i) => listRow(l, i)).join('')}</ul></details>` : ''}
 `,
   };

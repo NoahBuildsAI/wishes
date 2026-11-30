@@ -512,3 +512,12 @@ p.orow-top { cursor: default; }
 .wl-geburtstag { --wl-bg: #ffb8d2; --wl-ink: #0a2a20; --wl-accent: #ff5a36; --wl-dot: #ff5a36; --wl-pattern: radial-gradient(#ffd84d 2.5px, transparent 3px), radial-gradient(#0f4c3a 2px, transparent 2.6px); --wl-pattern-size: 26px 26px, 34px 34px; }
 .wl-baby { --wl-bg: #d9ecf2; --wl-ink: #0a2a20; --wl-accent: #0f4c3a; --wl-dot: #8fc3d4; --wl-pattern: radial-gradient(rgba(255, 255, 255, .9) 4px, transparent 4.6px); --wl-pattern-size: 30px 30px; }
 .wl-sterne { --wl-bg: #13204a; --wl-accent: #ffd84d; --wl-dot: #ffd84d; --wl-pattern: radial-gradient(#ffd84d 1.2px, transparent 1.8px), radial-gradient(rgba(255, 255, 255, .7) 1px, transparent 1.5px); --wl-pattern-size: 40px 40px, 23px 23px; }
+
+/* Eine Hauptaktion pro Liste: Teilen/Bearbeiten als Icons, Finden als Link */
+.head-acts { display: flex; gap: 8px; flex: none; }
+.ic-btn { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--surface); color: var(--accent); display: grid; place-items: center; cursor: pointer; text-decoration: none; padding: 0; }
+.ic-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ic-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.find-row { justify-content: flex-start; margin: 2px 0 16px; }
+.find-link { font-weight: 700; font-size: .95rem; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+.find-link::before { content: '✨\00a0'; }
