@@ -641,6 +641,33 @@ p.orow-top { cursor: default; }
 .chip-zero { color: var(--muted); }
 .chip-more { border-style: dashed; color: var(--accent); }
 
+.chip-add { border-style: dashed; color: var(--accent); font-weight: 600; }
+.hob-add { background: var(--soft); border-radius: var(--radius); padding: 12px; margin: 0 0 14px; display: grid; gap: 10px; }
+.hob-add-l { font-size: .9rem; color: var(--muted); font-weight: 600; }
+.hob-add .hint { margin: 0; }
+
+/* Nach dem Anlass: ruhige Nachfrage, vergangene einmalige Anlässe */
+.occ-ask-box { background: #fffbea; }
+.occ-h.as-div { cursor: default; }
+.occ-ask { padding: 0 12px 12px; }
+.occ-ask-q { margin: 0 0 8px; font-weight: 700; }
+.ask-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.ask-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 14px; padding: 6px 10px 6px 8px; cursor: pointer; min-height: 52px; }
+.ask-row input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
+.ask-row .gtile { width: 40px; height: 40px; border-radius: 11px; }
+.ask-row .gtile svg { width: 20px; height: 20px; }
+.ask-row strong { display: block; line-height: 1.25; }
+.ask-row .small { display: block; }
+.ask-keep { border: 0; margin: 0 0 12px; padding: 0; }
+.ask-keep legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.ask-keep .seg { display: flex; gap: 4px; background: var(--surface); border-radius: 12px; padding: 4px; }
+.ask-keep .seg label { flex: 1; }
+.ask-keep .seg input { position: absolute; opacity: 0; pointer-events: none; }
+.ask-keep .seg span { display: block; text-align: center; padding: 8px 6px; border-radius: 9px; font-weight: 600; font-size: .9rem; cursor: pointer; }
+.ask-keep .seg input:checked + span { background: var(--accent); color: #fff; }
+.ask-keep .seg input:focus-visible + span { outline: 3px solid var(--focus); }
+.occ-past { margin-top: 12px; }
+.occ-past .list-row { background: #f4f8f5; }
 /* Wichteln: ruhig, eine Hauptaktion, Nebenaktionen als kleine Icons */
 .more-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border: 0; background: none; color: var(--text); font: 600 1rem var(--font); text-align: left; text-decoration: none; cursor: pointer; }
 .more-link:hover { background: var(--soft); color: var(--text); }

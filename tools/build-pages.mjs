@@ -257,7 +257,7 @@ ${h.intro.map((p) => `<p class="lead">${esc(p)}</p>`).join('\n')}
 ${items}
 </ul>
 <p class="hint center">Mit „+“ merkst du dir eine Idee in Wishes, für dich oder jemand anderen.</p>
-<section class="section card soft rg-cta"><h2>Nichts Passendes dabei?</h2><p>Wähl Hobbys und Budget, Wishes schlägt dir passende Ideen aus über 300 Geschenken vor.</p><a class="btn rg-go" href="../#/finden${h.finder ? '?' + h.finder : ''}">Passende Ideen finden</a></section>
+<section class="section card soft rg-cta"><h2>Nichts Passendes dabei?</h2><p>Wähl Interessen und Budget, Wishes schlägt dir passende Ideen aus über 300 Geschenken vor.</p><a class="btn rg-go" href="../#/finden${h.finder ? '?' + h.finder : ''}">Passende Ideen finden</a></section>
 <article class="rg-text">
 ${seo.more.map(([t, ps]) => `<h2>${esc(t)}</h2>\n${ps.map((p) => `<p>${esc(p)}</p>`).join('\n')}`).join('\n')}
 ${seo.faq.length ? `<h2>Häufige Fragen</h2>\n<dl class="rg-faq">${seo.faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>` : ''}
