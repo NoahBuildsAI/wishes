@@ -1017,6 +1017,25 @@ document.addEventListener('focusin', (e) => { if (e.target.id === 'i-new') dropO
 document.addEventListener('input', (e) => { if (e.target.id === 'i-new') dropOpen(true); });
 document.addEventListener('click', (e) => { const d = document.getElementById('i-drop'); if (d && !d.hidden && !e.target.closest('#i-drop, form[data-form="idea"]')) dropOpen(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dropOpen(false); });
+/* Hobby-Chips höchstens 3 Zeilen; der Rest (wenige oder keine Ideen) hinter „Mehr“. Das gewählte Hobby bleibt immer sichtbar. */
+function fitChips() {
+  const box = document.querySelector('.hob-filter'); if (!box) return;
+  const more = box.querySelector('.chip-more'); if (!more) return;
+  const chips = [...box.querySelectorAll('[data-act="li-filter"]')];
+  chips.forEach((c) => { c.hidden = false; }); more.hidden = true;
+  if (listState.hobAll) { more.hidden = false; more.textContent = 'Weniger'; if (rowsOf(box, chips.concat(more)) <= 3) { /* passt ohnehin */ } return; }
+  if (rowsOf(box, chips) <= 3) return;
+  more.hidden = false;
+  const hide = []; const cand = chips.slice(1).filter((c) => c.getAttribute('aria-pressed') !== 'true').reverse();
+  for (const c of cand) {
+    c.hidden = true; hide.push(c);
+    more.textContent = 'Mehr (' + hide.length + ')';
+    if (rowsOf(box, chips.filter((x) => !x.hidden).concat(more)) <= 3) break;
+  }
+}
+function rowsOf(box, els) { const tops = new Set(els.map((e) => Math.round(e.offsetTop))); return tops.size; }
+let fitT = null;
+window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitChips, 120); });
 /* Reihenfolge der Listen auf „Meine Menschen“: Standard = Allgemein, dann alle nach nächstem Geburtstag (auch die eigene).
    Frei änderbar per langem Drücken oder „Reihenfolge ändern“, gespeichert in data.order */
 let sortMode = false;
@@ -1283,11 +1302,14 @@ function occCard(l, x, items, loose, findHref) {
 function viewPerson(id) {
   const l = listOf(id);
   if (!l) return viewNotFound('Diese Liste gibt es nicht (mehr).');
-  if (listState.id !== l.id) Object.assign(listState, { id: l.id, filter: '', open: '', occ: null });
+  if (listState.id !== l.id) Object.assign(listState, { id: l.id, filter: '', open: '', occ: null, hobAll: false });
   const p = l.p; const me = !!(p && p.self); const nb = p ? nextBirthday(p) : null;
   const occs = p ? occList(p) : [];
   if (!listState.occ) { listState.occ = {}; const first = occs.find((x) => x.days != null) || occs[0]; if (first) listState.occ[first.o.id] = true; }
-  const hobbies = [...new Set(l.ideas.map((i) => i.hobby).filter(Boolean))];
+  /* Hobby-Chips: Hobbys aus den Ideen und aus dem Profil, nach Anzahl der Ideen sortiert (fitChips kürzt auf 3 Zeilen) */
+  const hobN = (h) => l.ideas.filter((i) => i.hobby === h && i.status !== 'verschenkt').length;
+  const hobbies = [...new Set(l.ideas.map((i) => i.hobby).filter(Boolean).concat(l.p ? l.p.interests : []))]
+    .map((h, n) => ({ h, n, c: hobN(h) })).sort((a, b) => (b.c - a.c) || (a.n - b.n)).map((x) => x.h);
   if (listState.filter && !hobbies.includes(listState.filter)) listState.filter = '';
   const f = listState.filter;
   const shown = l.ideas.filter((i) => !f || i.hobby === f);
@@ -1320,7 +1342,7 @@ function viewPerson(id) {
       </div></details>` : ''}</div>
     <form data-form="idea" data-l="${l.id}" class="quick"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="${l.all ? 'Idee notieren …' : me ? 'Wunsch notieren …' : 'Idee für ' + esc(l.name) + (f ? ' (' + esc(f) + ')' : '') + ' …'}" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>
     <div class="i-drop" id="i-drop" hidden></div>
-    ${hobbies.length >= 2 || f ? `<div class="chips hob-filter" role="group" aria-label="Nach Hobby filtern"><button type="button" class="chip chip-s" aria-pressed="${!f}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${f === h}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}<span class="chip-n">${l.ideas.filter((i) => i.hobby === h).length}</span></button>`).join('')}</div>` : ''}
+    ${hobbies.length >= 2 || f ? `<div class="chips hob-filter${listState.hobAll ? ' all' : ''}" role="group" aria-label="Nach Hobby filtern"><button type="button" class="chip chip-s" aria-pressed="${!f}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s${hobN(h) ? '' : ' chip-zero'}" aria-pressed="${f === h}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}${hobN(h) ? `<span class="chip-n">${hobN(h)}</span>` : ''}</button>`).join('')}<button type="button" class="chip chip-s chip-more" data-act="hob-more" aria-expanded="${!!listState.hobAll}" hidden></button></div>` : ''}
     ${occs.length ? `<div class="occs">${occs.map((x) => occCard(l, x, active.filter((i) => i.occ === x.o.id), loose, findHref)).join('')}</div>` : ''}
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
     ${occs.length && (loose.length || active.length) ? '<h2 class="h-small li-sec">Weitere Ideen · ohne Anlass</h2>' : ''}
@@ -1447,6 +1469,7 @@ function render(keepScroll) {
     if (l.dataset.tab === v.tab) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
   });
   if (v.after) v.after();
+  fitChips();
   restoreDraft();
   const r = location.hash;
   if (!keepScroll && r !== lastRoute) {
@@ -1920,6 +1943,7 @@ const actions = {
   },
   'li-share': (t) => { const d = t.closest('details.dd'); if (d) d.open = false; shareSheet(t.dataset.l); },
   'sort-start': () => setSort(true),
+  'hob-more': () => { listState.hobAll = !listState.hobAll; render(true); const b = document.querySelector('.hob-filter .chip-more'); if (b) b.focus({ preventScroll: true }); },
   'drop-note': () => { const f = document.querySelector('form[data-form="idea"]'); if (f) forms.idea(f); },
   'drop-add': (t) => {
     const l = listOf(listState.id); if (!l) return;
