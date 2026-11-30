@@ -630,9 +630,12 @@ function facetData() {
   const anon = !(finder.pid && finder.name.trim() === finder.pidName);
   /* Mit Person aus der Liste: nur Für wen und Budget (Hobbys als eigene Reihe darunter), der Rest kommt aus dem Profil.
      Ohne Person zusätzlich Alter und Beziehung, weil sie die Treffer am stärksten ändern (Kinder-, Senioren-, Partner-Ideen). */
+  const h = draft.f_interests || []; const base = finder.hobBase || [];
+  const all = base.length > 1 && base.every((x) => h.includes(x));
   return [
     ['who', finder.name.trim() ? 'Für ' + finder.name.trim() : 'Für wen?', !!finder.name.trim()],
     ['budget', finder.budget ? 'bis ' + finder.budget + ' €' : 'Budget', !!finder.budget],
+    ['hob', all ? 'Alle Interessen' : h.length ? h.slice(0, 2).join(', ') + (h.length > 2 ? ' +' + (h.length - 2) : '') : 'Interessen', h.length > 0],
     ...(anon ? [['age', finder.age ? (AGE_GROUPS.find((a) => a[0] === finder.age) || [])[1] : 'Alter', !!finder.age],
       ['rel', finder.rel ? REL_GROUPS.find((r) => r[0] === finder.rel)[1] : 'Beziehung', !!finder.rel]] : []),
   ];
@@ -684,11 +687,11 @@ document.addEventListener('input', (e) => { if (e.target.id === 'hob-q') { const
 function hobRowHtml() {
   const base = finder.hobBase || []; const sel = draft.f_interests || [];
   const all = base.length > 0 && base.every((x) => sel.includes(x));
-  const chips = base.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${!all && sel.includes(h)}" data-act="f-hob" data-v="${esc(h)}">${esc(h)}</button>`).join('');
+  const chips = base.map((h) => `<button type="button" class="chip chip-s" aria-pressed="${base.length === 1 ? sel.includes(h) : !all && sel.includes(h)}" data-act="f-hob" data-v="${esc(h)}">${esc(h)}</button>`).join('');
   return (base.length > 1 ? `<button type="button" class="chip chip-s" aria-pressed="${all}" data-act="f-hob" data-v="">Alle</button>` : '') + chips +
     `<button type="button" class="chip chip-s chip-add" data-act="hob-add" data-w="f" aria-expanded="${hobAdd.where === 'f'}">+ Interesse</button>`;
 }
-const facetsHtml = () => facetData().map(([k, label, on]) => `<button type="button" class="facet${on ? ' on' : ''}" data-act="f-facet" data-v="${k}" ${k === 'hob' ? 'aria-haspopup="dialog"' : `aria-expanded="${finder.open === k}" aria-controls="fp-${k}"`}>${esc(label)}<span class="facet-c" aria-hidden="true">${k === 'hob' ? '+' : (finder.open === k ? '▴' : '▾')}</span></button>`).join('');
+const facetsHtml = () => facetData().map(([k, label, on]) => `<button type="button" class="facet${on ? ' on' : ''}" data-act="f-facet" data-v="${k}" aria-expanded="${finder.open === k}" aria-controls="fp-${k}">${esc(label)}<span class="facet-c" aria-hidden="true">${finder.open === k ? '▴' : '▾'}</span></button>`).join('');
 function refreshFacets(focus) {
   const box = document.getElementById('f-facets'); if (!box) return;
   box.innerHTML = facetsHtml();
@@ -746,7 +749,7 @@ function updateFinder(reshuffle) {
 function viewFinder(q) {
   if (q.reset) {
     const prev = { name: finder.name, gender: finder.gender, age: finder.age, rel: finder.rel, interests: finder.interests.slice(), noGos: finder.noGos.slice(), lastMinute: finder.lastMinute, budget: finder.budget };
-    Object.assign(finder, { name: '', gender: '', age: '', rel: '', interests: [], noGos: [], lastMinute: false, budget: 30, key: '', pid: '', pidName: '', occ: '', hobBase: [] }); history.replaceState(null, '', '#/finden');
+    Object.assign(finder, { name: '', gender: '', age: '', rel: '', interests: [], noGos: [], lastMinute: false, budget: 30, key: '', pid: '', pidName: '', occ: '', hobBase: [], open: '' }); history.replaceState(null, '', '#/finden');
     setTimeout(() => { window.scrollTo(0, 0); const fn = document.getElementById('f-name'); if (fn) fn.focus({ preventScroll: true }); }, 0);
     if (prev.name || prev.gender || prev.age || prev.rel || prev.interests.length || prev.noGos.length || prev.lastMinute) setTimeout(() => toast('Neue Suche gestartet', () => { Object.assign(finder, prev, { key: '' }); render(true); }), 0);
   }
@@ -795,8 +798,6 @@ function viewFinder(q) {
     tab: 'finden',
     html: `<div class="row gap wrap head-row"><h1 class="grow">Geschenk finden</h1><a class="btn btn-ghost btn-small" id="f-reset" href="#/finden?reset=1" ${finder.name || finder.gender || finder.age || finder.rel || finder.interests.length || finder.noGos.length || finder.lastMinute ? '' : 'hidden'}>Neue Suche</a></div>
     <div class="facets" id="f-facets" role="group" aria-label="Filter">${facetsHtml()}</div>
-    <div class="chips hob-filter f-hobs" id="f-hobs" role="group" aria-label="Nach Interesse filtern">${hobRowHtml()}</div>
-    <div id="f-hobadd">${hobAddPanel('f')}</div>
     <div class="finder">
       <div class="fpanel" id="fp-who" ${finder.open === 'who' ? '' : 'hidden'}>
       ${data.people.length ? `<div class="field"><p class="label-like" id="f-people-l">Für jemanden aus deiner Liste?</p><div class="chips" role="group" aria-labelledby="f-people-l">${others().concat(selfP() ? [selfP()] : []).map((p) => `<a class="chip" href="${q.person === p.id ? '#/finden?reset=1' : '#/finden?person=' + p.id}" ${q.person === p.id || finder.pid === p.id ? 'aria-current="true"' : ''}>${esc(label(p))}</a>`).join('')}</div><p class="hint">Übernimmt Interessen, Alter und Budget aus dem Profil.</p></div>` : ''}
@@ -805,6 +806,8 @@ function viewFinder(q) {
       <div hidden>${chipGroup('f_interests', 'Was mag die Person?', '')}</div>
       <fieldset class="fpanel field" id="fp-age" ${finder.open === 'age' ? '' : 'hidden'}><legend class="sr-only">Alter</legend><div class="chips" role="group">${ageBtns}</div></fieldset>
       <fieldset class="fpanel field" id="fp-rel" ${finder.open === 'rel' ? '' : 'hidden'}><legend class="sr-only">Beziehung</legend><div class="chips" role="group">${relBtns}</div></fieldset>
+      <div class="fpanel field" id="fp-hob" ${finder.open === 'hob' ? '' : 'hidden'}><div class="chips hob-filter f-hobs" id="f-hobs" role="group" aria-label="Nach Interessen filtern">${hobRowHtml()}</div>
+        <div id="f-hobadd">${hobAddPanel('f')}</div><p class="hint">Mehrere antippen geht auch.</p></div>
       <fieldset class="fpanel field" id="fp-budget" ${finder.open === 'budget' ? '' : 'hidden'}><legend class="sr-only">Budget</legend><div class="chips" role="group">${budgetBtns}</div></fieldset>
     </div>
     <section class="section" aria-labelledby="f-res-h"><h2 id="f-res-h" class="sr-only">Ideen</h2>
@@ -1799,20 +1802,20 @@ const actions = {
   },
   'f-facet': (t) => {
     const v = t.dataset.v;
-    if (v === 'hob') { finder.open = ''; refreshFacets(); pickOpen('f_interests'); return; }
     finder.open = finder.open === v ? '' : v; refreshFacets(v);
   },
   'f-hob': (t) => {
     /* Wie auf der Personenseite: aus „Alle“ heraus wählt ein Tipp nur dieses Hobby, danach schaltet jeder Tipp eins dazu oder weg */
     const v = t.dataset.v; const list = draft.f_interests; const base = finder.hobBase || [];
     const all = base.length > 0 && base.every((x) => list.includes(x));
-    let next = !v ? base : all ? [v] : list.includes(v) ? list.filter((x) => x !== v) : list.concat([v]);
-    if (!next.length) next = base;
+    let next;
+    if (base.length === 1) next = list.includes(v) ? [] : [v];
+    else { next = !v ? base : all ? [v] : list.includes(v) ? list.filter((x) => x !== v) : list.concat([v]); if (!next.length) next = base; }
     list.splice(0, list.length, ...next);
     refreshChips('f_interests'); onDraftChange('f_interests');
     const b = document.querySelector('#f-hobs [data-v="' + v.replace(/"/g, '\\"') + '"]'); if (b) b.focus({ preventScroll: true });
   },
-  'hob-add': (t) => { finder.open = ''; hobAddToggle(t.dataset.w); },
+  'hob-add': (t) => hobAddToggle(t.dataset.w),
   'hob-pick': (t) => hobAddValue(t.dataset.w, t.dataset.v),
   'f-age': (t) => {
     finder.age = finder.age === t.dataset.v ? '' : t.dataset.v;
