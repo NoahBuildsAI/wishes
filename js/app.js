@@ -407,6 +407,7 @@ const ICON_TRASH = svgI('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>');
 const ICON_LINK = svgI('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 16);
 const ICON_NOTE = svgI('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>', 16);
 const ICON_CAL = svgI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', 16);
+const ICON_OUT = svgI('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/>', 15);
 const ICON_TAG = svgI('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', 16);
 const ST_ICON = { idee: svgI('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'), gekauft: ICON_CHECK, verschenkt: svgI('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/>') };
 const THEME_TINT = { 'Sport & Draußen': 't-green', 'Genuss': 't-butter', 'Kreativ': 't-pink', 'Technik & Spiele': 't-blue', 'Zuhause & Wohlfühlen': 't-butter', 'Kultur & Lernen': 't-blue', '': 't-pink' };
@@ -1198,16 +1199,19 @@ function listRow(l, i) {
   const sr = [STATUS[i.status], info ? (srch ? 'noch kein Produkt' : 'Produkt bei ' + info.shop) : '', loose ? 'noch kein Anlass' : ''].filter(Boolean).join(', ');
   const k = Object.keys(STATUS).indexOf(i.status);
   const occName = (occs.find((x) => x.o.id === i.occ) || {}).name;
-  const shopA = (txt) => isAffiliate(i.url)
-    ? `<a class="btn btn-ghost btn-small shop-btn" href="${esc(hrefOf(i.url))}" target="_blank" rel="sponsored noopener" ${srch ? `data-pick-l="${l.id}" data-pick-i="${i.id}"` : ''}><span>${txt}</span><span class="ad-in">Anzeige</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`
-    : `<a class="btn btn-ghost btn-small" href="${esc(hrefOf(i.url))}" target="_blank" rel="noopener nofollow" ${srch ? `data-pick-l="${l.id}" data-pick-i="${i.id}"` : ''}>${txt}<span class="sr-only"> (öffnet neues Fenster)</span></a>`;
+  /* Eine Shop-Zeile: die Zeile selbst öffnet Shop bzw. Suche, das Ketten-Icon fügt einen eigenen Link ein */
+  const shopUrl = info ? hrefOf(i.url) : E.amazonUrl(i.title);
+  const shopName = info ? info.shop : 'Amazon';
+  const ad = isAffiliate(shopUrl);
+  const pickAttr = !info || srch ? `data-pick-l="${l.id}" data-pick-i="${i.id}"` : '';
+  const shopRow = `<div class="li-shop"><a href="${esc(shopUrl)}" target="_blank" rel="${ad ? 'sponsored noopener' : 'noopener nofollow'}" ${pickAttr}>${info && !srch ? ICON_BAG : ICON_LENS}<span class="li-shop-t">${info && !srch ? 'Produkt bei ' + esc(shopName) : (info ? 'Noch kein Produkt' : 'Noch kein Link')}<span class="small">${info && !srch ? '' : 'Bei ' + esc(shopName) + ' suchen'}${ad ? (info && !srch ? 'Anzeige' : ' · Anzeige') : ''}</span></span><span class="li-go">${info && !srch ? 'Ansehen' : 'Suchen'}${ICON_OUT}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>
+      <button type="button" class="li-link" data-act="li-paste" data-l="${l.id}" data-i="${i.id}" aria-label="${esc(i.title)}: ${info && !srch ? 'Link ändern' : 'Eigenen Link einfügen'}">${ICON_LINK}</button></div>`;
   const view = `<div class="li-info">
-      <div>${info ? (srch ? ICON_LENS : ICON_BAG) : ICON_LINK}<span>${info ? (srch ? 'Noch kein Produkt' : 'Produkt') : 'Kein Link'}</span><b>${info ? esc(info.shop) : ''}</b></div>
+      ${shopRow}
       ${i.hobby ? `<div>${ICON_TAG}<span>Hobby</span><b>${esc(i.hobby)}</b></div>` : ''}
       ${occs.length && i.status !== 'verschenkt' ? `<button type="button" data-act="li-occ-ask" data-l="${l.id}" data-i="${i.id}">${ICON_CAL}<span>Anlass</span><b>${occName ? esc(occName) : '<span class="hint-dot"></span>Wählen'}</b></button>` : ''}
       ${i.note ? `<div>${ICON_NOTE}<span class="li-note">${esc(i.note)}</span></div>` : ''}
     </div>
-    <div class="row gap-s wrap">${info ? shopA(srch ? 'Bei ' + esc(info.shop) + ' suchen' : 'Im Shop ansehen') : ''}${!info || srch ? `<button type="button" class="btn btn-ghost btn-small" data-act="li-paste" data-l="${l.id}" data-i="${i.id}">Link einfügen</button>` : ''}</div>
     <div class="row gap-s li-actions"><button type="button" class="ic-btn" data-act="li-edit-open" data-i="${i.id}" aria-label="${esc(i.title)}: Bearbeiten">${ICON_EDIT}</button>
       <button type="button" class="ic-btn" data-act="idea-share" data-title="${esc(i.title)}" data-price="${esc(i.price || '')}" data-url="${esc(i.url ? hrefOf(i.url) : '')}" data-me="${l.p && l.p.self ? 1 : ''}" aria-label="${esc(i.title)}: ${l.p && l.p.self ? 'Wunsch teilen' : 'Teilen'}">${ICON_SHARE}</button>
       <button type="button" class="ic-btn" data-act="li-del" data-l="${l.id}" data-i="${i.id}" aria-label="${esc(i.title)}: Löschen">${ICON_TRASH}</button>
