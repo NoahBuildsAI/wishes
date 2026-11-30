@@ -1004,7 +1004,7 @@ function dropSugs(l, f) {
 function dropHtml() {
   const l = listOf(listState.id); if (!l) return '';
   const inp = document.getElementById('i-new'); const q = inp ? inp.value.trim() : '';
-  const f = listState.filter; const p = l.p; const me = !!(p && p.self);
+  const f = oneFilter(); const p = l.p; const me = !!(p && p.self);
   const hit = q.length >= 3 ? (E.searchInterests(q).direct[0] || '') : '';
   const hob = hit || f;
   const who = p ? forName(p) : '';
@@ -1196,7 +1196,9 @@ function readIdeaForm(f, i) {
   i.price = f.price.value ? Math.max(0, Math.round(Number(f.price.value))) || '' : '';
   i.hobby = f.hobby.value.trim(); i.url = E.productUrl(f.url.value.trim()); i.note = f.note.value.trim();
 }
-const listState = { id: '', filter: '', open: '', edit: '' };
+const listState = { id: '', filters: [], open: '', edit: '' };
+/* Genau ein Hobby gewählt? Dann wird es für neue Ideen und „Ideen finden“ übernommen */
+const oneFilter = () => (listState.filters.length === 1 ? listState.filters[0] : '');
 const hostOf = (u) => { try { return new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const hrefOf = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
 /* Erster Link in einem Text (Teilen-Texte aus Shop-Apps enthalten oft Titel + Link) */
@@ -1309,7 +1311,7 @@ function occCard(l, x, items, loose, findHref) {
 function viewPerson(id) {
   const l = listOf(id);
   if (!l) return viewNotFound('Diese Liste gibt es nicht (mehr).');
-  if (listState.id !== l.id) Object.assign(listState, { id: l.id, filter: '', open: '', occ: null, hobAll: false });
+  if (listState.id !== l.id) Object.assign(listState, { id: l.id, filters: [], open: '', occ: null, hobAll: false });
   const p = l.p; const me = !!(p && p.self); const nb = p ? nextBirthday(p) : null;
   const occs = p ? occList(p) : [];
   if (!listState.occ) { listState.occ = {}; const first = occs.find((x) => x.days != null) || occs[0]; if (first) listState.occ[first.o.id] = true; }
@@ -1317,9 +1319,9 @@ function viewPerson(id) {
   const hobN = (h) => l.ideas.filter((i) => i.hobby === h && i.status !== 'verschenkt').length;
   const hobbies = [...new Set(l.ideas.map((i) => i.hobby).filter(Boolean).concat(l.p ? l.p.interests : []))]
     .map((h, n) => ({ h, n, c: hobN(h) })).sort((a, b) => (b.c - a.c) || (a.n - b.n)).map((x) => x.h);
-  if (listState.filter && !hobbies.includes(listState.filter)) listState.filter = '';
-  const f = listState.filter;
-  const shown = l.ideas.filter((i) => !f || i.hobby === f);
+  listState.filters = listState.filters.filter((h) => hobbies.includes(h));
+  const fs = listState.filters; const f = oneFilter();
+  const shown = l.ideas.filter((i) => !fs.length || fs.includes(i.hobby));
   const active = shown.filter((i) => i.status !== 'verschenkt');
   const given = shown.filter((i) => i.status === 'verschenkt');
   const occIds = new Set(occs.map((x) => x.o.id));
@@ -1349,7 +1351,7 @@ function viewPerson(id) {
       </div></details>` : ''}</div>
     <form data-form="idea" data-l="${l.id}" class="quick"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="${l.all ? 'Idee notieren …' : me ? 'Wunsch notieren …' : 'Idee für ' + esc(l.name) + (f ? ' (' + esc(f) + ')' : '') + ' …'}" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>
     <div class="i-drop" id="i-drop" hidden></div>
-    ${hobbies.length >= 2 || f ? `<div class="chips hob-filter${listState.hobAll ? ' all' : ''}" role="group" aria-label="Nach Hobby filtern"><button type="button" class="chip chip-s" aria-pressed="${!f}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s${hobN(h) ? '' : ' chip-zero'}" aria-pressed="${f === h}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}${hobN(h) ? `<span class="chip-n">${hobN(h)}</span>` : ''}</button>`).join('')}<button type="button" class="chip chip-s chip-more" data-act="hob-more" aria-expanded="${!!listState.hobAll}" hidden></button></div>` : ''}
+    ${hobbies.length >= 2 || fs.length ? `<div class="chips hob-filter${listState.hobAll ? ' all' : ''}" role="group" aria-label="Nach Hobby filtern"><button type="button" class="chip chip-s" aria-pressed="${!fs.length}" data-act="li-filter" data-v="">Alle</button>${hobbies.map((h) => `<button type="button" class="chip chip-s${hobN(h) ? '' : ' chip-zero'}" aria-pressed="${fs.includes(h)}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}${hobN(h) ? `<span class="chip-n">${hobN(h)}</span>` : ''}</button>`).join('')}<button type="button" class="chip chip-s chip-more" data-act="hob-more" aria-expanded="${!!listState.hobAll}" hidden></button></div>` : ''}
     ${occs.length ? `<div class="occs">${occs.map((x) => occCard(l, x, active.filter((i) => i.occ === x.o.id), loose, findHref)).join('')}</div>` : ''}
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
     ${occs.length && (loose.length || active.length) ? '<h2 class="h-small li-sec">Weitere Ideen · ohne Anlass</h2>' : ''}
@@ -1675,11 +1677,14 @@ const actions = {
     finder.open = finder.open === v ? '' : v; refreshFacets(v);
   },
   'f-hob': (t) => {
+    /* Wie auf der Personenseite: aus „Alle“ heraus wählt ein Tipp nur dieses Hobby, danach schaltet jeder Tipp eins dazu oder weg */
     const v = t.dataset.v; const list = draft.f_interests; const base = finder.hobBase || [];
-    const only = list.length === 1 && list[0] === v;
-    list.splice(0, list.length, ...(!v || only ? base : [v]));
+    const all = base.length > 0 && base.every((x) => list.includes(x));
+    let next = !v ? base : all ? [v] : list.includes(v) ? list.filter((x) => x !== v) : list.concat([v]);
+    if (!next.length) next = base;
+    list.splice(0, list.length, ...next);
     refreshChips('f_interests'); onDraftChange('f_interests');
-    const b = document.querySelector('#f-hobs [data-v="' + (only ? '' : v).replace(/"/g, '\\"') + '"]'); if (b) b.focus({ preventScroll: true });
+    const b = document.querySelector('#f-hobs [data-v="' + v.replace(/"/g, '\\"') + '"]'); if (b) b.focus({ preventScroll: true });
   },
   'f-hob-add': () => { finder.open = ''; refreshFacets(); pickOpen('f_interests', 'Anderes Hobby'); },
   'f-age': (t) => {
@@ -1912,7 +1917,13 @@ const actions = {
     const inp = document.getElementById('oc-n-' + o.id); if (inp) inp.focus();
   },
   'occ-del': (t) => { const row = t.closest('[data-custom]'); if (row) row.remove(); scheduleDraftSave(); },
-  'li-filter': (t) => { listState.filter = t.dataset.v; listState.open = ''; render(true); const b = document.querySelector('.hob-filter [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); },
+  'li-filter': (t) => {
+    /* Mehrfachauswahl: Antippen schaltet ein Hobby an oder aus, „Alle“ hebt die Auswahl auf */
+    const v = t.dataset.v; const fs = listState.filters;
+    listState.filters = !v ? [] : fs.includes(v) ? fs.filter((x) => x !== v) : fs.concat([v]);
+    listState.open = ''; render(true);
+    const b = document.querySelector('.hob-filter [data-act="li-filter"][data-v="' + v.replace(/"/g, '\\"') + '"]'); if (b) b.focus({ preventScroll: true });
+  },
   'li-edit-open': (t) => {
     listState.open = listState.edit = t.dataset.i; render(true);
     const inp = document.getElementById('le-price'); if (inp) inp.focus({ preventScroll: true });
@@ -1962,7 +1973,7 @@ const actions = {
   'drop-add': (t) => {
     const l = listOf(listState.id); if (!l) return;
     const it = (dropState.sugs || [])[Number(t.dataset.i)]; if (!it) return;
-    const i = newIdea({ title: it.title, price: it.price || '', url: it.url || '', hobby: listState.filter || (E.ALL_INTERESTS.includes(it.category) ? it.category : '') });
+    const i = newIdea({ title: it.title, price: it.price || '', url: it.url || '', hobby: oneFilter() || (E.ALL_INTERESTS.includes(it.category) ? it.category : '') });
     l.ideas.unshift(i); dropState.sugs.splice(Number(t.dataset.i), 1); save(); dropOpen(false); render(true);
     toast('„' + it.title + '“ ' + (l.p && l.p.self ? 'auf deiner Wunschliste' : l.all ? 'in Allgemein' : 'auf der Liste von ' + l.name), () => { l.ideas.splice(l.ideas.indexOf(i), 1); save(); render(true); });
   },
@@ -2148,7 +2159,7 @@ const forms = {
     dropOpen(false);
     const title = f.title.value.trim(); if (!title) { f.title.focus(); return; }
     const l = listOf(f.dataset.l); if (!l) return;
-    l.ideas.unshift(newIdea({ title, hobby: listState.filter || '' })); listState.open = '';
+    l.ideas.unshift(newIdea({ title, hobby: oneFilter() })); listState.open = '';
     save(); render(true); const inp = document.getElementById('i-new'); if (inp) inp.focus();
   },
   'f-own': (f) => {
