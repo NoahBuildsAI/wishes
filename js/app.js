@@ -1127,6 +1127,13 @@ document.addEventListener('click', (e) => { const d = document.getElementById('i
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dropOpen(false); });
 /* Hobby-Chips höchstens 3 Zeilen; der Rest (wenige oder keine Ideen) hinter „Mehr“. Das gewählte Hobby bleibt immer sichtbar. */
 function fitChips() {
+  fitChipsInner();
+  /* „+ Interesse“ nur, solange es in die drei Zeilen passt */
+  const box = document.querySelector('.hob-filter'); const add = box && box.querySelector('.chip-add[data-w="li"]'); if (!add) return;
+  add.hidden = false;
+  if (rowsOf(box, [...box.querySelectorAll('.chip')].filter((e) => !e.hidden)) > 3) add.hidden = true;
+}
+function fitChipsInner() {
   const box = document.querySelector('.hob-filter'); if (!box) return;
   const more = box.querySelector('.chip-more'); if (!more) return;
   const chips = [...box.querySelectorAll('[data-act="li-filter"]')];
@@ -1467,7 +1474,7 @@ function viewPerson(id) {
       </div></details>` : ''}</div>
     <form data-form="idea" data-l="${l.id}" class="quick"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="${l.all ? 'Idee notieren …' : me ? 'Wunsch notieren …' : 'Idee für ' + esc(l.name) + (f ? ' (' + esc(f) + ')' : '') + ' …'}" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>
     <div class="i-drop" id="i-drop" hidden></div>
-    ${hobbies.length || fs.length || p ? `<div class="chips hob-filter${listState.hobAll ? ' all' : ''}" role="group" aria-label="Nach Interesse filtern">${hobbies.length ? `<button type="button" class="chip chip-s" aria-pressed="${!fs.length}" data-act="li-filter" data-v="">Alle</button>` : ''}${hobbies.map((h) => `<button type="button" class="chip chip-s${hobN(h) ? '' : ' chip-zero'}" aria-pressed="${fs.includes(h)}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}${hobN(h) ? `<span class="chip-n">${hobN(h)}</span>` : ''}</button>`).join('')}<button type="button" class="chip chip-s chip-more" data-act="hob-more" aria-expanded="${!!listState.hobAll}" hidden></button>${p ? `<button type="button" class="chip chip-s chip-add" data-act="hob-add" data-w="li" aria-expanded="${hobAdd.where === 'li'}">+ Interesse</button>` : ''}</div>${hobAddPanel('li')}` : ''}
+    ${hobbies.length || fs.length || p ? `<div class="chips hob-filter${listState.hobAll ? ' all' : ''}" role="group" aria-label="Nach Interesse filtern">${hobbies.length ? `<button type="button" class="chip chip-s" aria-pressed="${!fs.length}" data-act="li-filter" data-v="">Alle</button>` : ''}${hobbies.map((h) => `<button type="button" class="chip chip-s${hobN(h) ? '' : ' chip-zero'}" aria-pressed="${fs.includes(h)}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}${hobN(h) ? `<span class="chip-n">${hobN(h)}</span>` : ''}</button>`).join('')}<button type="button" class="chip chip-s chip-more" data-act="hob-more" aria-expanded="${!!listState.hobAll}" hidden></button>${p && p.interests.length <= 3 ? `<button type="button" class="chip chip-s chip-add" data-act="hob-add" data-w="li" aria-expanded="${hobAdd.where === 'li'}">+ Interesse</button>` : ''}</div>${hobAddPanel('li')}` : ''}
     ${occs.length ? `<div class="occs">${occs.map((x) => occCard(l, x, active.filter((i) => i.occ === x.o.id), loose, findHref)).join('')}</div>` : ''}
     ${(() => { const past = p ? occPast(p) : []; return past.length ? `<details class="more occ-past"><summary>Vergangene Anlässe (${past.length})</summary><ul class="list">${past.map((x) => { const g = l.ideas.filter((i) => i.occ === x.o.id && i.status === 'verschenkt').length; return `<li class="list-row">${dateTile(x)}<span class="grow"><strong>${esc(x.name)}</strong><span class="muted small">${fmtDate(isoOf(x.once, x.dt.m, x.dt.d))} · einmalig${g ? ' · ' + g + ' verschenkt' : ''}</span></span></li>`; }).join('')}</ul></details>` : ''; })()}
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
