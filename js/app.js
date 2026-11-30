@@ -363,8 +363,9 @@ function refreshSaveButtons(title) {
     if (b.dataset.title !== title) return;
     const on = savedWhere(title).length > 0;
     b.setAttribute('aria-pressed', String(on));
-    b.setAttribute('aria-label', title + ': ' + saveBtnLabel(title));
-    b.textContent = on ? '♥' : '♡';
+    if (b.dataset.kind === 'icon') b.setAttribute('aria-label', title + ': ' + saveBtnLabel(title));
+    if (b.dataset.kind) b.innerHTML = saveInner(b.dataset.kind, title, b.dataset.ctx);
+    else b.textContent = on ? '♥' : '♡';
   });
   savedBar();
 }
@@ -375,7 +376,7 @@ function savedBar() {
   const n = titles.filter((t) => savedWhere(t).length).length;
   const who = data.people.find((p) => finder.name && p.name.toLowerCase() === finder.name.trim().toLowerCase());
   bar.hidden = !n;
-  bar.innerHTML = n ? `<a class="saved-bar" href="${who ? '#/menschen/' + who.id : (data.people.length ? '#/menschen' : '#/menschen/' + ALL)}"><span aria-hidden="true">♥</span><span class="grow">${n} ${n === 1 ? 'Idee' : 'Ideen'} gemerkt</span><span class="saved-go">Ansehen →</span></a>` : '';
+  bar.innerHTML = n ? `<a class="saved-bar" href="${who ? '#/menschen/' + who.id : (data.people.length ? '#/menschen' : '#/menschen/' + ALL)}"><span aria-hidden="true">✓</span><span class="grow">${n} ${n === 1 ? 'Idee' : 'Ideen'} gemerkt</span><span class="saved-go">Ansehen →</span></a>` : '';
 }
 /* Platzhalter-Bild je Thema, bis Partner-Feeds echte Produktfotos liefern */
 const THEME_ICON = {
@@ -388,20 +389,50 @@ const THEME_ICON = {
   '': 'M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-4 0M12 7c2-4 6-3 4 0',
 };
 const themeOf = (cat) => Object.keys(E.INTEREST_CATS).find((k) => E.INTEREST_CATS[k].includes(cat)) || '';
-/* Kompakte Zeile: Bild bzw. Muster, Titel, Preis, ♡. Ein Tipp klappt Grund und Shop-Knopf auf */
+/* Kompakte Zeile: Icon-Kachel, Titel, Preis, „+“. Ein Tipp klappt Grund und Shop-Knopf auf */
 let ideaSeq = 0;
 /* Sucht man Ideen für die eigene Wunschliste, wird erst von der Liste aus geteilt */
 const forSelf = (ctx) => !!(ctx && finder.pid && selfP() && finder.pid === selfP().id && ctx === finder.pidName);
+const ICON_SHARE = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+const ICON_EDIT = '<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+/* Geschenkkarte: Icon-Kachel (Thema des Hobbys) mit Status-Abzeichen – gleich in Finder und Listen */
+const svgI = (d, w) => `<svg aria-hidden="true" viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON_PLUS = svgI('<path d="M12 5v14M5 12h14"/>');
+const ICON_CHECK = svgI('<path d="M5 12l5 5 9-10"/>');
+const ICON_BAG = svgI('<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', 14);
+const ICON_LENS = svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 14);
+const ICON_CLOCK = svgI('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', 14);
+const ICON_TRASH = svgI('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>');
+const ICON_LINK = svgI('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 16);
+const ICON_NOTE = svgI('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>', 16);
+const ICON_CAL = svgI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', 16);
+const ICON_TAG = svgI('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', 16);
+const ST_ICON = { idee: svgI('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'), gekauft: ICON_CHECK, verschenkt: svgI('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/>') };
+const THEME_TINT = { 'Sport & Draußen': 't-green', 'Genuss': 't-butter', 'Kreativ': 't-pink', 'Technik & Spiele': 't-blue', 'Zuhause & Wohlfühlen': 't-butter', 'Kultur & Lernen': 't-blue', '': 't-pink' };
+function giftTile(cat, status) {
+  const th = themeOf(cat || '');
+  return `<span class="gtile ${THEME_TINT[th] || 't-pink'}" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="${THEME_ICON[th] || THEME_ICON['']}"/></svg>${status && status !== 'idee' ? `<span class="gbadge g-${status}">${ST_ICON[status]}</span>` : ''}</span>`;
+}
+const addLabel = (ctx) => (forSelf(ctx) ? 'Auf meine Wunschliste' : ctx ? 'Für ' + ctx + ' merken' : 'Merken');
+const saveInner = (kind, title, ctx) => {
+  const on = savedWhere(title).length > 0;
+  if (kind === 'icon') return on ? ICON_CHECK : ICON_PLUS;
+  return on ? ICON_CHECK + '<span>' + esc(saveBtnLabel(title)) + '</span>' : ICON_PLUS + '<span>' + esc(addLabel(ctx)) + '</span>';
+};
 function ideaCard(it, ctx, opts) {
   const saved = savedWhere(it.title).length > 0;
   const id = 'ix-' + (++ideaSeq);
-  const thumb = it.img ? `<img class="thumb" src="${esc(it.img)}" alt="" width="44" height="44" loading="lazy" decoding="async">` : `<span class="thumb" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="${THEME_ICON[themeOf(it.category)]}"/></svg></span>`;
+  const cat = it.category === 'Allrounder' ? 'Passt fast immer' : it.category;
+  const sub = [euro(it.price), esc(cat)].filter(Boolean).join(' · ');
+  const sv = `aria-pressed="${saved}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-hobby="${esc(/^(Allrounder|Beliebt |Für )/.test(it.category) ? '' : it.category)}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}"`;
   return `<li class="idea${opts && opts.fresh ? ' fresh' : ''}" data-title="${esc(it.title)}">
-    <div class="idea-main"><button type="button" class="idea-open" data-act="idea-open" aria-expanded="false" aria-controls="${id}">${thumb}<span class="idea-t"><span class="idea-title">${esc(it.title)}</span><span class="idea-cat">${esc(it.category === 'Allrounder' ? 'Passt fast immer' : it.category)}${it.lastMinute ? ' · Last Minute' : ''}</span></span><span class="price">${euro(it.price)}</span></button>
-      <button type="button" class="heart" aria-pressed="${saved}" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-hobby="${esc(/^(Allrounder|Beliebt |Für )/.test(it.category) ? '' : it.category)}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}">${saved ? '♥' : '♡'}</button></div>
+    <div class="idea-main"><button type="button" class="idea-open" data-act="idea-open" aria-expanded="false" aria-controls="${id}">${giftTile(it.category)}<span class="idea-t"><span class="idea-title">${esc(it.title)}</span><span class="idea-cat">${sub}${it.lastMinute ? ` · <span class="li-ic" title="Last Minute">${ICON_CLOCK}</span><span class="sr-only">Last Minute</span>` : ''}</span></span></button>
+      <button type="button" class="add-btn" data-kind="icon" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" ${sv}>${saveInner('icon', it.title, ctx)}</button></div>
     <div class="idea-more" id="${id}" hidden>
-      ${it.diy ? '<span class="badge">Zum Selbermachen – einfach einen Gutschein schreiben</span>' : it.local ? `<a class="btn btn-small" href="${esc(it.url)}" target="_blank" rel="noopener nofollow">${esc(E.localLabel(it.shop))}<span class="sr-only"> (öffnet neues Fenster)</span></a>` : `<a class="btn btn-small shop-btn" href="${esc(it.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige · ${esc(it.shop)}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`}
-      ${forSelf(ctx) ? '' : `<button type="button" class="btn btn-ghost btn-small" data-act="idea-share" data-title="${esc(it.title)}" data-price="${esc(it.price || '')}" data-url="${esc(it.url || '')}">Idee schicken</button>`}
+      ${it.reason ? `<p class="why">${esc(it.reason)}</p>` : ''}
+      <button type="button" class="btn btn-small add-main" data-kind="main" ${sv}>${saveInner('main', it.title, ctx)}</button>
+      <div class="row gap-s wrap">${it.diy ? '<span class="badge">Zum Selbermachen – einfach einen Gutschein schreiben</span>' : it.local ? `<a class="btn btn-ghost btn-small" href="${esc(it.url)}" target="_blank" rel="noopener nofollow">${esc(E.localLabel(it.shop))}<span class="sr-only"> (öffnet neues Fenster)</span></a>` : `<a class="btn btn-ghost btn-small shop-btn" href="${esc(it.url)}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige · ${esc(it.shop)}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`}
+        <span class="grow"></span>${forSelf(ctx) ? '' : `<button type="button" class="ic-btn" data-act="idea-share" data-title="${esc(it.title)}" data-price="${esc(it.price || '')}" data-url="${esc(it.url || '')}" aria-label="${esc(it.title)}: Idee schicken">${ICON_SHARE}</button>`}</div>
       ${opts && opts.nope ? `<button type="button" class="nope" data-act="${opts.nope}" data-title="${esc(it.title)}">Passt nicht, andere Idee</button>` : ''}
     </div>
   </li>`;
@@ -524,7 +555,7 @@ function viewHome() {
     </section>
     <div class="home-sheet">
     <div class="tiles">
-      <a class="tile tile-big t-stripes" href="#/menschen">${RIBBONS}<span class="tile-label"><strong>Ideen sammeln</strong><span class="small">Für deine Menschen, abhaken, teilen</span></span></a>
+      <a class="tile tile-big t-stripes" href="#/menschen">${RIBBONS}<span class="tile-label"><strong>Ideen sammeln</strong><span class="small">Für deine Menschen, planen, teilen</span></span></a>
       <a class="tile t-dots" href="#/finden"><span class="tile-label"><strong>Ideen finden</strong><span class="small">Nach Hobby und Budget</span></span></a>
       <a class="tile t-checks" href="#/wichteln/neu"><span class="tile-label"><strong>Wichteln</strong><span class="small">Auslosen per Link</span></span></a>
     </div>
@@ -1046,20 +1077,9 @@ function readIdeaForm(f, i) {
   i.price = f.price.value ? Math.max(0, Math.round(Number(f.price.value))) || '' : '';
   i.hobby = f.hobby.value.trim(); i.url = E.productUrl(f.url.value.trim()); i.note = f.note.value.trim();
 }
-const listState = { id: '', filter: '', open: '' };
+const listState = { id: '', filter: '', open: '', edit: '' };
 const hostOf = (u) => { try { return new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const hrefOf = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
-const ICON_SHARE = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
-const ICON_EDIT = '<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
-const ICON_SEARCH = '<svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
-const ICON_PRODUCT = '<svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>';
-/* Etikett: „Suche · Amazon“ (noch kein bestimmtes Produkt) oder „Produkt · Amazon“ */
-function linkTag(u) {
-  const info = E.linkInfo(u); if (!info) return '';
-  return info.kind === 'search'
-    ? `<span class="mtag m-search">${ICON_SEARCH}Suche · ${esc(info.shop)}</span>`
-    : `<span class="mtag m-link">${ICON_PRODUCT}Produkt · ${esc(info.shop)}</span>`;
-}
 /* Erster Link in einem Text (Teilen-Texte aus Shop-Apps enthalten oft Titel + Link) */
 const firstUrl = (t) => { const m = String(t || '').match(/https?:\/\/[^\s<>"']+/i) || String(t || '').match(/(?:www\.)?[\w-]+(?:\.[\w-]+)+\/[^\s<>"']*/i); return m ? m[0].replace(/[).,;]+$/, '') : ''; };
 /* Nach „Im Shop suchen“: beim Zurückkommen nachfragen, ob ein Produkt gefunden wurde */
@@ -1105,33 +1125,45 @@ document.addEventListener('paste', (e) => {
 });
 function listRow(l, i) {
   const o = listState.open === i.id;
+  const ed = o && listState.edit === i.id;
   const occs = l.p ? occList(l.p) : [];
   const gw = i.status === 'verschenkt' ? givenWhen(l.p, i) : '';
-  const meta = `${i.hobby ? `<span class="mtag m-hob">${esc(i.hobby)}</span>` : ''}${Number(i.price) ? `<span class="mtag">${euro(i.price)}</span>` : ''}${i.url ? linkTag(i.url) : ''}${i.status !== 'idee' ? `<span class="mtag m-${i.status}">${STATUS[i.status]}</span>` : ''}${gw ? `<span class="mtag m-occ">${esc(gw)}</span>` : ''}`;
   const loose = occs.length && i.status !== 'verschenkt' && !occs.some((x) => x.o.id === i.occ);
-  const next = i.status === 'gekauft' ? 'idee' : 'gekauft';
+  const info = E.linkInfo(i.url) || null;
+  const srch = info && info.kind === 'search';
+  const linkIc = info ? `<span class="li-ic" title="${srch ? 'Noch kein Produkt' : 'Produkt steht'}">${srch ? ICON_LENS : ICON_BAG}</span>` : '';
+  const sub = [euro(i.price), esc(gw)].filter(Boolean).join(' · ');
+  const sr = [STATUS[i.status], info ? (srch ? 'noch kein Produkt' : 'Produkt bei ' + info.shop) : '', loose ? 'noch kein Anlass' : ''].filter(Boolean).join(', ');
+  const k = Object.keys(STATUS).indexOf(i.status);
+  const occName = (occs.find((x) => x.o.id === i.occ) || {}).name;
+  const shopA = (txt) => isAffiliate(i.url)
+    ? `<a class="btn btn-ghost btn-small shop-btn" href="${esc(hrefOf(i.url))}" target="_blank" rel="sponsored noopener" ${srch ? `data-pick-l="${l.id}" data-pick-i="${i.id}"` : ''}><span>${txt}</span><span class="ad-in">Anzeige</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`
+    : `<a class="btn btn-ghost btn-small" href="${esc(hrefOf(i.url))}" target="_blank" rel="noopener nofollow" ${srch ? `data-pick-l="${l.id}" data-pick-i="${i.id}"` : ''}>${txt}<span class="sr-only"> (öffnet neues Fenster)</span></a>`;
+  const view = `<div class="li-info">
+      <div>${info ? (srch ? ICON_LENS : ICON_BAG) : ICON_LINK}<span>${info ? (srch ? 'Noch kein Produkt' : 'Produkt') : 'Kein Link'}</span><b>${info ? esc(info.shop) : ''}</b></div>
+      ${i.hobby ? `<div>${ICON_TAG}<span>Hobby</span><b>${esc(i.hobby)}</b></div>` : ''}
+      ${occs.length && i.status !== 'verschenkt' ? `<button type="button" data-act="li-occ-ask" data-l="${l.id}" data-i="${i.id}">${ICON_CAL}<span>Anlass</span><b>${occName ? esc(occName) : '<span class="hint-dot"></span>Wählen'}</b></button>` : ''}
+      ${i.note ? `<div>${ICON_NOTE}<span class="li-note">${esc(i.note)}</span></div>` : ''}
+    </div>
+    <div class="row gap-s wrap">${info ? shopA(srch ? 'Bei ' + esc(info.shop) + ' suchen' : 'Im Shop ansehen') : ''}${!info || srch ? `<button type="button" class="btn btn-ghost btn-small" data-act="li-paste" data-l="${l.id}" data-i="${i.id}">Link einfügen</button>` : ''}</div>
+    <div class="row gap-s li-actions"><button type="button" class="ic-btn" data-act="li-edit-open" data-i="${i.id}" aria-label="${esc(i.title)}: Bearbeiten">${ICON_EDIT}</button>
+      <button type="button" class="ic-btn" data-act="idea-share" data-title="${esc(i.title)}" data-price="${esc(i.price || '')}" data-url="${esc(i.url ? hrefOf(i.url) : '')}" data-me="${l.p && l.p.self ? 1 : ''}" aria-label="${esc(i.title)}: ${l.p && l.p.self ? 'Wunsch teilen' : 'Teilen'}">${ICON_SHARE}</button>
+      <button type="button" class="ic-btn" data-act="li-del" data-l="${l.id}" data-i="${i.id}" aria-label="${esc(i.title)}: Löschen">${ICON_TRASH}</button>
+      <span class="grow"></span><button type="button" class="btn btn-small" data-act="li-open" data-i="${i.id}">Fertig</button></div>`;
   return `<li class="li-row${o ? ' is-open' : ''}${i.status === 'verschenkt' ? ' is-given' : ''}">
-    <div class="li-head"><button type="button" class="st-btn st-${i.status}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${next}" aria-label="${esc(i.title)}: ${STATUS[i.status]}. Tippen für ${STATUS[next]}">${{ idee: '', gekauft: '✓', verschenkt: '♥' }[i.status] || ''}</button>
-      <button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}"><strong class="li-title">${esc(i.title)}</strong><span class="li-meta">${meta}</span>${i.note ? `<span class="li-note">${esc(i.note)}</span>` : ''}</button>${loose && !o ? `<button type="button" class="occ-q" data-act="li-occ-ask" data-l="${l.id}" data-i="${i.id}" aria-label="${esc(i.title)}: Anlass zuordnen">Anlass?</button>` : ''}</div>
-    ${o ? `<form class="li-edit" data-form="li-edit" data-l="${l.id}" data-i="${i.id}" novalidate>
-      <div class="seg" role="group" aria-label="Status">${Object.keys(STATUS).map((st) => `<button type="button" class="seg-btn" aria-pressed="${i.status === st}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${st}">${STATUS[st]}</button>`).join('')}</div>
+    <div class="li-head"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${sub || linkIc || loose ? `<span class="li-sub">${sub}${sub && linkIc ? ' · ' : ''}${linkIc}${loose ? '<span class="hint-dot" title="Noch kein Anlass"></span>' : ''}</span>` : ''}</span><span class="sr-only"> (${esc(sr)})</span></button></div>
+    ${o ? `<div class="li-body">
+    <div class="steps" role="group" aria-label="Status">${Object.keys(STATUS).map((st, n) => `<button type="button" class="step${n === k ? ' on' : n < k ? ' past' : ''}" aria-pressed="${n === k}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${st}"><span class="step-c">${ST_ICON[st]}</span>${STATUS[st]}</button>`).join('')}</div>
+    ${ed ? `<form class="li-edit" data-form="li-edit" data-l="${l.id}" data-i="${i.id}" novalidate>
       <div class="li-grid"><div><label for="le-price">Preis</label><div class="input-unit"><input id="le-price" class="input" name="price" type="number" inputmode="numeric" min="0" value="${esc(Number(i.price) ? Math.round(Number(i.price)) : '')}" placeholder="z. B. 30"><span>€</span></div></div>
         <div><label for="le-hobby">Hobby</label><input id="le-hobby" class="input" name="hobby" list="le-hobbys" value="${esc(i.hobby || '')}" placeholder="z. B. Garten" autocomplete="off"><datalist id="le-hobbys">${[...new Set((l.p ? l.p.interests : []).concat(E.ALL_INTERESTS))].map((h) => `<option value="${esc(h)}">`).join('')}</datalist></div></div>
-      ${(E.linkInfo(i.url) || {}).kind === 'search' ? `<div class="pick-box"><p class="pick-t">Noch kein bestimmtes Produkt</p><p class="hint">Such dir eins aus und füge den Link ein. Dann landet ihr später genau dort.</p>
-        <div class="row gap wrap">${isAffiliate(i.url)
-          ? `<a class="btn btn-ghost btn-small shop-btn" href="${esc(hrefOf(i.url))}" target="_blank" rel="sponsored noopener" data-pick-l="${l.id}" data-pick-i="${i.id}"><span>Bei ${esc(E.linkInfo(i.url).shop)} suchen</span><span class="ad-in">Anzeige</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`
-          : `<a class="btn btn-ghost btn-small" href="${esc(hrefOf(i.url))}" target="_blank" rel="noopener nofollow" data-pick-l="${l.id}" data-pick-i="${i.id}">Bei ${esc(E.linkInfo(i.url).shop)} suchen<span class="sr-only"> (öffnet neues Fenster)</span></a>`}
-          <button type="button" class="btn btn-small" data-act="li-paste" data-l="${l.id}" data-i="${i.id}">Link einfügen</button></div></div>` : ''}
       <div><label for="le-url">Link zum Produkt</label><input id="le-url" class="input" name="url" type="url" inputmode="url" value="${esc(i.url || '')}" placeholder="Einfügen, sonst bleibt es eine Idee" autocomplete="off"></div>
       ${occs.length ? `<div><p class="label-like" id="le-occ-l">Für welchen Anlass?</p><div class="chips" role="group" aria-labelledby="le-occ-l">${occs.map((x) => [x.o.id, x.name]).concat([['', 'Ohne Anlass']]).map(([oid, n]) => `<button type="button" class="chip chip-s" aria-pressed="${(occs.some((x) => x.o.id === i.occ) ? i.occ : '') === oid}" data-act="li-occ" data-l="${l.id}" data-i="${i.id}" data-o="${oid}">${esc(n)}</button>`).join('')}</div></div>` : ''}
       <div><label for="le-note">Notiz</label><input id="le-note" class="input" name="note" value="${esc(i.note || '')}" placeholder="z. B. Größe, Farbe, wo gesehen" autocomplete="off"></div>
       ${data.people.filter((p) => p.id !== l.id).length ? `<div><p class="label-like" id="le-move-l">${l.all ? 'Für wen?' : 'Verschieben zu'}</p><div class="chips" role="group" aria-labelledby="le-move-l">${(l.all ? [] : [[ALL, 'Allgemein']]).concat(data.people.filter((p) => p.id !== l.id).map((p) => [p.id, label(p)])).map(([id, n]) => `<button type="button" class="chip chip-s" data-act="li-move" data-l="${l.id}" data-i="${i.id}" data-to="${id}">${esc(n)}</button>`).join('')}</div></div>` : ''}
-      <div class="row gap wrap li-actions">${i.url && (E.linkInfo(i.url) || {}).kind !== 'search' ? (isAffiliate(i.url)
-        ? `<a class="btn btn-ghost btn-small shop-btn" href="${esc(hrefOf(i.url))}" target="_blank" rel="sponsored noopener"><span>Im Shop ansehen</span><span class="ad-in">Anzeige</span><span class="sr-only"> (öffnet neues Fenster)</span></a>`
-        : `<a class="btn btn-ghost btn-small" href="${esc(hrefOf(i.url))}" target="_blank" rel="noopener nofollow">Link öffnen<span class="sr-only"> (öffnet neues Fenster)</span></a>`) : ''}
-        <button type="button" class="btn btn-ghost btn-small" data-act="idea-share" data-title="${esc(i.title)}" data-price="${esc(i.price || '')}" data-url="${esc(i.url ? hrefOf(i.url) : '')}" data-me="${l.p && l.p.self ? 1 : ''}">${l.p && l.p.self ? 'Wunsch teilen' : 'Teilen'}</button>
-        <button type="button" class="btn btn-ghost btn-small danger" data-act="li-del" data-l="${l.id}" data-i="${i.id}">Löschen</button><span class="grow"></span><button type="submit" class="btn btn-small">Fertig</button></div>
-    </form>` : ''}</li>`;
+      <div class="row gap wrap li-actions"><span class="grow"></span><button type="submit" class="btn btn-small">Fertig</button></div>
+    </form>` : view}
+    </div>` : ''}</li>`;
 }
 const dateTile = (x) => `<span class="dtile" aria-hidden="true">${x.dt ? `<b>${x.dt.d}</b><span>${MON3[x.dt.m]}</span>` : '<b>?</b><span>Datum</span>'}</span>`;
 function occCard(l, x, items, loose, findHref) {
@@ -1193,7 +1225,7 @@ function viewPerson(id) {
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
     ${occs.length && (loose.length || active.length) ? '<h2 class="h-small li-sec">Weitere Ideen · ohne Anlass</h2>' : ''}
     ${loose.length ? `<ul class="li-list">${loose.map((i) => listRow(l, i)).join('')}</ul>` : (active.length ? (occs.length ? '<p class="hint">Alle Ideen haben einen Anlass.</p>' : '') : `<p class="empty">${f ? 'Noch keine Idee zu ' + esc(f) + '.' : me ? 'Noch leer. Notiere oben, was du dir wünschst, dann teil die Liste.' : 'Noch leer. Tipp oben eine Idee ein oder lass dir welche vorschlagen.'}</p>`)}
-    ${fu.length ? `<section class="follow" aria-labelledby="fu-h"><h2 class="h-small" id="fu-h">Passt zu Verschenktem</h2><ul class="follow-list">${fu.map((x) => `<li class="follow-row"><span class="grow"><strong>${esc(x.title)}</strong><span class="small muted">Weil ${esc(x.from.title)}${givenWhen(p, x.from) ? ' (' + esc(givenWhen(p, x.from)) + ')' : ''} gut ankam · ca. ${euro(x.price)}</span></span><button type="button" class="btn btn-ghost btn-small" data-act="fu-add" data-l="${l.id}" data-title="${esc(x.title)}" data-price="${x.price}" data-url="${esc(x.url)}" data-hobby="${esc(x.hobby || '')}">+ Merken</button></li>`).join('')}</ul></section>` : ''}
+    ${fu.length ? `<section class="follow" aria-labelledby="fu-h"><h2 class="h-small" id="fu-h">Passt zu Verschenktem</h2><ul class="follow-list">${fu.map((x) => `<li class="follow-row">${giftTile(x.hobby)}<span class="grow"><strong>${esc(x.title)}</strong><span class="small muted">ca. ${euro(x.price)} · weil ${esc(x.from.title)}${givenWhen(p, x.from) ? ' (' + esc(givenWhen(p, x.from)) + ')' : ''} gut ankam</span></span><button type="button" class="add-btn" data-act="fu-add" data-l="${l.id}" data-title="${esc(x.title)}" data-price="${x.price}" data-url="${esc(x.url)}" data-hobby="${esc(x.hobby || '')}" aria-label="${esc(x.title)}: Merken">${ICON_PLUS}</button></li>`).join('')}</ul></section>` : ''}
     ${given.length ? `<details class="section more" ${given.some((i) => i.id === listState.open) ? 'open' : ''}><summary>${me ? 'Schon bekommen' : 'Schon verschenkt'} (${given.length})</summary><ul class="li-list">${given.map((i) => listRow(l, i)).join('')}</ul></details>` : ''}
 `,
   };
@@ -1719,8 +1751,12 @@ const actions = {
   },
   'occ-del': (t) => { const row = t.closest('[data-custom]'); if (row) row.remove(); scheduleDraftSave(); },
   'li-filter': (t) => { listState.filter = t.dataset.v; listState.open = ''; render(true); const b = document.querySelector('.hob-filter [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); },
+  'li-edit-open': (t) => {
+    listState.open = listState.edit = t.dataset.i; render(true);
+    const inp = document.getElementById('le-price'); if (inp) inp.focus({ preventScroll: true });
+  },
   'li-open': (t) => {
-    const id = t.dataset.i; listState.open = listState.open === id ? '' : id; render(true);
+    const id = t.dataset.i; listState.open = listState.open === id ? '' : id; listState.edit = ''; render(true);
     const b = document.querySelector('.li-main[data-i="' + id + '"]'); if (b) b.focus({ preventScroll: true });
   },
   'li-status': (t) => {
@@ -1736,7 +1772,7 @@ const actions = {
     try { txt = canReadClip() ? await navigator.clipboard.readText() : ''; } catch (e) { txt = ''; }
     if (applyPicked(t.dataset.l, t.dataset.i, txt)) return;
     /* Zwischenablage nicht lesbar (z. B. iPhone) oder kein Link darin: ins Feld einfügen lassen */
-    const inp = document.getElementById('pick-url') || (() => { listState.open = t.dataset.i; render(true); return document.getElementById('le-url'); })();
+    const inp = document.getElementById('pick-url') || (() => { listState.open = listState.edit = t.dataset.i; render(true); return document.getElementById('le-url'); })();
     if (inp) { if (inp.id === 'le-url') inp.select(); inp.focus(); }
     toast(txt ? 'In der Zwischenablage ist kein Link' : 'Lange ins Feld tippen › Einfügen');
   },
@@ -1949,7 +1985,7 @@ const forms = {
   },
   'li-edit': (f) => {
     const l = listOf(f.dataset.l); const i = l && l.ideas.find((x) => x.id === f.dataset.i); if (!i) return;
-    readIdeaForm(f, i); listState.open = ''; save(); render(true);
+    readIdeaForm(f, i); listState.open = ''; listState.edit = ''; save(); render(true);
     const b = document.querySelector('.li-main[data-i="' + i.id + '"]'); if (b) b.focus({ preventScroll: true });
   },
   'save-new': (f) => {
