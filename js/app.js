@@ -1437,7 +1437,7 @@ function occCard(l, x, items, loose, findHref) {
 function viewPerson(id) {
   const l = listOf(id);
   if (!l) return viewNotFound('Diese Liste gibt es nicht (mehr).');
-  if (listState.id !== l.id) { Object.assign(listState, { id: l.id, filters: [], open: '', occ: null, hobAll: false }); hobAdd.where = ''; }
+  if (listState.id !== l.id) { Object.assign(listState, { id: l.id, filters: [], open: '', occ: null, hobAll: false, hobOpen: false }); hobAdd.where = ''; }
   const p = l.p; const me = !!(p && p.self); const nb = p ? nextBirthday(p) : null;
   const occs = p ? occList(p) : [];
   if (!listState.occ) { listState.occ = {}; const first = occs.find((x) => x.days != null) || occs[0]; if (first) listState.occ[first.o.id] = true; }
@@ -1477,7 +1477,8 @@ function viewPerson(id) {
       </div></details>` : ''}</div>
     <form data-form="idea" data-l="${l.id}" class="quick"><label class="sr-only" for="i-new">Neue Idee</label><input id="i-new" class="input" name="title" placeholder="${l.all ? 'Idee notieren …' : me ? 'Wunsch notieren …' : 'Idee für ' + esc(l.name) + (f ? ' (' + esc(f) + ')' : '') + ' …'}" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>
     <div class="i-drop" id="i-drop" hidden></div>
-    ${hobbies.length || fs.length || p ? `<div class="chips hob-filter${listState.hobAll ? ' all' : ''}" role="group" aria-label="Nach Interesse filtern">${hobbies.length ? `<button type="button" class="chip chip-s" aria-pressed="${!fs.length}" data-act="li-filter" data-v="">Alle</button>` : ''}${hobbies.map((h) => `<button type="button" class="chip chip-s${hobN(h) ? '' : ' chip-zero'}" aria-pressed="${fs.includes(h)}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}${hobN(h) ? `<span class="chip-n">${hobN(h)}</span>` : ''}</button>`).join('')}<button type="button" class="chip chip-s chip-more" data-act="hob-more" aria-expanded="${!!listState.hobAll}" hidden></button>${p && p.interests.length <= 3 ? `<button type="button" class="chip chip-s chip-add" data-act="hob-add" data-w="li" aria-expanded="${hobAdd.where === 'li'}">+ Interesse</button>` : ''}</div>${hobAddPanel('li')}` : ''}
+    ${hobbies.length || fs.length || p ? `<div class="li-facets"><button type="button" class="facet${fs.length ? ' on' : ''}" data-act="li-hobopen" aria-expanded="${!!listState.hobOpen}" aria-controls="li-hob">${esc(fs.length ? fs.slice(0, 2).join(', ') + (fs.length > 2 ? ' +' + (fs.length - 2) : '') : hobbies.length ? 'Alle Interessen' : 'Interessen')}<span class="facet-c" aria-hidden="true">${listState.hobOpen ? '▴' : '▾'}</span></button></div>` : ''}
+    ${(hobbies.length || fs.length || p) && listState.hobOpen ? `<div class="fpanel" id="li-hob"><div class="chips hob-filter${listState.hobAll ? ' all' : ''}" role="group" aria-label="Nach Interesse filtern">${hobbies.length ? `<button type="button" class="chip chip-s" aria-pressed="${!fs.length}" data-act="li-filter" data-v="">Alle</button>` : ''}${hobbies.map((h) => `<button type="button" class="chip chip-s${hobN(h) ? '' : ' chip-zero'}" aria-pressed="${fs.includes(h)}" data-act="li-filter" data-v="${esc(h)}">${esc(h)}${hobN(h) ? `<span class="chip-n">${hobN(h)}</span>` : ''}</button>`).join('')}<button type="button" class="chip chip-s chip-more" data-act="hob-more" aria-expanded="${!!listState.hobAll}" hidden></button>${p && p.interests.length <= 3 ? `<button type="button" class="chip chip-s chip-add" data-act="hob-add" data-w="li" aria-expanded="${hobAdd.where === 'li'}">+ Interesse</button>` : ''}</div>${hobAddPanel('li')}</div>` : ''}
     ${occs.length ? `<div class="occs">${occs.map((x) => occCard(l, x, active.filter((i) => i.occ === x.o.id), loose, findHref)).join('')}</div>` : ''}
     ${(() => { const past = p ? occPast(p) : []; return past.length ? `<details class="more occ-past"><summary>Vergangene Anlässe (${past.length})</summary><ul class="list">${past.map((x) => { const g = l.ideas.filter((i) => i.occ === x.o.id && i.status === 'verschenkt').length; return `<li class="list-row">${dateTile(x)}<span class="grow"><strong>${esc(x.name)}</strong><span class="muted small">${fmtDate(isoOf(x.once, x.dt.m, x.dt.d))} · einmalig${g ? ' · ' + g + ' verschenkt' : ''}</span></span></li>`; }).join('')}</ul></details>` : ''; })()}
     ${p && !occs.length ? `<p class="hint"><a href="${editHref}">Anlässe hinzufügen</a>, z. B. Geburtstag oder Weihnachten, mit eigenem Budget.</p>` : ''}
@@ -2071,6 +2072,10 @@ const actions = {
     listState.filters = !v ? [] : fs.includes(v) ? fs.filter((x) => x !== v) : fs.concat([v]);
     listState.open = ''; render(true);
     const b = document.querySelector('.hob-filter [data-act="li-filter"][data-v="' + v.replace(/"/g, '\\"') + '"]'); if (b) b.focus({ preventScroll: true });
+  },
+  'li-hobopen': () => {
+    listState.hobOpen = !listState.hobOpen; if (!listState.hobOpen) hobAdd.where = ''; render(true);
+    const b = document.querySelector('[data-act="li-hobopen"]'); if (b) b.focus({ preventScroll: true });
   },
   'li-edit-open': (t) => {
     listState.open = listState.edit = t.dataset.i; render(true);
