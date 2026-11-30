@@ -593,10 +593,17 @@ function viewHome() {
 
 /* ---------- Geschenkfinder ---------- */
 const finder = { hobBase: [], open: '', name: '', rel: '', gender: '', age: '', budget: 30, interests: [], noGos: [], lastMinute: false, shown: [], results: [], showNoGos: false };
+/* Schon für die gewählte Person gemerkte Ideen: bei einer neuen Suche nicht noch einmal vorschlagen */
+let navCount = 0;
+function savedForPerson() {
+  const p = finder.pid && finder.name.trim() === finder.pidName ? person(finder.pid) : null;
+  return new Set(p ? p.ideas.map((i) => i.title.toLowerCase()) : []);
+}
 function finderResults(reshuffle) {
+  const saved = savedForPerson();
   const exclude = new Set(reshuffle ? finder.results.map((r) => r.title) : []);
-  finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 20, exclude });
-  if (reshuffle && finder.results.length < 3) finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 20 });
+  finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 20 + saved.size, exclude }).filter((r) => !saved.has(r.title.toLowerCase())).slice(0, 20);
+  if (reshuffle && finder.results.length < 3) finder.results = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 20 + saved.size }).filter((r) => !saved.has(r.title.toLowerCase())).slice(0, 20);
 }
 /* Altersgruppen: Wert, Chip-Text, Text im Personenprofil */
 const REL_GROUPS = [['partner', 'Partner/in'], ['eltern', 'Eltern'], ['grosseltern', 'Großeltern'], ['kind', 'Kind'], ['freunde', 'Freund:in'], ['kollegen', 'Kolleg:in']];
@@ -715,7 +722,8 @@ function finderResultsHtml(freshFrom) {
 function finderMore() {
   const opts = { name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute };
   const ex = new Set(finder.results.map((r) => r.title).concat([...(finder.nope || [])]));
-  const add = E.suggest(Object.assign({}, opts, { count: 10, exclude: ex }));
+  const saved = savedForPerson();
+  const add = E.suggest(Object.assign({}, opts, { count: 10 + saved.size, exclude: ex })).filter((r) => !saved.has(r.title.toLowerCase())).slice(0, 10);
   const from = finder.results.length;
   finder.results = finder.results.concat(add);
   if (add.length < 10) finder.noMore = true;
@@ -771,6 +779,12 @@ function viewFinder(q) {
     }
   }
   const key = JSON.stringify([finder.name, finder.gender, finder.age, draft.f_interests, draft.f_noGos, finder.budget, finder.lastMinute, finder.rel]);
+  /* Neu auf die Seite gekommen: inzwischen Gemerktes ausblenden (direkt nach dem Merken bleibt es mit Haken stehen) */
+  if (finder.seenNav !== navCount) {
+    finder.seenNav = navCount;
+    const saved = savedForPerson();
+    if (saved.size && finder.results.some((r) => saved.has(r.title.toLowerCase()))) finder.key = '';
+  }
   if (key !== finder.key || !finder.results.length) { finderResults(false); finder.key = key; }
   const ageBtns = AGE_GROUPS.concat([['', 'egal']]).map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.age === v}" data-act="f-age" data-v="${v}">${l}</button>`).join('');
   const relBtns = REL_GROUPS.concat([['', 'egal']]).map(([v, l]) => `<button type="button" class="chip" aria-pressed="${finder.rel === v}" data-act="f-rel" data-v="${v}">${l}</button>`).join('');
@@ -1591,6 +1605,7 @@ function render(keepScroll) {
   lastRoute = r;
 }
 window.addEventListener('hashchange', () => {
+  navCount++;
   sortMode = false;
   if (!$sheet.hidden) closeSheet();
   /* Hinweise (und ihr „Rückgängig“) gehören zur Ansicht, in der sie entstanden sind */
@@ -1808,7 +1823,7 @@ const actions = {
     const title = t.dataset.title; (finder.nope = finder.nope || new Set()).add(title);
     const i = finder.results.findIndex((x) => x.title === title); if (i < 0) return;
     const ex = new Set(finder.results.map((x) => x.title).concat([...finder.nope]));
-    const rep = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 1, exclude: ex });
+    const rep = E.suggest({ name: finder.name, interests: draft.f_interests, noGos: draft.f_noGos, budget: finder.budget, gender: finder.gender, age: finder.age, rel: finder.rel, lastMinute: finder.lastMinute, count: 1 + savedForPerson().size, exclude: ex }).filter((r) => !savedForPerson().has(r.title.toLowerCase())).slice(0, 1);
     if (rep.length) finder.results.splice(i, 1, rep[0]); else finder.results.splice(i, 1);
     const r = document.getElementById('f-results'); r.innerHTML = finderResultsHtml(); savedBar();
     const li = r.querySelectorAll('.idea')[i]; if (li) { li.classList.add('fresh'); li.querySelector('.idea-open').focus(); }
