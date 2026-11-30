@@ -502,7 +502,7 @@ const footer = () => `<footer class="foot">
   <details class="foot-guide"><summary class="foot-title">Geschenk-Ratgeber (${HUBS.length})</summary>
   <ul class="foot-links">${HUBS.map(([s, t]) => `<li><a href="geschenke/${s}.html">${esc(t)}</a></li>`).join('')}</ul></details>
   <nav class="foot-band" aria-label="Hilfe und Rechtliches"><p class="foot-brand">wishes <span>· Geschenke ohne Stress.</span></p>
-  <p class="foot-legal"><a href="#/hilfe">Hilfe</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="werbehinweis.html">Werbehinweis</a><a href="bildnachweise.html">Bildnachweise</a></p></nav>
+  <p class="foot-legal"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="werbehinweis.html">Werbehinweis</a><a href="bildnachweise.html">Bilder</a></p></nav>
 </footer>`;
 
 /* ===================== Ansichten ===================== */
@@ -531,7 +531,6 @@ function viewHome() {
       <li><strong>Behalte den Überblick</strong>: Idee, gekauft, verschenkt.</li></ol>
       <p class="hint">Deine Daten bleiben auf deinem Gerät. Kein Konto, keine Werbe-Cookies.</p></details>
     <button type="button" class="btn btn-ghost" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>Wishes als App installieren</button>
-    ${footer()}
     </div>`,
   };
 }
@@ -975,8 +974,7 @@ function viewPeople() {
       <div class="row gap wrap"><button type="button" class="btn btn-ghost" data-act="ics-all">Geburtstage in Kalender übernehmen</button>
       <button type="button" class="btn btn-ghost" data-act="backup">Sicherung herunterladen</button>
       <label class="btn btn-ghost file-btn">Sicherung einspielen<input type="file" accept="application/json,.json" data-live="restore" class="sr-only"></label></div></details>
-    <button type="button" class="btn btn-ghost section" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>Wishes als App installieren</button>
-    ${footer()}`,
+    <button type="button" class="btn btn-ghost section" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>Wishes als App installieren</button>`,
   };
 }
 const dayOpts = (sel) => Array.from({ length: 31 }, (_, i) => `<option ${sel === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
@@ -1213,7 +1211,7 @@ function viewHelp() {
   ];
   return {
     title: 'Hilfe – Wishes', tab: '',
-    html: `<p class="crumb"><a href="#/" data-act="back">← Zurück</a></p><h1>Hilfe</h1><div class="faq">${qa.map(([q, a]) => `<details class="card"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>${mail}${footer()}`,
+    html: `<p class="crumb"><a href="#/" data-act="back">← Zurück</a></p><h1>Hilfe</h1><div class="faq">${qa.map(([q, a]) => `<details class="card"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>${mail}`,
   };
 }
 function viewNotFound(msg) {
@@ -1288,7 +1286,7 @@ function route() {
 }
 function render(keepScroll) {
   const v = route();
-  $main.innerHTML = v.html;
+  $main.innerHTML = v.html + (v.noFoot ? '' : footer());
   document.title = v.title;
   document.querySelectorAll('.tabbar a').forEach((l) => {
     if (l.dataset.tab === v.tab) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
