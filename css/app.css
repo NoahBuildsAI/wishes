@@ -521,3 +521,11 @@ p.orow-top { cursor: default; }
 .find-row { justify-content: flex-start; margin: 2px 0 16px; }
 .find-link { font-weight: 700; font-size: .95rem; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 .find-link::before { content: '✨\00a0'; }
+
+/* Ruhiger: leere Anlässe ohne Rot, nur ein sanfter gelber Hinweis */
+.occ-empty { background: var(--soft); }
+.occ-badge { border-color: var(--border); color: var(--muted); }
+.occ-badge.none { background: #fff3c4; border-color: #fff3c4; color: var(--deep); font-weight: 600; }
+.occ-badge.none::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e0b100; margin-right: 6px; vertical-align: 1px; }
+.occ-bar.over i { background: #e0b100; }
+.follow { background: var(--soft); }
