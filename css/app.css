@@ -495,7 +495,10 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .occ-bar.over i { background: var(--tomato); }
 .occ-bartxt { display: flex; justify-content: space-between; gap: 8px; margin: -4px 0 0; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .occ-none { margin: 0; }
-.occ-foot { display: flex; justify-content: flex-end; }
+.occ-foot { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.occ-foot .occ-find { padding: 0 11px; font-size: .85rem; gap: 5px; white-space: nowrap; }
+.occ-quick { margin: 0; background: var(--surface); }
+button.occ-find { border: 0; font-family: inherit; cursor: pointer; }
 .occ-find { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--surface); font-weight: 700; font-size: .9rem; color: var(--accent); text-decoration: none; }
 .occ-find:hover { background: var(--accent-soft); color: var(--accent-hover); }
 .li-sec { margin-top: 18px; }
