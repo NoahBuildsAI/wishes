@@ -183,7 +183,8 @@ const head = (title, desc, depth) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">${ROBOTS_META}
-<meta name="theme-color" content="#0f4c3a">
+<meta name="theme-color" content="#0f4c3a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d3a2d" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" sizes="192x192" href="${depth}icons/icon-192.png">
 <link rel="preload" href="${depth}fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${depth}css/app.css">
