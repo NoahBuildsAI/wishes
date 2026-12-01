@@ -441,10 +441,12 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .li-head.is-bare .gemoji { font-size: 24px; }
 .li-lens-note { display: flex; align-items: center; gap: 6px; margin: 12px 4px 0; font-size: .8125rem; color: var(--muted); }
 .li-lens-note svg { flex: none; width: 13px; height: 13px; }
-.li-chev { flex: none; align-self: center; width: 20px; text-align: center; font-weight: 800; color: var(--accent); transition: transform .15s; }
-.li-row.is-open .li-chev { transform: rotate(90deg); }
-.li-head-p .li-chev { margin-right: 2px; cursor: pointer; border: 0; background: none; padding: 0; font: inherit; font-weight: 800; }
-@media (prefers-reduced-motion: reduce) { .li-chev { transition: none; } }
+.li-chev, .occ-chev { flex: none; align-self: center; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); }
+.li-chev svg, .occ-chev svg { transition: transform .15s; }
+.li-row.is-open .li-chev svg, .occ-h[aria-expanded="true"] .occ-chev svg { transform: rotate(90deg); }
+.occ-b .li-chev { background: var(--soft); }
+.li-head-p .li-chev { cursor: pointer; border: 0; padding: 0; font: inherit; }
+@media (prefers-reduced-motion: reduce) { .li-chev svg, .occ-chev svg { transition: none; } }
 .li-main-i { flex: none; padding: 0; }
 .li-ttl { border: 0; background: none; padding: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: 6px; }
 .li-shoplink { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--accent); text-decoration: none; padding: 6px 0; margin: -6px 0; }
@@ -485,22 +487,23 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .occs { display: grid; gap: 8px; margin: 0 0 6px; }
 .occ { background: var(--soft); border-radius: var(--radius); }
 .occ-empty { background: #ffe4dc; }
-.occ-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: var(--radius); }
-.dtile { flex: none; width: 46px; border: 2px solid var(--accent); border-radius: 10px; overflow: hidden; text-align: center; line-height: 1; background: var(--surface); }
-.dtile b { display: block; font-size: 1.15rem; padding: 5px 0 3px; }
-.dtile span { display: block; background: var(--accent); color: #fff; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 0; }
+.occ-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 10px 8px 8px; border: 0; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: var(--radius); }
+.dtile { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-content: center; text-align: center; line-height: 1; background: var(--surface); }
+.dtile b { display: block; font-size: 1.1rem; }
+.dtile span { display: block; margin-top: 2px; color: var(--muted); font-size: .62rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.occ-sub { display: flex; align-items: center; gap: 0 6px; flex-wrap: wrap; font-size: .875rem; color: var(--muted); }
+.occ-open::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e0b100; margin-right: 5px; vertical-align: 1px; }
+.occ-ok { display: inline-flex; align-items: center; gap: 3px; color: var(--ok); font-weight: 600; }
+.occ-top { display: flex; align-items: center; gap: 10px; padding: 0 12px 12px 64px; margin-top: -2px; }
+.occ-top .occ-bar { flex: 1; height: 6px; border: 0; }
 .occ-t { flex: 1; min-width: 0; display: grid; }
 .occ-t strong { font-size: 1.05rem; }
-.occ-badge { flex: none; font-size: .78rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); white-space: nowrap; }
-.occ-badge.none { background: var(--tomato); border-color: var(--tomato); color: var(--deep); }
-.occ-chev { flex: none; font-weight: 800; color: var(--accent); transition: transform .15s; }
-.occ-h[aria-expanded="true"] .occ-chev { transform: rotate(90deg); }
 .occ-b { padding: 0 12px 12px; display: grid; gap: 8px; }
 .occ-b .li-row { background: var(--surface); }
 .occ-bar { height: 8px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
 .occ-bar i { display: block; height: 100%; background: var(--butter); }
 .occ-bar.over i { background: var(--tomato); }
-.occ-bartxt { display: flex; justify-content: space-between; gap: 8px; margin: -4px 0 0; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.occ-bartxt { flex: none; font-size: .8rem; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
 .occ-none { margin: 0; }
 .occ-foot { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
 .occ-foot .occ-find { padding: 0 11px; font-size: .85rem; gap: 5px; white-space: nowrap; }
@@ -530,7 +533,7 @@ p.orow-top { cursor: default; }
 .tog::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .15s; }
 .tog:checked { background: var(--accent); }
 .tog:checked::after { left: 23px; }
-@media (prefers-reduced-motion: reduce) { .tog, .tog::after, .occ-chev { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tog, .tog::after { transition: none; } }
 .person-head .grow { min-width: 0; }
 .person-head h1 { overflow-wrap: break-word; hyphens: auto; font-size: clamp(1.6rem, 7vw, 2.4rem); }
 .occ-budget { max-width: 170px; }
@@ -583,9 +586,6 @@ p.orow-top { cursor: default; }
 
 /* Ruhiger: leere Anlässe ohne Rot, nur ein sanfter gelber Hinweis */
 .occ-empty { background: var(--soft); }
-.occ-badge { border-color: var(--border); color: var(--muted); }
-.occ-badge.none { background: #fff3c4; border-color: #fff3c4; color: var(--deep); font-weight: 600; }
-.occ-badge.none::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e0b100; margin-right: 6px; vertical-align: 1px; }
 .occ-bar.over i { background: #e0b100; }
 .follow { background: var(--soft); }
 .occ-b .gbadge { border-color: var(--surface); }
