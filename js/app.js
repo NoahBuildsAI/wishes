@@ -1455,13 +1455,14 @@ function occCard(l, x, items, loose, findHref) {
       ${x.budget ? `<div class="occ-bar${spent > x.budget ? ' over' : ''}" role="img" aria-label="${spent} von ${x.budget} € verplant"><i style="width:${pc}%"></i></div><p class="occ-bartxt"><span>${spent ? spent + ' € verplant' : 'Noch nichts verplant'}</span><span>Budget ${x.budget} €</span></p>` : ''}
       ${n ? `<ul class="li-list">${items.map((i) => listRow(l, i)).join('')}</ul>` : `<p class="small occ-none">${me ? 'Was wünschst du dir zu ' + esc(x.name) + '?' : 'Für ' + esc(x.name) + ' ist noch nichts dabei.'}${loose.length ? ' Nimm eine Idee von unten:' : ''}</p>`}
       ${!n && loose.length ? `<div class="chips">${loose.slice(0, 6).map((i) => `<button type="button" class="chip chip-s" data-act="li-occ" data-l="${l.id}" data-i="${i.id}" data-o="${x.o.id}">+ ${esc(i.title)}</button>`).join('')}</div>` : ''}
-      <div class="occ-foot"><a class="occ-find" href="${findHref(x.o.id)}">${ICON_SPARK}Mehr Geschenke finden<span class="sr-only"> für ${esc(x.name)}</span></a></div>
+      ${listState.occAdd === x.o.id ? `<form data-form="occ-idea" data-l="${l.id}" data-o="${esc(x.o.id)}" class="quick occ-quick"><label class="sr-only" for="oi-new">${me ? 'Neuer Wunsch' : 'Neue Idee'} für ${esc(x.name)}</label><input id="oi-new" class="input" name="title" placeholder="${me ? 'Wunsch' : 'Idee'} für ${esc(x.name)} …" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>` : ''}
+      <div class="occ-foot">${listState.occAdd === x.o.id ? '' : `<button type="button" class="occ-find" data-act="occ-idea-open" data-o="${esc(x.o.id)}">+ ${me ? 'Eigener Wunsch' : 'Eigene Idee'}<span class="sr-only"> für ${esc(x.name)}</span></button>`}<a class="occ-find" href="${findHref(x.o.id)}">${ICON_SPARK}Mehr Geschenke finden<span class="sr-only"> für ${esc(x.name)}</span></a></div>
     </div></section>`;
 }
 function viewPerson(id) {
   const l = listOf(id);
   if (!l) return viewNotFound('Diese Liste gibt es nicht (mehr).');
-  if (listState.id !== l.id) { Object.assign(listState, { id: l.id, filters: [], open: '', occ: null, hobAll: false, hobOpen: false }); hobAdd.where = ''; }
+  if (listState.id !== l.id) { Object.assign(listState, { id: l.id, filters: [], open: '', occ: null, occAdd: '', hobAll: false, hobOpen: false }); hobAdd.where = ''; }
   const p = l.p; const me = !!(p && p.self); const nb = p ? nextBirthday(p) : null;
   const occs = p ? occList(p) : [];
   if (!listState.occ) { listState.occ = {}; const first = occs.find((x) => x.days != null) || occs[0]; if (first) listState.occ[first.o.id] = true; }
@@ -2057,6 +2058,7 @@ const actions = {
     const ok = await copyText(text + '\n' + url); if (ok) toast('Idee mit Link kopiert – jetzt einfügen und schicken'); else linkSheet('Idee schicken', 'Kopiere den Link und schick ihn weiter.', url, text);
   },
   'occ-later': (t) => { occLater.add(t.dataset.o); render(true); },
+  'occ-idea-open': (t) => { listState.occAdd = t.dataset.o; render(true); const inp = document.getElementById('oi-new'); if (inp) inp.focus(); },
   'occ-toggle': (t) => {
     const o = t.dataset.o; listState.occ = listState.occ || {}; listState.occ[o] = !listState.occ[o];
     const b = document.getElementById('occ-' + o); if (b) b.hidden = !listState.occ[o]; t.setAttribute('aria-expanded', String(!!listState.occ[o]));
@@ -2348,6 +2350,13 @@ const forms = {
     const l = listOf(f.dataset.l); if (!l) return;
     l.ideas.unshift(newIdea({ title, hobby: oneFilter(), url: s.url || f.title.dataset.url || '' })); delete f.title.dataset.url; listState.open = '';
     save(); render(true); const inp = document.getElementById('i-new'); if (inp) inp.focus();
+  },
+  /* Eigene Idee direkt in der Anlass-Karte: landet gleich bei diesem Anlass */
+  'occ-idea': (f) => {
+    const s = splitLink(f.title.value); const title = s.title; if (!title) { f.title.focus(); return; }
+    const l = listOf(f.dataset.l); if (!l) return;
+    l.ideas.unshift(newIdea({ title, url: s.url || '', occ: f.dataset.o })); listState.open = '';
+    save(); render(true); const inp = document.getElementById('oi-new'); if (inp) inp.focus();
   },
   'f-own': (f) => {
     const title = f.title.value.trim(); if (!title) { f.title.focus(); return; }
