@@ -408,7 +408,7 @@ const ICON_TRASH = svgI('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>');
 const ICON_LINK = svgI('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 16);
 const ICON_NOTE = svgI('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>', 16);
 const ICON_CAL = svgI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', 16);
-const ICON_CHECK_S = svgI('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 13);
+const ICON_PLUS_S = svgI('<path d="M12 5v14M5 12h14"/>', 16);
 const ICON_CHEV = svgI('<path d="M9 6l6 6-6 6"/>', 18);
 const ICON_OUT = svgI('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/>', 15);
 const ICON_TAG = svgI('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', 16);
@@ -1439,7 +1439,7 @@ function occAsk(l, x, me) {
   const who = me ? 'du' : esc(l.name);
   const open = x.pending.filter((i) => i.status !== 'gekauft').length;
   return `<section class="occ occ-ask-box"><form data-form="occ-done" data-l="${l.id}" data-o="${esc(x.o.id)}">
-    <div class="occ-h as-div">${dateTile(x)}<span class="occ-t"><strong>${esc(x.name)}</strong><span class="occ-sub">${inDays(-x.ago)}<span aria-hidden="true">·</span><span class="occ-open">Kurz nachsehen</span></span></span></div>
+    <div class="occ-h as-div">${dateTile(x)}<span class="occ-t"><strong>${esc(x.name)}</strong><span class="occ-sub">${inDays(-x.ago)}<span aria-hidden="true">·</span><span>kurz nachsehen</span></span></span></div>
     <div class="occ-ask"><p class="occ-ask-q">${esc(x.name)} ist vorbei. Was ${me ? 'hast du' : 'hat ' + who} bekommen?</p>
       <ul class="ask-list">${x.pending.map((i) => `<li><label class="ask-row"><input type="checkbox" name="g" value="${esc(i.id)}" ${i.status === 'gekauft' ? 'checked' : ''}>${giftTile(i.hobby)}<span class="grow"><strong>${esc(i.title)}</strong><span class="muted small">${[i.price ? euro(i.price) : '', i.status === 'gekauft' ? 'Gekauft' : 'Idee'].filter(Boolean).join(' · ')}</span></span></label></li>`).join('')}</ul>
       ${x.once ? '<p class="small muted">Was nicht verschenkt wurde, kommt zu „ohne Anlass“.</p>' : open || x.pending.length > 1 ? `<fieldset class="ask-keep"><legend class="small">Was nicht verschenkt wurde:</legend><div class="seg"><label><input type="radio" name="keep" value="1" checked><span>Fürs nächste Mal</span></label><label><input type="radio" name="keep" value="0"><span>Ohne Anlass</span></label></div></fieldset>` : ''}
@@ -1454,10 +1454,7 @@ function occCard(l, x, items, loose, findHref) {
   if (x.ask) return occAsk(l, x, me);
   const sub = x.days == null ? 'Datum fehlt' : inDays(x.days) + (x.turns ? ' · wird ' + x.turns : '') + (x.once ? ' · ' + fmtDate(isoOf(x.once, x.dt.m, x.dt.d)) : '');
   const pc = x.budget ? Math.min(100, Math.round(spent / x.budget * 100)) : 0;
-  const state = me ? `<span>${n ? n + (n === 1 ? ' Wunsch' : ' Wünsche') : 'Noch keine Wünsche'}</span>`
-    : !n ? '<span class="occ-open">Noch offen</span>'
-    : bought ? `<span class="occ-ok">${ICON_CHECK_S}${bought === n ? (n === 1 ? 'gekauft' : 'alle gekauft') : bought + ' von ' + n + ' gekauft'}</span>`
-    : `<span>${n} ${n === 1 ? 'Geschenk' : 'Geschenke'}</span>`;
+  const state = `<span>${me ? (n ? n + (n === 1 ? ' Wunsch' : ' Wünsche') : 'noch keine Wünsche') : !n ? 'noch keine Idee' : n + (n === 1 ? ' Idee' : ' Ideen') + (bought ? ', ' + bought + ' gekauft' : '')}</span>`;
   return `<section class="occ${n || me ? '' : ' occ-empty'}">
     <button type="button" class="occ-h" data-act="occ-toggle" data-o="${x.o.id}" aria-expanded="${open}" aria-controls="occ-${x.o.id}">${dateTile(x)}
       <span class="occ-t"><strong>${esc(x.name)}</strong><span class="occ-sub">${sub}<span aria-hidden="true">·</span>${state}</span></span>
@@ -1467,7 +1464,7 @@ function occCard(l, x, items, loose, findHref) {
       ${n ? `<ul class="li-list">${items.map((i) => listRow(l, i)).join('')}</ul>` : `<p class="small occ-none">${me ? 'Was wünschst du dir zu ' + esc(x.name) + '?' : 'Für ' + esc(x.name) + ' ist noch nichts dabei.'}${loose.length ? ' Nimm eine Idee von unten:' : ''}</p>`}
       ${!n && loose.length ? `<div class="chips">${loose.slice(0, 6).map((i) => `<button type="button" class="chip chip-s" data-act="li-occ" data-l="${l.id}" data-i="${i.id}" data-o="${x.o.id}">+ ${esc(i.title)}</button>`).join('')}</div>` : ''}
       ${listState.occAdd === x.o.id ? `<form data-form="occ-idea" data-l="${l.id}" data-o="${esc(x.o.id)}" class="quick occ-quick"><label class="sr-only" for="oi-new">${me ? 'Neuer Wunsch' : 'Neue Idee'} für ${esc(x.name)}</label><input id="oi-new" class="input" name="title" placeholder="${me ? 'Wunsch' : 'Idee'} für ${esc(x.name)} …" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>` : ''}
-      ${listState.occAdd === x.o.id ? '' : `<div class="occ-add"><button type="button" class="occ-add-b" data-act="occ-idea-open" data-o="${esc(x.o.id)}"><span class="occ-add-t" aria-hidden="true">+</span><span>${me ? 'Eigener Wunsch' : 'Eigene Idee'}<span class="sr-only"> für ${esc(x.name)}</span></span></button><a class="occ-add-find" href="${findHref(x.o.id)}" aria-label="Mehr Geschenke finden für ${esc(x.name)}" title="Mehr Geschenke finden">${ICON_SPARK}</a></div>`}
+      <div class="occ-links">${listState.occAdd === x.o.id ? '' : `<button type="button" data-act="occ-idea-open" data-o="${esc(x.o.id)}">${ICON_PLUS_S}${me ? 'Wunsch eintragen' : 'Idee eintragen'}<span class="sr-only"> für ${esc(x.name)}</span></button><span class="occ-sep" aria-hidden="true">·</span>`}<a href="${findHref(x.o.id)}">${ICON_SPARK}Ideen finden<span class="sr-only"> für ${esc(x.name)}</span></a></div>
     </div></section>`;
 }
 function viewPerson(id) {
