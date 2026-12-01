@@ -434,9 +434,9 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .li-head-p { gap: 12px; padding-left: 10px; }
 /* Kopf einer Ideenzeile: ohne die Außenabstände des Seitenkopfs (.li-head weiter unten), damit über und unter der Kachel gleich viel Platz ist */
 .li-row > .li-head { margin: 0; }
-.li-lens { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); color: var(--accent); display: grid; place-items: center; }
+.li-lens { flex: none; width: 40px; height: 40px; border-radius: 12px; color: var(--accent); display: grid; place-items: center; }
 .li-lens:hover { background: var(--accent-soft); color: var(--accent); }
-.li-lens svg { width: 18px; height: 18px; }
+.li-lens svg { width: 15px; height: 15px; }
 .li-head.is-bare .gtile { width: 44px; height: 44px; border-radius: 12px; }
 .li-head.is-bare .gemoji { font-size: 24px; }
 .li-lens-note { display: flex; align-items: center; gap: 6px; margin: 12px 4px 0; font-size: .8125rem; color: var(--muted); }
