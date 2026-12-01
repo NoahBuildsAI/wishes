@@ -749,10 +749,8 @@ function updateFinder(reshuffle) {
 }
 function viewFinder(q) {
   if (q.reset) {
-    const prev = { name: finder.name, gender: finder.gender, age: finder.age, rel: finder.rel, interests: finder.interests.slice(), noGos: finder.noGos.slice(), lastMinute: finder.lastMinute, budget: finder.budget };
     Object.assign(finder, { name: '', gender: '', age: '', rel: '', interests: [], noGos: [], lastMinute: false, budget: 30, key: '', pid: '', pidName: '', occ: '', hobBase: [], open: '' }); history.replaceState(null, '', '#/finden');
     setTimeout(() => { window.scrollTo(0, 0); const fn = document.getElementById('f-name'); if (fn) fn.focus({ preventScroll: true }); }, 0);
-    if (prev.name || prev.gender || prev.age || prev.rel || prev.interests.length || prev.noGos.length || prev.lastMinute) setTimeout(() => toast('Neue Suche gestartet', () => { Object.assign(finder, prev, { key: '' }); render(true); }), 0);
   }
   draft = { f_interests: finder.interests, f_noGos: finder.noGos };
   /* Einstieg mit Vorauswahl, z. B. von den Ratgeber-Seiten: #/finden?budget=200&rel=eltern&gender=m&age=old&hobby=Garten&erlebnis=1 */
@@ -1090,7 +1088,6 @@ function quickNewPerson() {
   if (isNew) { p = normPerson({ name }); data.people.push(p); }
   if (title.trim()) {
     const i = newIdea({ title: title.trim() }); p.ideas.unshift(i); quickTarget = ''; save(); render(true);
-    toast(isNew ? p.name + ' angelegt, Idee notiert' : onList(p) + ' notiert', () => { if (isNew) data.people = data.people.filter((x) => x !== p); else p.ideas.splice(p.ideas.indexOf(i), 1); save(); render(true); });
   } else { quickTarget = p.id; save(); render(true); toast(isNew ? p.name + ' angelegt' : p.name + ' gewählt'); }
   const q = document.getElementById('q-new'); if (q) q.focus();
 }
@@ -1350,10 +1347,9 @@ function applyPicked(lId, iId, text) {
   const l = listOf(lId); const i = l && l.ideas.find((x) => x.id === iId); if (!i) return false;
   const u = firstUrl(text); if (!u) return false;
   const f = document.querySelector('form[data-form="li-edit"][data-i="' + i.id + '"]'); if (f) readIdeaForm(f, i);
-  const prev = i.url; i.url = E.productUrl(/^https?:\/\//i.test(u) ? u : 'https://' + u);
+  i.url = E.productUrl(/^https?:\/\//i.test(u) ? u : 'https://' + u);
   if (!$sheet.hidden) closeSheet();
   save(); render(true);
-  toast('Produkt gespeichert', () => { i.url = prev; save(); render(true); });
   return true;
 }
 /* Einfügen ins Linkfeld (Sheet oder aufgeklappte Idee) übernimmt den Link sofort */
@@ -1895,8 +1891,7 @@ const actions = {
       const occ = finder.pid === p.id && finder.occ && arr(p.occasions).some((o) => o.id === finder.occ) ? finder.occ : '';
       if (occ) ni.occ = occ;
       p.ideas.unshift(ni); save();
-      toast(onList(p) + ' gemerkt' + (occ ? ' (' + occName(p, occ) + ')' : ''), () => { p.ideas.splice(p.ideas.indexOf(ni), 1); save(); refreshSaveButtons(idea.title); });
-    } else { const sv = newIdea({ id: uid('s'), title: idea.title, price: idea.price, url: idea.url, hobby: idea.hobby || '' }); data.saved.unshift(sv); save(); toast('In „Allgemein“ gemerkt', () => { data.saved = data.saved.filter((x) => x !== sv); save(); refreshSaveButtons(idea.title); }); }
+    } else { const sv = newIdea({ id: uid('s'), title: idea.title, price: idea.price, url: idea.url, hobby: idea.hobby || '' }); data.saved.unshift(sv); save(); }
     if (idea.savedId) { data.saved = data.saved.filter((s) => s.id !== idea.savedId); save(); render(true); }
     refreshSaveButtons(idea.title);
     pendingIdea = null;
@@ -1939,7 +1934,6 @@ const actions = {
     const was = !!(g.sent || {})[n];
     g.sent = Object.assign({}, g.sent, { [n]: !was }); save(); render(true);
     const again = document.querySelector('.w-stat[data-n="' + CSS.escape(n) + '"]'); if (again) again.focus();
-    toast(was ? 'Haken für ' + n + ' entfernt' : n + ' abgehakt');
   },
   'w-excl-add': () => {
     if (readNames().map((n) => n.trim()).filter(Boolean).length < 2) { toast('Trag zuerst mindestens zwei Namen ein.'); return; }
@@ -1959,12 +1953,12 @@ const actions = {
     const markSent = () => { g.sent = Object.assign({}, g.sent, { [n]: true }); save(); render(true); };
     if (res === 'shared') { markSent(); toast('Link für ' + n + ' geteilt und abgehakt'); }
     else if (res === 'blocked') linkSheet('Link für ' + n, 'WhatsApp konnte nicht geöffnet werden (vielleicht blockiert dein Browser Pop-ups). Kopiere den Link und schick ihn ' + n + ' auf einem anderen Weg.', url, `🎅 Hallo ${n}! Dein Wichtel-Link für „${g.name}“:`);
-    else if (res === 'whatsapp') { const was = !!(g.sent || {})[n]; markSent(); toast('WhatsApp geöffnet – ' + n + ' als verschickt abgehakt', () => { g.sent = Object.assign({}, g.sent, { [n]: was }); save(); render(true); }); }
+    else if (res === 'whatsapp') { markSent(); toast('WhatsApp geöffnet – ' + n + ' als verschickt abgehakt'); }
   },
   'w-copy': async (t) => {
     const g = group(t.dataset.g); const n = t.dataset.n;
     const ok = await copyText(shareUrl('w/' + wichtelPayload(g, n), 'wichteln'));
-    if (ok) { const was = !!(g.sent || {})[n]; g.sent = Object.assign({}, g.sent, { [n]: true }); save(); render(true); toast('Link für ' + n + ' kopiert und abgehakt – jetzt in eine Nachricht an ' + n + ' einfügen', () => { g.sent = Object.assign({}, g.sent, { [n]: was }); save(); render(true); }); }
+    if (ok) { g.sent = Object.assign({}, g.sent, { [n]: true }); save(); render(true); toast('Link für ' + n + ' kopiert – jetzt in eine Nachricht an ' + n + ' einfügen'); }
     else linkSheet('Link für ' + n, 'Automatisches Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn selbst – oder nutze einen der Knöpfe.', shareUrl('w/' + wichtelPayload(g, n), 'wichteln'), `🎅 Hallo ${n}! Dein Wichtel-Link für „${g.name}“:`);
   },
   'w-copymsg': async (t) => { const ok = await copyText(groupMessage(group(t.dataset.g))); toast(ok ? 'Text kopiert' : 'Kopieren hat nicht geklappt'); },
@@ -2011,7 +2005,7 @@ const actions = {
     const exists = data.people.find((p) => p.name.toLowerCase() === w.t.toLowerCase());
     if (exists) { exists.interests = [...new Set(exists.interests.concat(draft.r_interests || []))]; save(); toast(w.t + ' ist schon gespeichert – Interessen ergänzt'); return; }
     const p = normPerson({ name: w.t, interests: (draft.r_interests || []).slice(), budget: w.b || '', notes: 'Wichtel bei „' + (w.g || 'Wichteln') + '“' });
-    data.people.push(p); save(); toast(w.t + ' gespeichert', () => { data.people = data.people.filter((x) => x !== p); save(); });
+    data.people.push(p); save(); toast(w.t + ' gespeichert');
   },
 
   /* Wunschzettel */
@@ -2041,7 +2035,7 @@ const actions = {
       save(); toast(w.n + ' aktualisiert'); return;
     }
     const p = normPerson({ name: w.n, interests: arr(w.i), noGos: arr(w.x), ideas: wishes, notes: [w.s && w.s.k ? 'Kleidergröße ' + w.s.k : '', w.s && w.s.sh ? 'Schuhgröße ' + w.s.sh : '', w.m || ''].filter(Boolean).join(' · ') });
-    data.people.push(p); save(); toast(w.n + ' mit ' + wishes.length + ' Wünschen gespeichert', () => { data.people = data.people.filter((x) => x !== p); save(); });
+    data.people.push(p); save(); toast(w.n + ' mit ' + wishes.length + ' Wünschen gespeichert');
   },
 
   /* Menschen */
@@ -2074,18 +2068,15 @@ const actions = {
   'li-occ': (t) => {
     const l = listOf(t.dataset.l); const i = l && l.ideas.find((x) => x.id === t.dataset.i); if (!i) return;
     const f = t.closest('form'); if (f) readIdeaForm(f, i);
-    const prev = i.occ || ''; i.occ = t.dataset.o || '';
+    i.occ = t.dataset.o || '';
     if (i.occ) { listState.occ = listState.occ || {}; listState.occ[i.occ] = true; }
     if (!$sheet.hidden) closeSheet();
     save(); render(true);
-    const n = i.occ ? occName(l.p, i.occ) : '';
-    toast(n ? '„' + i.title + '“ für ' + n : '„' + i.title + '“ ohne Anlass', () => { i.occ = prev; save(); render(true); });
   },
   'fu-add': (t) => {
     const l = listOf(t.dataset.l); if (!l) return;
     const i = newIdea({ title: t.dataset.title, price: Number(t.dataset.price) || '', url: t.dataset.url || '', hobby: t.dataset.hobby || '' });
     l.ideas.unshift(i); save(); render(true);
-    toast('„' + i.title + '“ gemerkt', () => { const x = listOf(l.id); if (x) x.ideas.splice(x.ideas.indexOf(i), 1); save(); render(true); });
   },
   'occ-add': () => {
     const box = document.getElementById('occ-custom'); if (!box) return;
@@ -2119,7 +2110,6 @@ const actions = {
     const prev = i.status; i.status = t.dataset.s;
     if (i.status === 'verschenkt' && prev !== 'verschenkt') i.givenAt = localIso();
     save(); render(true);
-    toast('„' + i.title + '“: ' + STATUS[i.status], () => { i.status = prev; save(); render(true); });
   },
   'li-paste': async (t) => {
     let txt = '';
@@ -2145,7 +2135,7 @@ const actions = {
     const idx = l.ideas.findIndex((x) => x.id === t.dataset.i); if (idx < 0) return;
     const f = t.closest('form'); if (f) readIdeaForm(f, l.ideas[idx]);
     const [i] = l.ideas.splice(idx, 1); to.ideas.unshift(i); listState.open = ''; save(); render(true);
-    toast('„' + i.title + '“ steht jetzt bei ' + (to.all ? '„Allgemein“' : to.name), () => { const a = listOf(to.id); const b = listOf(l.id); if (!a || !b) return; a.ideas.splice(a.ideas.indexOf(i), 1); b.ideas.splice(idx, 0, i); save(); render(true); });
+    toast('„' + i.title + '“ steht jetzt bei ' + (to.all ? '„Allgemein“' : to.name));
   },
   'li-share': (t) => { const d = t.closest('details.dd'); if (d) d.open = false; shareSheet(t.dataset.l); },
   'sort-start': () => setSort(true),
@@ -2156,7 +2146,6 @@ const actions = {
     const it = (dropState.sugs || [])[Number(t.dataset.i)]; if (!it) return;
     const i = newIdea({ title: it.title, price: it.price || '', url: it.url || '', hobby: oneFilter() || (E.ALL_INTERESTS.includes(it.category) ? it.category : '') });
     l.ideas.unshift(i); dropState.sugs.splice(Number(t.dataset.i), 1); save(); dropOpen(false); render(true);
-    toast('„' + it.title + '“ ' + (l.p && l.p.self ? 'auf deiner Wunschliste' : l.all ? 'in Allgemein' : 'auf der Liste von ' + l.name), () => { l.ideas.splice(l.ideas.indexOf(i), 1); save(); render(true); });
   },
   'sort-done': () => setSort(false),
   'sort-move': (t) => {
@@ -2169,7 +2158,6 @@ const actions = {
   'idea-status': (t) => {
     const p = person(t.dataset.p); const i = p && p.ideas.find((x) => x.id === t.dataset.i); if (!i) return;
     i.status = t.dataset.s; save(); render(true);
-    toast('„' + i.title + '“: ' + STATUS[i.status]);
   },
   'idea-del': (t) => {
     const p = person(t.dataset.p); if (!p) return;
@@ -2287,9 +2275,8 @@ const forms = {
         confirmFn = () => {
           const fresh = draw(filled, excl); fields.drawnAt = localIso(); fields.drawnTs = Date.now();
           if (editing) {
-            const before = JSON.parse(JSON.stringify(editing));
             Object.assign(editing, fields, { pairs: fresh, sent: {}, stale: [...new Set((editing.stale || []).concat(Object.keys(editing.sent || {}).filter((n) => editing.sent[n])))].filter((n) => filled.includes(n)) });
-            if (save()) { clearTimeout(draftTimer); clearDraft(); location.hash = '#/wichteln/' + editing.id; toast('Gespeichert und neu ausgelost', () => { Object.assign(editing, before); save(); render(true); }); }
+            if (save()) { clearTimeout(draftTimer); clearDraft(); location.hash = '#/wichteln/' + editing.id; toast('Gespeichert und neu ausgelost'); }
           } else {
             const g = Object.assign({ id: uid('g'), pairs: fresh, sent: {}, created: Date.now() }, fields);
             data.groups.push(g);
@@ -2352,10 +2339,8 @@ const forms = {
     const x = occInfo(l.p, o);
     const given = new Set([...f.querySelectorAll('input[name="g"]:checked')].map((c) => c.value));
     const keepEl = f.querySelector('input[name="keep"]:checked'); const keep = !x.once && (!keepEl || keepEl.value === '1');
-    const before = x.pending.map((i) => ({ i, status: i.status, occ: i.occ, givenAt: i.givenAt })); const prevAsked = o.asked;
     x.pending.forEach((i) => { if (given.has(i.id)) { i.status = 'verschenkt'; i.givenAt = x.last; } else if (!keep) i.occ = ''; });
     o.asked = x.last; save(); render(true);
-    toast(given.size ? given.size + (given.size === 1 ? ' Geschenk' : ' Geschenke') + ' als verschenkt gemerkt' : 'Erledigt', () => { before.forEach((b) => Object.assign(b.i, { status: b.status, occ: b.occ, givenAt: b.givenAt })); o.asked = prevAsked; save(); render(true); });
   },
   idea: (f) => {
     dropOpen(false);
@@ -2373,7 +2358,6 @@ const forms = {
     const s = splitLink(f.title.value); const title = s.title; if (!title) { f.title.focus(); return; }
     const l = listOf(quickTarget || ALL); if (!l) return;
     const i = newIdea({ title, url: s.url || f.title.dataset.url || '' }); delete f.title.dataset.url; l.ideas.unshift(i); save(); render(true);
-    toast(l.all ? 'In „Allgemein“ notiert' : onList(l.p) + ' notiert', () => { const x = listOf(l.id); if (x) x.ideas.splice(x.ideas.indexOf(i), 1); save(); render(true); });
     const inp = document.getElementById('q-new'); if (inp) inp.focus();
   },
   'li-edit': (f) => {
@@ -2526,7 +2510,6 @@ document.addEventListener('change', (e) => {
     const id = t.closest('li') && [...document.querySelectorAll('.send-list input[type=checkbox]')].indexOf(t);
     render(true);
     const again = document.querySelectorAll('.send-list input[type=checkbox]')[id]; if (again) again.focus();
-    toast(t.checked ? 'Für ' + t.dataset.n + ' abgehakt' : 'Haken für ' + t.dataset.n + ' entfernt');
   }
   if (t.name === 'bm' && t.form) limitDays(t.form);
   if (t.name === 'xa' || t.name === 'xb') {
@@ -2543,8 +2526,8 @@ document.addEventListener('change', (e) => {
     file.text().then((txt) => {
       let d; try { d = normalize(JSON.parse(txt)); } catch (err) { toast('Diese Datei ist keine Wishes-Sicherung.'); return; }
       confirmSheet('Sicherung einspielen?', 'Deine aktuellen Daten auf diesem Gerät werden durch die Sicherung ersetzt (' + d.people.length + ' Personen, ' + d.groups.length + ' Wichtelrunden).', 'Ja, einspielen', () => {
-        const before = data; data = d; save(); render(true);
-        toast('Sicherung eingespielt', () => { data = before; save(); render(true); });
+        data = d; save(); render(true);
+        toast('Sicherung eingespielt');
       });
     });
     t.value = '';
