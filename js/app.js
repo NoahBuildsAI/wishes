@@ -1452,7 +1452,7 @@ function occCard(l, x, items, loose, findHref) {
   const spent = items.reduce((sum, i) => sum + (Number(i.price) || 0), 0);
   const me = !!(l.p && l.p.self);
   if (x.ask) return occAsk(l, x, me);
-  const sub = x.days == null ? 'Datum fehlt' : inDays(x.days) + (x.turns ? ' · wird ' + x.turns : '') + (x.once ? ' · ' + fmtDate(isoOf(x.once, x.dt.m, x.dt.d)) : '');
+  const sub = x.days == null ? 'Datum fehlt' : inDays(x.days) + (x.turns ? '<span class="occ-turns"> · wird ' + x.turns + '</span>' : '') + (x.once ? ' · ' + fmtDate(isoOf(x.once, x.dt.m, x.dt.d)) : '');
   const pc = x.budget ? Math.min(100, Math.round(spent / x.budget * 100)) : 0;
   const state = `<span>${me ? (n ? n + (n === 1 ? ' Wunsch' : ' Wünsche') : 'noch keine Wünsche') : !n ? 'noch keine Idee' : n + (n === 1 ? ' Idee' : ' Ideen') + (bought ? ', ' + bought + ' gekauft' : '')}</span>`;
   return `<section class="occ${n || me ? '' : ' occ-empty'}">

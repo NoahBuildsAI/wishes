@@ -494,6 +494,7 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .occ-sub { display: flex; align-items: center; gap: 0 6px; flex-wrap: wrap; font-size: .875rem; color: var(--muted); }
 .occ-bud { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
 .occ-bud .occ-bar { flex: 1; height: 6px; border: 0; }
+.occ-h[aria-expanded="false"] .occ-turns { display: none; }
 .occ-links { display: flex; justify-content: center; align-items: center; gap: 2px; flex-wrap: wrap; }
 .occ-links > button, .occ-links > a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 12px; background: none; font: 700 .95rem var(--font); color: var(--accent); text-decoration: none; cursor: pointer; }
 .occ-links > button:hover, .occ-links > a:hover { background: var(--accent-soft); color: var(--accent-hover); }
