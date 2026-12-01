@@ -1410,8 +1410,8 @@ function listRow(l, i) {
     const srTxt = `<span class="sr-only"> (${esc(sr)})</span>`;
     /* Offen mit Produkt: der Shop-Link darf nicht in einem Button liegen, deshalb Kachel und Titel als eigene Knöpfe */
     return o && prod
-      ? `<div class="li-head li-head-p"><button type="button" class="li-main li-main-i" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${giftTile(i.title, i.hobby, i.status)}</button><span class="li-tx"><button type="button" class="li-ttl" data-act="li-open" data-i="${i.id}" aria-expanded="true"><strong class="li-title">${esc(i.title)}</strong>${srTxt}</button>${subHtml}</span></div>`
-      : `<div class="li-head"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.title, i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${subHtml}</span>${srTxt}</button></div>`;
+      ? `<div class="li-head li-head-p"><button type="button" class="li-main li-main-i" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${giftTile(i.title, i.hobby, i.status)}</button><span class="li-tx"><button type="button" class="li-ttl" data-act="li-open" data-i="${i.id}" aria-expanded="true"><strong class="li-title">${esc(i.title)}</strong>${srTxt}</button>${subHtml}</span><button type="button" class="li-chev" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">›</button></div>`
+      : `<div class="li-head"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.title, i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${subHtml}</span>${srTxt}<span class="li-chev" aria-hidden="true">›</span></button></div>`;
   })()}
     ${o ? `<div class="li-body">
     <div class="steps" role="group" aria-label="Status">${Object.keys(STATUS).map((st, n) => `<button type="button" class="step${n === k ? ' on' : n < k ? ' past' : ''}" aria-pressed="${n === k}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${st}"><span class="step-c">${ST_ICON[st]}</span>${STATUS[st]}</button>`).join('')}</div>
