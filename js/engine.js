@@ -114,6 +114,34 @@ function linkInfo(u) {
     (shop === 'Eventim' && /^\/search/.test(path)) || /^Google/.test(shop);
   return { kind: search ? 'search' : 'product', shop };
 }
+/* Produktname aus einem Shop-Link ableiten (ohne Server: nur was im Link selbst steht).
+   z. B. amazon.de/Bose-QuietComfort-Kopfhoerer/dp/B0… → „Bose QuietComfort Kopfhörer“. Liefert '' wenn nichts Lesbares drinsteckt. */
+const UML_SKIP = /blue|true|glue|clue|queen|tuesday|value|issue|venue|shoe|toe|canoe|aloe|oboe|poet|phoen|goethe|michael|raphael|israel|aero|noel|duet|fluen|cruel|fuel|duel|suede|sequel|statue|rescue|league|tongue|vogue|uell|zuerst|puert|manuel|samuel|does|joe/i;
+const umlaut = (w) => (UML_SKIP.test(w) ? w : w.replace(/([^aeiouqAEIOUQ]|^)(ae|oe|ue|Ae|Oe|Ue|AE|OE|UE)/g, (m, pre, v) => pre + ({ ae: 'ä', oe: 'ö', ue: 'ü', Ae: 'Ä', Oe: 'Ö', Ue: 'Ü', AE: 'Ä', OE: 'Ö', UE: 'Ü' })[v]));
+const PATH_NOISE = /^(dp|gp|product|products|produkt|produkte|p|de|de-de|shop|home|artikel|artikeldetails|item|items|listing|detail|details|catalog|kategorie|c|s|www|html|index|amp)$/i;
+const isIdTok = (t) => /^\d{4,}$/.test(t) || (/\d/.test(t) && /[a-z]/i.test(t) && t.length >= 6 && (t.match(/\d/g) || []).length >= 3) || /^[0-9a-f]{8,}$/i.test(t);
+function nameFromUrl(u) {
+  let url;
+  try { url = new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u); } catch (e) { return ''; }
+  let best = []; const singles = [];
+  url.pathname.split('/').forEach((seg) => {
+    let s; try { s = decodeURIComponent(seg); } catch (e) { s = seg; }
+    s = s.replace(/\.(html?|php|aspx?)$/i, '').replace(/^_+/, '');
+    if (!s || PATH_NOISE.test(s)) return;
+    let toks = s.split(/[-_+\s]+/).filter(Boolean);
+    if (toks.length > 1 && /^[a-z]\d{1,3}$/i.test(toks[toks.length - 1]) && isIdTok(toks[toks.length - 2])) toks.pop();
+    while (toks.length && isIdTok(toks[toks.length - 1])) toks.pop();
+    while (toks.length && isIdTok(toks[0])) toks.shift();
+    const words = toks.filter((t) => /[a-zäöüß]{3,}/i.test(t)).length;
+    if (words === 1 && toks.length === 1 && /^[a-zäöüß]{4,}$/i.test(toks[0])) singles.push(toks[0]);
+    if (words >= 2 && words > best.filter((t) => /[a-zäöüß]{3,}/i.test(t)).length) best = toks;
+  });
+  if (!best.length) best = singles.slice(-2);
+  if (!best.length) return '';
+  let out = '';
+  for (const t of best.map(umlaut)) { if ((out + ' ' + t).trim().length > 60) break; out = (out + ' ' + t).trim(); }
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
 function awin(merchantKey, url) {
   const mid = (CFG.awinMerchants || {})[merchantKey];
   if (!CFG.awinAffId || !mid) return url;
@@ -484,5 +512,5 @@ function searchInterests(q) {
 
 /* Knopftext für Links ohne Partner-Programm */
 function localLabel(shop) { return shop === 'Google Maps' ? 'In der Nähe finden' : shop === 'Google' ? 'Im Web suchen' : 'Bei ' + shop + ' ansehen'; }
-window.GiftEngine = { INTEREST_PARENT: PARENT, INTEREST_CHILDREN: CHILDREN, linkInfo, productUrl, localLabel, REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
+window.GiftEngine = { INTEREST_PARENT: PARENT, INTEREST_CHILDREN: CHILDREN, linkInfo, nameFromUrl, productUrl, localLabel, REL_LABEL, suggest, ageGroup, popularInterests, searchInterests, INTEREST_CATS: DB.INTEREST_CATS, linkFor, amazonUrl, ALL_INTERESTS, BASE_INTERESTS: DB.INTEREST_OPTIONS, NOGO_OPTIONS: DB.NOGO_OPTIONS, EXPERIENCES, UNIVERSAL };
 })();
