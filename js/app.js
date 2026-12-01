@@ -401,6 +401,7 @@ const svgI = (d, w) => `<svg aria-hidden="true" viewBox="0 0 24 24" width="${w |
 const ICON_PLUS = svgI('<path d="M12 5v14M5 12h14"/>');
 const ICON_CHECK = svgI('<path d="M5 12l5 5 9-10"/>');
 const ICON_BAG = svgI('<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', 14);
+const ICON_SPARK = svgI('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>', 16);
 const ICON_LENS = svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 14);
 const ICON_CLOCK = svgI('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', 14);
 const ICON_TRASH = svgI('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>');
@@ -1365,7 +1366,8 @@ function listRow(l, i) {
   const loose = occs.length && i.status !== 'verschenkt' && !occs.some((x) => x.o.id === i.occ);
   const info = E.linkInfo(i.url) || null;
   const srch = info && info.kind === 'search';
-  const linkIc = info ? `<span class="li-ic" title="${srch ? 'Noch kein Produkt' : 'Produkt steht'}">${srch ? ICON_LENS : ICON_BAG}</span>` : '';
+  /* Geschlossen: nur ein feststehendes Produkt bekommt ein Icon, Suchen bleiben ohne */
+  const linkIc = info && !srch ? `<span class="li-ic" title="Produkt steht">${ICON_BAG}</span>` : '';
   const sub = [euro(i.price), esc(gw)].filter(Boolean).join(' · ');
   const sr = [STATUS[i.status], info ? (srch ? 'noch kein Produkt' : 'Produkt bei ' + info.shop) : '', loose ? 'noch kein Anlass' : ''].filter(Boolean).join(', ');
   const k = Object.keys(STATUS).indexOf(i.status);
@@ -1431,7 +1433,7 @@ function occCard(l, x, items, loose, findHref) {
       ${x.budget ? `<div class="occ-bar${spent > x.budget ? ' over' : ''}" role="img" aria-label="${spent} von ${x.budget} € verplant"><i style="width:${pc}%"></i></div><p class="occ-bartxt"><span>${spent ? spent + ' € verplant' : 'Noch nichts verplant'}</span><span>Budget ${x.budget} €</span></p>` : ''}
       ${n ? `<ul class="li-list">${items.map((i) => listRow(l, i)).join('')}</ul>` : `<p class="small occ-none">${me ? 'Was wünschst du dir zu ' + esc(x.name) + '?' : 'Für ' + esc(x.name) + ' ist noch nichts dabei.'}${loose.length ? ' Nimm eine Idee von unten:' : ''}</p>`}
       ${!n && loose.length ? `<div class="chips">${loose.slice(0, 6).map((i) => `<button type="button" class="chip chip-s" data-act="li-occ" data-l="${l.id}" data-i="${i.id}" data-o="${x.o.id}">+ ${esc(i.title)}</button>`).join('')}</div>` : ''}
-      <a class="occ-find" href="${findHref(x.o.id)}">Ideen für ${esc(x.name)} finden</a>
+      <div class="occ-foot"><a class="occ-find" href="${findHref(x.o.id)}">${ICON_SPARK}Mehr Geschenke finden<span class="sr-only"> für ${esc(x.name)}</span></a></div>
     </div></section>`;
 }
 function viewPerson(id) {

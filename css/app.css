@@ -195,7 +195,7 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .add-btn[aria-pressed="true"] { background: var(--butter); border-color: var(--butter); color: var(--deep); }
 .add-main[aria-pressed="true"] { background: var(--butter); border-color: var(--butter); color: var(--deep); }
 .why { font-size: .9rem; color: var(--muted); }
-.li-ic { display: inline-flex; vertical-align: -2px; }
+.li-ic { display: inline-flex; vertical-align: -2px; color: var(--ok); }
 .hint-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e0b100; margin-left: 6px; vertical-align: 1px; }
 .idea-more { display: grid; gap: 10px; padding: 2px 12px 12px 74px; }
 @media (max-width: 420px) { .idea-more { padding-left: 12px; } }
@@ -480,8 +480,9 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .occ-bar.over i { background: var(--tomato); }
 .occ-bartxt { display: flex; justify-content: space-between; gap: 8px; margin: -4px 0 0; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .occ-none { margin: 0; }
-.occ-find { font-weight: 700; font-size: .92rem; color: var(--accent); }
-.occ-find::before { content: '✨ '; }
+.occ-foot { display: flex; justify-content: flex-end; }
+.occ-find { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--surface); font-weight: 700; font-size: .9rem; color: var(--accent); text-decoration: none; }
+.occ-find:hover { background: var(--accent-soft); color: var(--accent-hover); }
 .li-sec { margin-top: 18px; }
 .follow { margin-top: 16px; padding: 12px; border-radius: var(--radius); background: var(--butter); }
 .follow .h-small { color: var(--deep); }
