@@ -1413,11 +1413,11 @@ function listRow(l, i) {
     /* Zu, noch kein Produkt, noch Idee: rechts „Suchen ↗“ statt Chevron, öffnet direkt die Suche nach dem Titel */
     const lens = !o && !prod && i.status === 'idee';
     if (lens) lensN++;
-    const bare = !subHtml && !o ? ' is-bare' : '';
+    const bare = !subHtml ? ' is-bare' : ''; /* Kachelgröße bleibt beim Auf- und Zuklappen gleich */
     const srTxt = `<span class="sr-only"> (${esc(sr)})</span>`;
     /* Offen mit Produkt: der Shop-Link darf nicht in einem Button liegen, deshalb Kachel und Titel als eigene Knöpfe */
     return o && prod
-      ? `<div class="li-head li-head-p"><button type="button" class="li-main li-main-i" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${giftTile(i.title, i.hobby, i.status)}</button><span class="li-tx"><button type="button" class="li-ttl" data-act="li-open" data-i="${i.id}" aria-expanded="true"><strong class="li-title">${esc(i.title)}</strong>${srTxt}</button>${subHtml}</span><button type="button" class="li-chev" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${ICON_CHEV}</button></div>`
+      ? `<div class="li-head li-head-p${bare}"><button type="button" class="li-main li-main-i" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${giftTile(i.title, i.hobby, i.status)}</button><span class="li-tx"><button type="button" class="li-ttl" data-act="li-open" data-i="${i.id}" aria-expanded="true"><strong class="li-title">${esc(i.title)}</strong>${srTxt}</button>${subHtml}</span><button type="button" class="li-chev" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${ICON_CHEV}</button></div>`
       : `<div class="li-head${bare}"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.title, i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${subHtml}</span>${srTxt}${lens ? '' : `<span class="li-chev" aria-hidden="true">${ICON_CHEV}</span>`}</button>${lens ? `<a class="li-lens" href="${esc(shopUrl)}" target="_blank" rel="${ad ? 'sponsored noopener' : 'noopener nofollow'}" data-pick-l="${l.id}" data-pick-i="${i.id}" aria-label="${esc(i.title)} bei ${esc(shopName)} suchen${ad ? ' (Anzeige)' : ''}, öffnet neues Fenster"><span aria-hidden="true">Suchen</span>${ICON_OUT}</a>` : ''}</div>`;
   })()}
     ${o ? `<div class="li-body">
