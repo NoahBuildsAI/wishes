@@ -403,7 +403,7 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .li-tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .li-sub { font-size: .875rem; color: var(--muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .li-sub .hint-dot { margin-left: 4px; }
-.li-body { display: grid; gap: 12px; padding: 4px 12px 12px; }
+.li-body { display: grid; gap: 12px; padding: 10px 12px 12px; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: relative; }
 .steps::before { content: ''; position: absolute; left: 16.6%; right: 16.6%; top: 19px; height: 2px; background: var(--border); }
 .step { position: relative; display: grid; justify-items: center; gap: 3px; min-height: 44px; padding: 0; border: 0; background: none; font: 600 .8rem var(--font); color: var(--muted); cursor: pointer; }
@@ -432,6 +432,12 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .li-info .li-chg { color: var(--accent); font-weight: 700; }
 .li-host { font-size: .75rem; color: var(--muted); font-weight: 600; }
 .li-head-p { gap: 12px; padding-left: 10px; }
+/* Kopf einer Ideenzeile: ohne die Außenabstände des Seitenkopfs (.li-head weiter unten), damit über und unter der Kachel gleich viel Platz ist */
+.li-row > .li-head { margin: 0; }
+.li-chev { flex: none; align-self: center; width: 20px; text-align: center; font-weight: 800; color: var(--accent); transition: transform .15s; }
+.li-row.is-open .li-chev { transform: rotate(90deg); }
+.li-head-p .li-chev { margin-right: 2px; cursor: pointer; border: 0; background: none; padding: 0; font: inherit; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .li-chev { transition: none; } }
 .li-main-i { flex: none; padding: 0; }
 .li-ttl { border: 0; background: none; padding: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: 6px; }
 .li-shoplink { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--accent); text-decoration: none; padding: 6px 0; margin: -6px 0; }
