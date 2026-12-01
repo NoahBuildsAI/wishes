@@ -555,6 +555,8 @@ const ICON_BOOK = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strok
 const ICON_SAVE = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
 const guideRow = () => `<details class="more-row"><summary>${ICON_BOOK}<span class="grow">Geschenk-Ratgeber</span><span class="muted small">${HUBS.length}</span></summary>
   <ul class="foot-links">${HUBS.map(([s, t]) => `<li><a href="geschenke/${s}.html">${esc(t)}</a></li>`).join('')}</ul></details>`;
+const ICON_PHONE = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>';
+const installRow = () => `<button type="button" class="more-link" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>${ICON_PHONE}<span class="grow">Als App installieren</span></button>`;
 const moreCard = (rows) => `<section class="section"><h2 class="h-small">Mehr</h2><div class="more-card">${rows}</div></section>`;
 const footer = () => `<footer class="foot">
   <nav class="foot-band" aria-label="Rechtliches"><p class="foot-brand">wishes <span>· Geschenke ohne Stress.</span></p>
@@ -581,13 +583,11 @@ function viewHome() {
       <a class="tile t-dots" href="#/finden"><span class="tile-label"><strong>Ideen finden</strong><span class="small">Nach Interesse und Budget</span></span></a>
       <a class="tile t-checks" href="#/wichteln/neu"><span class="tile-label"><strong>Wichteln</strong><span class="small">Auslosen per Link</span></span></a>
     </div>
-    <details class="section more"><summary>So funktioniert Wishes</summary><ol class="steps">
-      <li><strong>Notiere Ideen</strong> – für deine Menschen oder erst mal in „Allgemein“.</li>
-      <li><strong>Lass dir Ideen vorschlagen</strong>, passend zu Interessen, Alter und Budget.</li>
-      <li><strong>Behalte den Überblick</strong>: Idee, gekauft, verschenkt.</li></ol>
-      <p class="hint">Deine Daten bleiben auf deinem Gerät. Kein Konto, keine Werbe-Cookies.</p></details>
-    ${moreCard(guideRow())}
-    <button type="button" class="btn btn-ghost" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>Wishes als App installieren</button>
+    ${moreCard(`<details class="more-row"><summary>${ICON_SPARK}<span class="grow">So funktioniert Wishes</span></summary><ol class="how-steps">
+      <li><span><strong>Notiere Ideen</strong> für deine Menschen oder erst mal in „Allgemein“.</span></li>
+      <li><span><strong>Lass dir Ideen vorschlagen</strong>, passend zu Interessen, Alter und Budget.</span></li>
+      <li><span><strong>Behalte den Überblick</strong>: Idee, gekauft, verschenkt.</span></li></ol></details>` + guideRow() + installRow())}
+    <p class="home-note">Deine Daten bleiben auf deinem Gerät. Kein Konto, keine Werbe-Cookies.</p>
     </div>`,
   };
 }
@@ -1239,8 +1239,7 @@ function viewPeople() {
       <p class="hint">Alles ist nur auf diesem Gerät gespeichert. Wichtig: Löschst du die Browserdaten oder nutzt ein privates Fenster, ist alles weg. Sichere es deshalb gelegentlich – so kannst du es auch auf ein neues Handy übertragen.</p>
       <div class="row gap wrap"><button type="button" class="btn btn-ghost" data-act="ics-all">Geburtstage in Kalender übernehmen</button>
       <button type="button" class="btn btn-ghost" data-act="backup">Sicherung herunterladen</button>
-      <label class="btn btn-ghost file-btn">Sicherung einspielen<input type="file" accept="application/json,.json" data-live="restore" class="sr-only"></label></div></details>`)}
-    <button type="button" class="btn btn-ghost section" id="install" data-act="install" ${installEvent ? '' : 'hidden'}>Wishes als App installieren</button>`,
+      <label class="btn btn-ghost file-btn">Sicherung einspielen<input type="file" accept="application/json,.json" data-live="restore" class="sr-only"></label></div></details>` + installRow())}`,
   };
 }
 const dayOpts = (sel) => Array.from({ length: 31 }, (_, i) => `<option ${sel === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
