@@ -1462,12 +1462,12 @@ function occCard(l, x, items, loose, findHref) {
     <button type="button" class="occ-h" data-act="occ-toggle" data-o="${x.o.id}" aria-expanded="${open}" aria-controls="occ-${x.o.id}">${dateTile(x)}
       <span class="occ-t"><strong>${esc(x.name)}</strong><span class="occ-sub">${sub}<span aria-hidden="true">·</span>${state}</span></span>
       <span class="occ-chev" aria-hidden="true">${ICON_CHEV}</span></button>
-    ${x.budget ? `<div class="occ-top"><div class="occ-bar${spent > x.budget ? ' over' : ''}" role="img" aria-label="${spent} von ${x.budget} € verplant"><i style="width:${pc}%"></i></div><span class="occ-bartxt">${spent} / ${x.budget} €</span></div>` : ''}
     <div class="occ-b" id="occ-${x.o.id}" ${open ? '' : 'hidden'}>
+      ${x.budget ? `<div class="occ-bud"><span class="occ-bartxt">${spent} € von ${x.budget} €</span><div class="occ-bar${spent > x.budget ? ' over' : ''}" role="img" aria-label="${spent} von ${x.budget} € verplant"><i style="width:${pc}%"></i></div></div>` : ''}
       ${n ? `<ul class="li-list">${items.map((i) => listRow(l, i)).join('')}</ul>` : `<p class="small occ-none">${me ? 'Was wünschst du dir zu ' + esc(x.name) + '?' : 'Für ' + esc(x.name) + ' ist noch nichts dabei.'}${loose.length ? ' Nimm eine Idee von unten:' : ''}</p>`}
       ${!n && loose.length ? `<div class="chips">${loose.slice(0, 6).map((i) => `<button type="button" class="chip chip-s" data-act="li-occ" data-l="${l.id}" data-i="${i.id}" data-o="${x.o.id}">+ ${esc(i.title)}</button>`).join('')}</div>` : ''}
       ${listState.occAdd === x.o.id ? `<form data-form="occ-idea" data-l="${l.id}" data-o="${esc(x.o.id)}" class="quick occ-quick"><label class="sr-only" for="oi-new">${me ? 'Neuer Wunsch' : 'Neue Idee'} für ${esc(x.name)}</label><input id="oi-new" class="input" name="title" placeholder="${me ? 'Wunsch' : 'Idee'} für ${esc(x.name)} …" autocomplete="off" enterkeyhint="done"><button type="submit" class="btn quick-btn" aria-label="${me ? 'Wunsch' : 'Idee'} hinzufügen">+</button></form>` : ''}
-      <div class="occ-foot">${listState.occAdd === x.o.id ? '' : `<button type="button" class="occ-find" data-act="occ-idea-open" data-o="${esc(x.o.id)}">+ ${me ? 'Eigener Wunsch' : 'Eigene Idee'}<span class="sr-only"> für ${esc(x.name)}</span></button>`}<a class="occ-find" href="${findHref(x.o.id)}">${ICON_SPARK}Mehr Geschenke finden<span class="sr-only"> für ${esc(x.name)}</span></a></div>
+      ${listState.occAdd === x.o.id ? '' : `<div class="occ-add"><button type="button" class="occ-add-b" data-act="occ-idea-open" data-o="${esc(x.o.id)}"><span class="occ-add-t" aria-hidden="true">+</span><span>${me ? 'Eigener Wunsch' : 'Eigene Idee'}<span class="sr-only"> für ${esc(x.name)}</span></span></button><a class="occ-add-find" href="${findHref(x.o.id)}" aria-label="Mehr Geschenke finden für ${esc(x.name)}" title="Mehr Geschenke finden">${ICON_SPARK}</a></div>`}
     </div></section>`;
 }
 function viewPerson(id) {
