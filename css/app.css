@@ -492,15 +492,13 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .dtile b { display: block; font-size: 1.1rem; }
 .dtile span { display: block; margin-top: 2px; color: var(--muted); font-size: .62rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .occ-sub { display: flex; align-items: center; gap: 0 6px; flex-wrap: wrap; font-size: .875rem; color: var(--muted); }
-.occ-open::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e0b100; margin-right: 5px; vertical-align: 1px; }
-.occ-ok { display: inline-flex; align-items: center; gap: 3px; color: var(--ok); font-weight: 600; }
 .occ-bud { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
 .occ-bud .occ-bar { flex: 1; height: 6px; border: 0; }
-.occ-add { display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 6px; border: 1.5px dashed #b9d0c3; border-radius: var(--radius); }
-.occ-add-b { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; font: 700 1rem var(--font); color: var(--accent); text-align: left; cursor: pointer; border-radius: 12px; }
-.occ-add-t { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface); font-size: 1.5rem; font-weight: 600; }
-.occ-add-find { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); }
-.occ-add-find:hover, .occ-add-b:hover .occ-add-t { background: var(--accent-soft); color: var(--accent-hover); }
+.occ-links { display: flex; justify-content: center; align-items: center; gap: 2px; flex-wrap: wrap; }
+.occ-links > button, .occ-links > a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 12px; background: none; font: 700 .95rem var(--font); color: var(--accent); text-decoration: none; cursor: pointer; }
+.occ-links > button:hover, .occ-links > a:hover { background: var(--accent-soft); color: var(--accent-hover); }
+.occ-links svg { width: 16px; height: 16px; }
+.occ-sep { color: var(--line); }
 .occ-t { flex: 1; min-width: 0; display: grid; }
 .occ-t strong { font-size: 1.05rem; }
 .occ-b { padding: 0 12px 12px; display: grid; gap: 8px; }
