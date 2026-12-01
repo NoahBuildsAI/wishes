@@ -1373,7 +1373,7 @@ document.addEventListener('paste', (e) => {
   if (t.id === 'pick-url') { applyPicked(t.dataset.l, t.dataset.i, txt); return; }
   const f = t.closest('form'); if (f) applyPicked(f.dataset.l, f.dataset.i, txt);
 });
-/* Zählt die Such-Pfeile einer Seite, damit „Anzeige“ nur einmal unten steht statt in jeder Zeile */
+/* Zählt die Suchen-Links einer Seite, damit „Anzeige“ nur einmal unten steht statt in jeder Zeile */
 let lensN = 0;
 function listRow(l, i) {
   const o = listState.open === i.id;
@@ -1410,7 +1410,7 @@ function listRow(l, i) {
   return `<li class="li-row${o ? ' is-open' : ''}${i.status === 'verschenkt' ? ' is-given' : ''}">
     ${(() => {
     const subHtml = sub || linkIc ? `<span class="li-sub">${sub}${sub && linkIc ? ' · ' : ''}${linkIc}</span>` : '';
-    /* Zu, noch kein Produkt, noch Idee: rechts der kleine Link-out-Pfeil statt Chevron, öffnet direkt die Suche nach dem Titel */
+    /* Zu, noch kein Produkt, noch Idee: rechts „Suchen ↗“ statt Chevron, öffnet direkt die Suche nach dem Titel */
     const lens = !o && !prod && i.status === 'idee';
     if (lens) lensN++;
     const bare = !subHtml && !o ? ' is-bare' : '';
@@ -1418,7 +1418,7 @@ function listRow(l, i) {
     /* Offen mit Produkt: der Shop-Link darf nicht in einem Button liegen, deshalb Kachel und Titel als eigene Knöpfe */
     return o && prod
       ? `<div class="li-head li-head-p"><button type="button" class="li-main li-main-i" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${giftTile(i.title, i.hobby, i.status)}</button><span class="li-tx"><button type="button" class="li-ttl" data-act="li-open" data-i="${i.id}" aria-expanded="true"><strong class="li-title">${esc(i.title)}</strong>${srTxt}</button>${subHtml}</span><button type="button" class="li-chev" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${ICON_CHEV}</button></div>`
-      : `<div class="li-head${bare}"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.title, i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${subHtml}</span>${srTxt}${lens ? '' : `<span class="li-chev" aria-hidden="true">${ICON_CHEV}</span>`}</button>${lens ? `<a class="li-lens" href="${esc(shopUrl)}" target="_blank" rel="${ad ? 'sponsored noopener' : 'noopener nofollow'}" data-pick-l="${l.id}" data-pick-i="${i.id}" aria-label="${esc(i.title)} bei ${esc(shopName)} suchen${ad ? ' (Anzeige)' : ''}, öffnet neues Fenster">${ICON_OUT}</a>` : ''}</div>`;
+      : `<div class="li-head${bare}"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.title, i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${subHtml}</span>${srTxt}${lens ? '' : `<span class="li-chev" aria-hidden="true">${ICON_CHEV}</span>`}</button>${lens ? `<a class="li-lens" href="${esc(shopUrl)}" target="_blank" rel="${ad ? 'sponsored noopener' : 'noopener nofollow'}" data-pick-l="${l.id}" data-pick-i="${i.id}" aria-label="${esc(i.title)} bei ${esc(shopName)} suchen${ad ? ' (Anzeige)' : ''}, öffnet neues Fenster"><span aria-hidden="true">Suchen</span>${ICON_OUT}</a>` : ''}</div>`;
   })()}
     ${o ? `<div class="li-body">
     <div class="steps" role="group" aria-label="Status">${Object.keys(STATUS).map((st, n) => `<button type="button" class="step${n === k ? ' on' : n < k ? ' past' : ''}" aria-pressed="${n === k}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${st}"><span class="step-c">${ST_ICON[st]}</span>${STATUS[st]}</button>`).join('')}</div>
@@ -1522,7 +1522,7 @@ function viewPerson(id) {
     ${loose.length ? `<ul class="li-list">${loose.map((i) => listRow(l, i)).join('')}</ul>` : (active.length ? (occs.length ? '<p class="hint">Alle Ideen haben einen Anlass.</p>' : '') : `<p class="empty">${f ? 'Noch keine Idee zu ' + esc(f) + '.' : me ? 'Noch leer. Notiere oben, was du dir wünschst, dann teil die Liste.' : 'Noch leer. Tipp oben eine Idee ein oder lass dir welche vorschlagen.'}</p>`)}
     ${fu.length ? `<section class="follow" aria-labelledby="fu-h"><h2 class="h-small" id="fu-h">Passt zu Verschenktem</h2><ul class="follow-list">${fu.map((x) => `<li class="follow-row">${giftTile(x.title, x.hobby)}<span class="grow"><strong>${esc(x.title)}</strong><span class="small muted">ca. ${euro(x.price)} · weil ${esc(x.from.title)}${givenWhen(p, x.from) ? ' (' + esc(givenWhen(p, x.from)) + ')' : ''} gut ankam</span></span><button type="button" class="add-btn" data-act="fu-add" data-l="${l.id}" data-title="${esc(x.title)}" data-price="${x.price}" data-url="${esc(x.url)}" data-hobby="${esc(x.hobby || '')}" aria-label="${esc(x.title)}: Merken">${ICON_PLUS}</button></li>`).join('')}</ul></section>` : ''}
     ${given.length ? `<details class="section more" ${given.some((i) => i.id === listState.open) ? 'open' : ''}><summary>${me ? 'Schon bekommen' : 'Schon verschenkt'} (${given.length})</summary><ul class="li-list">${given.map((i) => listRow(l, i)).join('')}</ul></details>` : ''}
-    ${(() => { const n = lensN; lensN = 0; return n ? `<p class="li-lens-note">${ICON_OUT}<span>Pfeil = Suche im Shop · Anzeige</span></p>` : ''; })()}
+    ${(() => { const n = lensN; lensN = 0; return n ? `<p class="li-lens-note">„Suchen“ öffnet den Shop · Anzeige</p>` : ''; })()}
 `,
   };
 }
