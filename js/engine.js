@@ -102,6 +102,7 @@ function productUrl(u) {
 /* Was steckt hinter einem gespeicherten Link? { kind: 'search' | 'product', shop } – für das Etikett in der Liste */
 const SHOP_NAMES = [[/(^|\.)amazon\.de$|(^|\.)amzn\.(eu|to)$/, 'Amazon'], [/(^|\.)thalia\.de$/, 'Thalia'], [/(^|\.)jochen-schweizer\.de$/, 'Jochen Schweizer'], [/(^|\.)eventim\.de$/, 'Eventim'], [/(^|\.)google\.[a-z.]+$/, 'Google']];
 function linkInfo(u) {
+  if (!u) return null;
   let url;
   try { url = new URL(/^https?:\/\//i.test(u) ? u : 'https://' + u); } catch (e) { return null; }
   if (/(^|\.)awin1\.com$/.test(url.hostname) && url.searchParams.get('ued')) { try { url = new URL(url.searchParams.get('ued')); } catch (e) { /* bleibt */ } }
@@ -112,7 +113,7 @@ function linkInfo(u) {
   const search = (shop === 'Amazon' && /^\/s\/?$/.test(path) && url.searchParams.has('k')) ||
     (shop === 'Thalia' && /^\/suche/.test(path)) || (shop === 'Jochen Schweizer' && /^\/search/.test(path)) ||
     (shop === 'Eventim' && /^\/search/.test(path)) || /^Google/.test(shop);
-  return { kind: search ? 'search' : 'product', shop };
+  return { kind: search ? 'search' : 'product', shop, host };
 }
 /* Produktname aus einem Shop-Link ableiten (ohne Server: nur was im Link selbst steht).
    z. B. amazon.de/Bose-QuietComfort-Kopfhoerer/dp/B0… → „Bose QuietComfort Kopfhörer“. Liefert '' wenn nichts Lesbares drinsteckt. */

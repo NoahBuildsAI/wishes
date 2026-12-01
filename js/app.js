@@ -1384,19 +1384,21 @@ function listRow(l, i) {
   const loose = occs.length && i.status !== 'verschenkt' && !occs.some((x) => x.o.id === i.occ);
   const info = E.linkInfo(i.url) || null;
   const srch = info && info.kind === 'search';
-  /* Geschlossen: nur ein feststehendes Produkt bekommt ein Icon, Suchen bleiben ohne */
-  const linkIc = info && !srch ? `<span class="li-ic" title="Produkt steht">${ICON_BAG}</span>` : '';
+  /* Hinter dem Preis steht nur bei einem feststehenden Produkt der Shop-Name: zu = Text, offen = Link zum Produkt. Suchen bleiben ohne */
+  const prod = info && !srch;
+  const linkIc = !prod ? '' : o ? `<a class="li-shoplink" href="${esc(hrefOf(i.url))}" target="_blank" rel="${isAffiliate(hrefOf(i.url)) ? 'sponsored noopener' : 'noopener nofollow'}">${esc(info.shop)}${ICON_OUT}<span class="sr-only"> (Produkt ansehen, öffnet neues Fenster)</span></a>` : `<span class="li-ic">${esc(info.shop)}</span>`;
   const sub = [euro(i.price), esc(gw)].filter(Boolean).join(' · ');
   const sr = [STATUS[i.status], info ? (srch ? 'noch kein Produkt' : 'Produkt bei ' + info.shop) : '', loose ? 'noch kein Anlass' : ''].filter(Boolean).join(', ');
   const k = Object.keys(STATUS).indexOf(i.status);
   const occName = (occs.find((x) => x.o.id === i.occ) || {}).name;
-  /* Eine Shop-Zeile: die Zeile selbst öffnet Shop bzw. Suche, das Ketten-Icon fügt einen eigenen Link ein */
+  /* Ohne Produkt: Zeile öffnet die Suche, „+ Link“ fügt einen eigenen Link ein. Mit Produkt: leise Zeile „Link · Ändern“ */
   const shopUrl = info ? hrefOf(i.url) : E.amazonUrl(i.title);
   const shopName = info ? info.shop : 'Amazon';
   const ad = isAffiliate(shopUrl);
-  const pickAttr = !info || srch ? `data-pick-l="${l.id}" data-pick-i="${i.id}"` : '';
-  const shopRow = `<div class="li-shop"><a href="${esc(shopUrl)}" target="_blank" rel="${ad ? 'sponsored noopener' : 'noopener nofollow'}" ${pickAttr}>${info && !srch ? ICON_BAG : ICON_LENS}<span class="li-shop-t">${info && !srch ? 'Produkt bei ' + esc(shopName) : (info ? 'Noch kein Produkt' : 'Noch kein Link')}<span class="small">${info && !srch ? '' : 'Bei ' + esc(shopName) + ' suchen'}${ad ? (info && !srch ? 'Anzeige' : ' · Anzeige') : ''}</span></span><span class="li-go">${info && !srch ? 'Ansehen' : 'Suchen'}${ICON_OUT}</span><span class="sr-only"> (öffnet neues Fenster)</span></a>
-      <button type="button" class="li-link" data-act="li-paste" data-l="${l.id}" data-i="${i.id}" aria-label="${esc(i.title)}: ${info && !srch ? 'Link ändern' : 'Eigenen Link einfügen'}">${ICON_LINK}</button></div>`;
+  const shopRow = prod
+    ? `<button type="button" data-act="li-paste" data-l="${l.id}" data-i="${i.id}" aria-label="${esc(i.title)}: Link ändern">${ICON_LINK}<span>Link${info.host ? ` <span class="li-host">· ${esc(info.host)}</span>` : ''}</span><b class="li-chg">Ändern</b></button>`
+    : `<div class="li-shop"><a href="${esc(shopUrl)}" target="_blank" rel="${ad ? 'sponsored noopener' : 'noopener nofollow'}" data-pick-l="${l.id}" data-pick-i="${i.id}">${ICON_LENS}<span class="li-shop-t"><span class="li-go">Bei ${esc(shopName)} suchen${ICON_OUT}</span><span class="small">${ad ? 'Anzeige' : ''}</span></span><span class="sr-only"> (öffnet neues Fenster)</span></a>
+      <button type="button" class="li-add" data-act="li-paste" data-l="${l.id}" data-i="${i.id}" aria-label="${esc(i.title)}: Eigenen Link einfügen">+ Link</button></div>`;
   const view = `<div class="li-info">
       ${shopRow}
       ${i.hobby ? `<div>${ICON_TAG}<span>Interesse</span><b>${esc(i.hobby)}</b></div>` : ''}
@@ -1408,7 +1410,14 @@ function listRow(l, i) {
       <button type="button" class="ic-btn" data-act="li-del" data-l="${l.id}" data-i="${i.id}" aria-label="${esc(i.title)}: Löschen">${ICON_TRASH}</button>
       <span class="grow"></span><button type="button" class="btn btn-small" data-act="li-open" data-i="${i.id}">Fertig</button></div>`;
   return `<li class="li-row${o ? ' is-open' : ''}${i.status === 'verschenkt' ? ' is-given' : ''}">
-    <div class="li-head"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.title, i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${sub || linkIc || loose ? `<span class="li-sub">${sub}${sub && linkIc ? ' · ' : ''}${linkIc}${loose ? '<span class="hint-dot" title="Noch kein Anlass"></span>' : ''}</span>` : ''}</span><span class="sr-only"> (${esc(sr)})</span></button></div>
+    ${(() => {
+    const subHtml = sub || linkIc || loose ? `<span class="li-sub">${sub}${sub && linkIc ? ' · ' : ''}${linkIc}${loose ? '<span class="hint-dot" title="Noch kein Anlass"></span>' : ''}</span>` : '';
+    const srTxt = `<span class="sr-only"> (${esc(sr)})</span>`;
+    /* Offen mit Produkt: der Shop-Link darf nicht in einem Button liegen, deshalb Kachel und Titel als eigene Knöpfe */
+    return o && prod
+      ? `<div class="li-head li-head-p"><button type="button" class="li-main li-main-i" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${giftTile(i.title, i.hobby, i.status)}</button><span class="li-tx"><button type="button" class="li-ttl" data-act="li-open" data-i="${i.id}" aria-expanded="true"><strong class="li-title">${esc(i.title)}</strong>${srTxt}</button>${subHtml}</span></div>`
+      : `<div class="li-head"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.title, i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${subHtml}</span>${srTxt}</button></div>`;
+  })()}
     ${o ? `<div class="li-body">
     <div class="steps" role="group" aria-label="Status">${Object.keys(STATUS).map((st, n) => `<button type="button" class="step${n === k ? ' on' : n < k ? ' past' : ''}" aria-pressed="${n === k}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${st}"><span class="step-c">${ST_ICON[st]}</span>${STATUS[st]}</button>`).join('')}</div>
     ${ed ? `<form class="li-edit" data-form="li-edit" data-l="${l.id}" data-i="${i.id}" novalidate>

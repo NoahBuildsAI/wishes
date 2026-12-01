@@ -195,7 +195,7 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .add-btn[aria-pressed="true"] { background: var(--butter); border-color: var(--butter); color: var(--deep); }
 .add-main[aria-pressed="true"] { background: var(--butter); border-color: var(--butter); color: var(--deep); }
 .why { font-size: .9rem; color: var(--muted); }
-.li-ic { display: inline-flex; vertical-align: -2px; color: var(--ok); }
+.li-ic { font-weight: 600; }
 .hint-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e0b100; margin-left: 6px; vertical-align: 1px; }
 .idea-more { display: grid; gap: 10px; padding: 2px 12px 12px 74px; }
 @media (max-width: 420px) { .idea-more { padding-left: 12px; } }
@@ -426,7 +426,16 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .li-shop-t { display: grid; line-height: 1.25; }
 .li-shop-t .small { font-size: .75rem; color: var(--muted); font-weight: 600; }
 .li-shop-t .small:empty { display: none; }
-.li-go { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.li-go { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--text); }
+.li-info .li-add { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: none; font: inherit; font-size: .9rem; font-weight: 700; color: var(--accent); cursor: pointer; border-radius: 12px; }
+.li-add:hover { background: var(--accent-soft); }
+.li-info .li-chg { color: var(--accent); font-weight: 700; }
+.li-host { font-size: .75rem; color: var(--muted); font-weight: 600; }
+.li-head-p { gap: 12px; padding-left: 10px; }
+.li-main-i { flex: none; padding: 0; }
+.li-ttl { border: 0; background: none; padding: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: 6px; }
+.li-shoplink { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--accent); text-decoration: none; padding: 6px 0; margin: -6px 0; }
+.li-shoplink:hover { text-decoration: underline; }
 .li-go svg { color: var(--accent); }
 .li-info .li-link, .li-link { flex: none; min-height: 0; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--surface); color: var(--accent); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .li-link:hover { border-color: var(--accent); background: var(--accent-soft); }
