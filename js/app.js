@@ -1317,6 +1317,15 @@ const hostOf = (u) => { try { return new URL(/^https?:\/\//i.test(u) ? u : 'http
 const hrefOf = (u) => (/^https?:\/\//i.test(u) ? u : 'https://' + u);
 /* Erster Link in einem Text (Teilen-Texte aus Shop-Apps enthalten oft Titel + Link) */
 const firstUrl = (t) => { const m = String(t || '').match(/https?:\/\/[^\s<>"']+/i) || String(t || '').match(/(?:www\.)?[\w-]+(?:\.[\w-]+)+\/[^\s<>"']*/i); return m ? m[0].replace(/[).,;]+$/, '') : ''; };
+/* Link im Notierfeld: Text daneben wird der Name, sonst Name aus dem Link (bearbeitbar), sonst „Produkt bei …“ */
+function splitLink(text) {
+  const t = String(text || '').trim(); const u = firstUrl(t); if (!u) return { title: t, url: '' };
+  const rest = t.replace(u, ' ').replace(/^[\s:–—|-]+|[\s:–—|-]+$/g, '').replace(/\s+/g, ' ').trim();
+  const url = E.productUrl(/^https?:\/\//i.test(u) ? u : 'https://' + u);
+  const info = E.linkInfo(url);
+  const guess = rest.length >= 3 ? rest : E.nameFromUrl(u);
+  return { title: guess || 'Produkt bei ' + (info ? info.shop : hostOf(u)), url, guessed: !!guess };
+}
 /* Nach „Im Shop suchen“: beim Zurückkommen nachfragen, ob ein Produkt gefunden wurde */
 let pendingPick = null;
 document.addEventListener('click', (e) => {
@@ -1351,6 +1360,15 @@ function applyPicked(lId, iId, text) {
 /* Einfügen ins Linkfeld (Sheet oder aufgeklappte Idee) übernimmt den Link sofort */
 document.addEventListener('paste', (e) => {
   const t = e.target;
+  if (t && (t.id === 'q-new' || t.id === 'i-new') && !t.value.trim()) {
+    const txt = (e.clipboardData && e.clipboardData.getData('text')) || '';
+    if (!firstUrl(txt)) return;
+    e.preventDefault();
+    const s = splitLink(txt); t.value = s.title; t.dataset.url = s.url;
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+    if (!s.guessed) t.select();
+    return;
+  }
   if (!t || (t.id !== 'pick-url' && t.id !== 'le-url')) return;
   const txt = (e.clipboardData && e.clipboardData.getData('text')) || '';
   if (!firstUrl(txt)) return;
@@ -2333,9 +2351,9 @@ const forms = {
   },
   idea: (f) => {
     dropOpen(false);
-    const title = f.title.value.trim(); if (!title) { f.title.focus(); return; }
+    const s = splitLink(f.title.value); const title = s.title; if (!title) { f.title.focus(); return; }
     const l = listOf(f.dataset.l); if (!l) return;
-    l.ideas.unshift(newIdea({ title, hobby: oneFilter() })); listState.open = '';
+    l.ideas.unshift(newIdea({ title, hobby: oneFilter(), url: s.url || f.title.dataset.url || '' })); delete f.title.dataset.url; listState.open = '';
     save(); render(true); const inp = document.getElementById('i-new'); if (inp) inp.focus();
   },
   'f-own': (f) => {
@@ -2344,9 +2362,9 @@ const forms = {
     actions['save-idea'](b);
   },
   quick: (f) => {
-    const title = f.title.value.trim(); if (!title) { f.title.focus(); return; }
+    const s = splitLink(f.title.value); const title = s.title; if (!title) { f.title.focus(); return; }
     const l = listOf(quickTarget || ALL); if (!l) return;
-    const i = newIdea({ title }); l.ideas.unshift(i); save(); render(true);
+    const i = newIdea({ title, url: s.url || f.title.dataset.url || '' }); delete f.title.dataset.url; l.ideas.unshift(i); save(); render(true);
     toast(l.all ? 'In „Allgemein“ notiert' : onList(l.p) + ' notiert', () => { const x = listOf(l.id); if (x) x.ideas.splice(x.ideas.indexOf(i), 1); save(); render(true); });
     const inp = document.getElementById('q-new'); if (inp) inp.focus();
   },
@@ -2460,6 +2478,7 @@ document.addEventListener('input', (e) => {
     resolveFieldOnChange(e);
 
   }
+  if ((e.target.id === 'q-new' || e.target.id === 'i-new') && !e.target.value.trim()) delete e.target.dataset.url;
   const t = e.target.closest('[data-live]'); if (!t) return;
   const k = t.dataset.live;
   if (k === 'quick') { const w = document.getElementById('q-who'); if (w) w.hidden = !t.value.trim(); return; }
