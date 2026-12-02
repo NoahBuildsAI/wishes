@@ -35,7 +35,24 @@ const EXPERIENCES = [
   { title: 'Stand-up-Paddling-Kurs', price: 49, q: 'stand up paddling', tags: ['Wassersport'] },
   { title: 'Dinner in the Dark', price: 89, q: 'dinner in the dark', tags: ['Kochen', 'Theater & Kultur'] },
   { title: 'Krimidinner', price: 69, q: 'krimidinner', tags: ['Theater & Kultur', 'Brettspiele'] },
-  { title: 'Reitstunde', price: 49, q: 'reiten', tags: ['Reiten', 'Haustiere'] },
+  { title: 'Reitstunde', price: 49, q: 'reiten', tags: ['Reiten', 'Haustiere', 'Pferde'] },
+  /* Ausbau 02.12.2026 – Erlebnisse bringen mit 11 % die höchste Provision */
+  { title: 'Kartfahren mit Freunden', price: 35, q: 'kartfahren', tags: ['Formel 1 & Motorsport', 'Autos & Motorrad'] },
+  { title: 'Kanutour für zwei', price: 59, q: 'kanu', tags: ['Kajak & Kanu', 'Wassersport', 'Outdoor & Natur'] },
+  { title: 'Pizzakurs', price: 59, q: 'pizzakurs', tags: ['Pizza backen', 'Italienisch kochen', 'Italien & Dolce Vita'] },
+  { title: 'Sushi-Kurs', price: 79, q: 'sushi kurs', tags: ['Sushi', 'Asiatisch kochen', 'Japan'] },
+  { title: 'Ringe schmieden für Paare', price: 149, q: 'ringe schmieden', tags: ['Schmuck', 'Hochzeit & Verlobung', 'Leder & Schmuck selber machen'] },
+  { title: 'Parfum-Workshop: eigenen Duft mischen', price: 89, q: 'parfum workshop', tags: ['Parfum & Düfte', 'Beauty & Kosmetik'] },
+  { title: 'Fotoshooting für Paare', price: 99, q: 'fotoshooting paar', tags: ['Hochzeit & Verlobung', 'Fotografie'] },
+  { title: 'Bogenschießen-Kurs', price: 49, q: 'bogenschießen', tags: ['Outdoor & Natur', 'Bushcraft', 'Sport'] },
+  { title: 'Alpaka-Wanderung', price: 45, q: 'alpaka wanderung', tags: ['Wandern', 'Haustiere', 'Outdoor & Natur'] },
+  { title: 'Floating-Erlebnis', price: 69, q: 'floating', tags: ['Wellness', 'Meditation & Achtsamkeit', 'Sauna & Spa'] },
+  { title: 'Messer schmieden', price: 199, q: 'messer schmieden', tags: ['DIY & Handwerk', 'Kochen', 'Holzarbeiten', 'Werkstatt & Werkzeug'] },
+  { title: 'Hubschrauber-Rundflug', price: 199, q: 'hubschrauber rundflug', tags: ['Reisen', 'Technik', 'Drohnen'] },
+  { title: 'Survival-Training', price: 89, q: 'survival', tags: ['Bushcraft', 'Outdoor & Natur', 'Camping'] },
+  { title: 'Graffiti-Workshop', price: 49, q: 'graffiti', tags: ['Graffiti & Street Art', 'Kunst'] },
+  { title: 'Segway-Tour', price: 59, q: 'segway', tags: ['Städtereisen', 'Gadgets'] },
+  { title: 'Kochkurs für Paare', price: 129, q: 'kochkurs für zwei', tags: ['Kochen', 'Hochzeit & Verlobung'] },
 ];
 
 /* Ideen, die fast immer passen (wenn keine Interessen bekannt sind) */
@@ -76,7 +93,7 @@ const CHEAP = {
 };
 
 const BOOK_RE = /(buch|roman|bildband|manga|comic|lektüre|ratgeber)/i;
-const NOT_BOOK_RE = /(fotobuch|buchstütze|buchständer|lesezeichen|tagebuch|skizzenbuch|notizbuch|buchlicht|hörbuch|gipfelbuch|fangbuch)/i;
+const NOT_BOOK_RE = /(fotobuch|buchstütze|buchständer|lesezeichen|tagebuch|skizzenbuch|notizbuch|buchlicht|hörbuch|gipfelbuch|fangbuch|gästebuch|lesebuch|hörbücher|buchumschlag|kochbuch-ständer)/i;
 const NOT_EXP_RE = /(set\b|-set|app|abo|pistole|roller|spinne|ball|online)/i;
 const EXPERIENCE_RE = /(kurs|workshop|tasting|tickets|eintrittskarte|konzertkarte|ballett-karten|führung|erlebnis|weinprobe|seminar|massage|10er-karte|reitstunde|probetraining|schnupper)/i;
 
@@ -277,6 +294,26 @@ const LINK_FIX = {
   'Backstage-Führung': ['web', 'Backstage Führung Theater'],
   // Sonstige
   'Blind Date mit einem Buch': ['amazon', 'Blind Date mit einem Buch'],
+  // Ausbau 02.12.2026: Tickets, Termine vor Ort und Erlebnisse mit kurzem Suchbegriff
+  'Tickets für ein Darts-Turnier': ['eventim', 'Darts'],
+  'Tickets für ein Handballspiel': ['eventim', 'Handball'],
+  'Tickets für ein Eishockeyspiel': ['eventim', 'Eishockey'],
+  'Tickets für ein K-Pop-Konzert': ['eventim', 'K-Pop'],
+  'Besuch im Naturkundemuseum': ['near', 'Naturkundemuseum'],
+  'Besuch auf einer Burg mit Führung': ['near', 'Burg Führung'],
+  'Zauberworkshop für Kinder': ['near', 'Zauberkurs Kinder'],
+  'Pilzwanderung mit Experten': ['web', 'Pilzwanderung Termine'],
+  'Imker-Schnupperkurs': ['near', 'Imkerverein Schnupperkurs'],
+  'Makramee-Workshop': ['near', 'Makramee Workshop'],
+  'Kranzbinde-Workshop': ['near', 'Floristik Workshop'],
+  'Barbier-Besuch': ['near', 'Barbershop'],
+  'Maniküre im Studio': ['near', 'Nagelstudio'],
+  'Friseur-Gutschein': ['near', 'Friseur'],
+  'True-Crime-Stadtführung': ['near', 'Krimi Stadtführung'],
+  'Japanischer Kochkurs': ['js', 'kochkurs'],
+  'Blumen-Abo für einen Monat': ['amazon', 'Blumen Abo'],
+  'Philosophie-Magazin im Abo': ['amazon', 'Philosophie Magazin'],
+  'Finanz-Magazin im Abo': ['amazon', 'Finanzen Zeitschrift'],
 };
 const enc = encodeURIComponent;
 const JS_URL = (q) => awin('jochenschweizer', 'https://www.jochen-schweizer.de/search?q=' + enc(q));
@@ -355,7 +392,9 @@ const AGE_LABEL = { kid: 'Beliebt bei Kindern', teen: 'Beliebt bei Teens', old: 
 const affinity = (tag, g, ag) => {
   const a = AFF[tag] || {};
   const k = ag === 'old' ? 'old' : (ag === 'kid' || ag === 'teen' || ag === 'young') ? 'young' : '';
-  return ((g && a[g]) || 1) * ((k && a[k]) || 1);
+  /* Kinder: eigenes Gewicht (kid), sonst wie „jung“ */
+  const ka = ag === 'kid' && a.kid ? a.kid : (k && a[k]) || 1;
+  return ((g && a[g]) || 1) * ka;
 };
 const ALL_INTERESTS = DB.INTEREST_OPTIONS.concat(DB.INTEREST_EXTRA);
 /* Hobby-Baum aus db-hobbys.js: Kind → Eltern und Eltern → Kinder */
@@ -430,6 +469,12 @@ function suggest(opts) {
   /* Alter: Ideen, die in der Altersgruppe gut ankommen (ohne Hobbys mehr davon) */
   if (DB.AGE_POOL[ag]) shuffle(DB.AGE_POOL[ag]).forEach((item) => push(item, AGE_LABEL[ag], AGE_LABEL[ag], { soft: true, agePick: true }));
   /* Ohne Interessen: typische Hobbys fürs gewählte Geschlecht einstreuen */
+  /* Kinder ohne Hobbys: dazu ein paar Ideen aus typischen Kinderwelten (Dinos, Weltraum, Basteln …) */
+  if (ag === 'kid' && !interests.length) {
+    shuffle(ALL_INTERESTS.filter((t) => (AFF[t] || {}).kid > 1.3)).slice(0, 5).forEach((tag) => {
+      shuffle(DB.GIFT_POOL[tag] || []).slice(0, 2).forEach((item) => push(item, tag, 'Beliebt bei Kindern', { soft: true, agePick: true }));
+    });
+  }
   if ((g || ag) && !interests.length) {
     (ag === 'kid' ? [] : popularInterests(g, ag).filter((t) => affinity(t, g, ag) > 1)).slice(0, 6).forEach((tag) => {
       shuffle(DB.GIFT_POOL[tag] || []).slice(0, 3).forEach((item) => push(item, tag, g ? 'Beliebt bei ' + (g === 'f' ? 'Frauen' : 'Männern') : 'Beliebt in dem Alter', { soft: true }));
@@ -483,17 +528,24 @@ ALL_INTERESTS.forEach((v) => { relWords[v] = (nrm(DB.INTEREST_RELATED[v] || '') 
 const stem = (n) => (n.length > 5 ? n.replace(/(en|er|e|n|s)$/, '') : n);
 const ALL_ITEMS = [].concat(...Object.values(DB.GIFT_POOL), ...Object.values(CHEAP), EXPERIENCES,
   ...DB.ASSOCIATIONS.map((a) => a.ideas), ...Object.values(DB.REL_POOL || {}), ...Object.values(DB.AGE_POOL || {}), UNIVERSAL);
-const keyHit = (keys, n) => keys.some((k) => { k = nrm(k); return k.startsWith(n) || (n.length >= 4 && n.startsWith(k)); });
+/* Schlagwort passt: Eingabe ist Anfang des Schlagworts (höchstens 3 Buchstaben fehlen, damit „Bart“ nicht „Bartender“ trifft) oder umgekehrt */
+const keyHit = (keys, n) => keys.some((k) => { k = nrm(k); return (k.startsWith(n) && (n.length >= 5 || k.length - n.length <= 3)) || (n.length >= 4 && n.startsWith(k)); });
 function matchTerm(q) {
   const n = nrm(q); const out = { exact: [], near: [], tags: [] }; if (n.length < 3) return out;
   const st = stem(n);
-  const re = new RegExp((st.length >= 4 ? '' : '(^|[^a-z])') + st.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const esc = st.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  /* Erst am Wortanfang suchen („Börse“ ≠ „Geldbörse“), nur ohne Treffer auch mitten im Wort („Kaffee“ in „Filterkaffee“) */
+  const reStart = new RegExp('(^|[^a-z])' + esc);
+  const reAny = st.length >= 4 ? new RegExp(esc) : reStart;
   const seen = new Set();
-  ALL_ITEMS.forEach((it) => { const k = it.title.toLowerCase(); if (!seen.has(k) && re.test(nrm(it.title + ' ' + (it.q || '')))) { seen.add(k); out.exact.push(it); } });
+  const hay = (it) => nrm(it.title + ' ' + (it.q || ''));
+  const re = ALL_ITEMS.some((it) => reStart.test(hay(it))) ? reStart : reAny;
+  ALL_ITEMS.forEach((it) => { const k = it.title.toLowerCase(); if (!seen.has(k) && re.test(hay(it))) { seen.add(k); out.exact.push(it); } });
   const words = n.split(/[\s,/&-]+/).filter((w) => w.length >= 3);
   const tags = new Set();
   DB.ASSOCIATIONS.forEach((a) => { if (words.some((w) => keyHit(a.keys, w))) { a.ideas.forEach((it) => { if (!seen.has(it.title.toLowerCase())) { seen.add(it.title.toLowerCase()); out.near.push(it); } }); tags.add(a.category); } });
-  words.forEach((w) => { const r = searchInterests(w); r.direct.concat(r.related).forEach((t) => tags.add(t)); });
+  /* Verwandte Hobbys nur, wenn es keinen direkten Treffer gibt (sonst landet „Handball“ bei „Second Hand“) */
+  words.forEach((w) => { const r = searchInterests(w); (r.direct.length ? r.direct : r.related).forEach((t) => tags.add(t)); });
   out.tags = [...tags].filter((t) => DB.GIFT_POOL[t] || CHEAP[t]);
   return out;
 }
