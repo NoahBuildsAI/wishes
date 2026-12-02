@@ -377,6 +377,7 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .quick-who { display: flex; align-items: center; gap: 8px; margin: -2px 0 12px; flex-wrap: wrap; }
 .chip-s { min-height: 36px; padding: 5px 12px; font-size: .875rem; }
 .chip-n { margin-left: 6px; opacity: .65; font-weight: 700; }
+.av-all svg { width: 22px; height: 22px; }
 .av-gift { border-radius: 14px; background-color: var(--tomato); background-image: var(--stripes); position: relative; overflow: hidden; }
 .av-gift::before, .av-gift::after { content: ''; position: absolute; background: var(--butter); }
 .av-gift::before { top: 0; bottom: 0; left: calc(50% - 4px); width: 8px; }
@@ -750,6 +751,12 @@ p.orow-top { cursor: default; }
 .home-note { margin: 14px 0 0; font-size: .85rem; color: var(--muted); text-align: center; }
 
 /* Dark Mode: automatisch nach Systemeinstellung. Variante „Nachtgrün“: tiefes Grün, Mint für Aktionen, Gelb bleibt Highlight. */
+/* Ein Aufklapp-Stil überall: Pfeil rechts wie in den „Mehr“-Listen, kein ▶ */
+details.card > summary, details.field > summary, details.more > summary { list-style: none; position: relative; padding-right: 32px; }
+details.card > summary::-webkit-details-marker, details.field > summary::-webkit-details-marker, details.more > summary::-webkit-details-marker { display: none; }
+details.card > summary::after, details.field > summary::after, details.more > summary::after { content: ''; position: absolute; right: 8px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform .15s; }
+details.card[open] > summary::after, details.field[open] > summary::after, details.more[open] > summary::after { transform: rotate(135deg); margin-top: -8px; }
+
 @media (prefers-color-scheme: dark) {
   :root { --green: #0d3a2d; --deep: #071a13; --bg: #0b1f18; --surface: #0f241c; --soft: #17332a; --text: #eaf3ee; --muted: #a8c3b8;
     --accent: #8fd6b0; --accent-hover: #b3e6ca; --accent-soft: #1d4034; --border: #2b4c3f; --line: #86a89b; --on-accent: #0a2a20; }

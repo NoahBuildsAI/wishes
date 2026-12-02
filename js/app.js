@@ -404,7 +404,6 @@ const ICON_CHECK = svgI('<path d="M5 12l5 5 9-10"/>');
 const ICON_BAG = svgI('<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', 14);
 const ICON_SPARK = svgI('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>', 16);
 const ICON_LENS = svgI('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 14);
-const ICON_CLOCK = svgI('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', 14);
 const ICON_TRASH = svgI('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>');
 const ICON_LINK = svgI('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 16);
 const ICON_NOTE = svgI('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>', 16);
@@ -428,11 +427,11 @@ const saveInner = (kind, title, ctx) => {
 function ideaCard(it, ctx, opts) {
   const saved = savedWhere(it.title).length > 0;
   const id = 'ix-' + (++ideaSeq);
-  const cat = it.category === 'Allrounder' ? 'Passt fast immer' : it.category;
+  const cat = it.category === 'Allrounder' ? '' : it.category;
   const sub = [euro(it.price), esc(cat)].filter(Boolean).join(' · ');
   const sv = `aria-pressed="${saved}" data-act="save-idea" data-ctx="${esc(ctx || '')}" data-hobby="${esc(/^(Allrounder|Beliebt |Für )/.test(it.category) ? '' : it.category)}" data-title="${esc(it.title)}" data-price="${esc(it.price)}" data-url="${esc(it.url)}"`;
   return `<li class="idea${opts && opts.fresh ? ' fresh' : ''}" data-title="${esc(it.title)}">
-    <div class="idea-main"><button type="button" class="idea-open" data-act="idea-open" aria-expanded="false" aria-controls="${id}">${giftTile(it.title, it.category)}<span class="idea-t"><span class="idea-title">${esc(it.title)}</span><span class="idea-cat">${sub}${it.lastMinute ? ` · <span class="li-ic" title="Last Minute">${ICON_CLOCK}</span><span class="sr-only">Last Minute</span>` : ''}</span></span></button>
+    <div class="idea-main"><button type="button" class="idea-open" data-act="idea-open" aria-expanded="false" aria-controls="${id}">${giftTile(it.title, it.category)}<span class="idea-t"><span class="idea-title">${esc(it.title)}</span><span class="idea-cat">${sub}${it.lastMinute ? ' · Last Minute' : ''}</span></span></button>
       <button type="button" class="add-btn" data-kind="icon" aria-label="${esc(it.title)}: ${esc(saveBtnLabel(it.title))}" ${sv}>${saveInner('icon', it.title, ctx)}</button></div>
     <div class="idea-more" id="${id}" hidden>
       ${it.reason ? `<p class="why">${esc(it.reason)}</p>` : ''}
@@ -537,8 +536,8 @@ function upcoming() {
   data.people.forEach((p) => occList(p).forEach((x) => {
     if (x.days == null || x.days < 0 || x.o.kind === 'xmas') return;
     const sub = fmtDayMonth(x.dt.m, x.dt.d) + (x.turns ? ' · wird ' + x.turns : '');
-    if (p.self) { if (x.o.kind === 'bd') list.push({ days: x.days, text: 'Du hast Geburtstag', sub: sub + ' · Wunschliste teilen', href: '#/menschen/' + p.id }); return; }
-    list.push({ days: x.days, text: x.o.kind === 'bd' ? p.name + ' hat Geburtstag' : x.name + ' · ' + p.name, sub, href: '#/menschen/' + p.id });
+    if (p.self) { if (x.o.kind === 'bd') list.push({ days: x.days, text: 'Du hast Geburtstag', sub: sub + ' · Wunschliste teilen', href: '#/menschen/' + p.id, bdOf: p.id }); return; }
+    list.push({ days: x.days, text: x.o.kind === 'bd' ? p.name + ' hat Geburtstag' : x.name + ' · ' + p.name, sub, href: '#/menschen/' + p.id, bdOf: x.o.kind === 'bd' ? p.id : '' });
   }));
   data.groups.forEach((g) => { const n = daysUntilDate(g.date); if (n != null && n >= 0) list.push({ days: n, text: g.name, sub: 'Wichteln · ' + fmtDate(g.date), href: '#/wichteln/' + g.id }); });
   participations().forEach((r) => {
@@ -885,7 +884,7 @@ function viewWichtelNew(editId, q) {
     <form data-form="wichtel" novalidate>
       <div id="w-errors"></div>
       <fieldset class="field w-who"><legend>Wer macht mit? <span class="opt" id="w-count"></span></legend>
-        <div class="quick w-add"><label class="sr-only" for="w-new">Name hinzufügen</label><input id="w-new" class="input" placeholder="Name eintragen …" autocomplete="off" enterkeyhint="done" data-enter="w-new" data-live="w-new"><button type="button" class="btn quick-btn" data-act="w-add" aria-label="Name hinzufügen">+</button></div>
+        <div class="quick w-add"><label class="sr-only" for="w-new">Name hinzufügen</label><input id="w-new" class="input" placeholder="Name eintragen …" autocomplete="off" enterkeyhint="done" data-enter="w-new" data-live="w-new"><button type="button" class="btn btn-ghost quick-btn" data-act="w-add" aria-label="Name hinzufügen">+</button></div>
         <ol class="name-list" id="w-names">${draft.wNames.map((v, i) => nameRow(i, v)).join('')}</ol>
         <p class="hint w-paste">Tipp: Mehrere Namen auf einmal mit Komma, z. B. „Anna, Ben, Clara“.</p></fieldset>
       <div class="w-set">
@@ -1165,10 +1164,12 @@ function homeLists() {
   const idx = (x) => { const i = data.order.indexOf(x.id); return i < 0 ? Infinity : i; };
   return def.map((x, n) => ({ x, n })).sort((a, b) => (idx(a.x) - idx(b.x)) || (a.n - b.n)).map((o) => o.x);
 }
+/* Geburtstage, die schon unter „Demnächst“ stehen, bekommen in der Liste kein zweites „in n Tagen“ */
+let upShown = new Set();
 function homeRow(x, n, total, cnt) {
   const p = x.p; const self = x.id === ME;
   let av; let name; let sub;
-  if (x.all) { av = '<span class="avatar av-gift" aria-hidden="true"></span>'; name = 'Allgemein'; sub = data.saved.length ? cnt(data.saved) : 'Ideen, die noch zu niemandem gehören'; }
+  if (x.all) { av = '<span class="avatar av-all" aria-hidden="true">' + ST_ICON.idee + '</span>'; name = 'Allgemein'; sub = data.saved.length ? cnt(data.saved) : 'Ideen, die noch zu niemandem gehören'; }
   else if (self) {
     const nm = p && p.name ? p.name : '';
     av = `<span class="avatar" aria-hidden="true">${nm ? initial(nm) : '★'}</span>`; name = esc(nm || 'Meine Wunschliste') + '<span class="me-tag">ich</span>';
@@ -1176,7 +1177,7 @@ function homeRow(x, n, total, cnt) {
   } else { av = `<span class="avatar" aria-hidden="true">${initial(p.name)}</span>`; name = esc(p.name); sub = esc(cnt(p.ideas)); }
   const plain = x.all ? 'Allgemein' : self ? 'Meine Wunschliste' : p.name;
   if (sortMode) return `<li class="list-row sort-row" data-sort-id="${esc(x.id)}"><span class="sort-handle" aria-hidden="true">⠿</span>${av}<span class="grow"><strong>${name}</strong></span><button type="button" class="ic-btn ic-s" data-act="sort-move" data-id="${esc(x.id)}" data-d="-1" aria-label="${esc(plain)} nach oben"${n === 0 ? ' disabled' : ''}>↑</button><button type="button" class="ic-btn ic-s" data-act="sort-move" data-id="${esc(x.id)}" data-d="1" aria-label="${esc(plain)} nach unten"${n === total - 1 ? ' disabled' : ''}>↓</button></li>`;
-  const nb = p ? nextBirthday(p) : null;
+  const nb = p && !upShown.has(p.id) ? nextBirthday(p) : null;
   const right = nb ? `<span class="pill${self ? ' pill-lite' : ''}"><span class="sr-only">Geburtstag </span>${inDays(nb.days)}</span>` : '';
   return `<li><a class="list-row" href="#/menschen/${esc(x.id)}" data-sort-id="${esc(x.id)}">${av}<span class="grow"><strong>${name}</strong><span class="muted small">${sub}</span></span>${right}</a></li>`;
 }
@@ -1226,7 +1227,7 @@ function viewPeople() {
     <form data-form="quick" class="quick"><label class="sr-only" for="q-new">Idee notieren</label><input id="q-new" class="input" name="title" placeholder="Idee notieren …" autocomplete="off" enterkeyhint="done" data-live="quick"><button type="submit" class="btn quick-btn" aria-label="Idee hinzufügen">+</button></form>
     <div class="quick-who" id="q-who" hidden><span class="muted small" id="q-who-l">Für wen?</span><div class="chips" role="group" aria-labelledby="q-who-l">${[['', 'Allgemein']].concat(people.map((p) => [p.id, p.name]), [[ME, 'Für mich']]).map(([id, n]) => `<button type="button" class="chip chip-s" aria-pressed="${quickTarget === id}" data-act="q-target" data-v="${id}">${esc(n)}</button>`).join('')}<button type="button" class="chip chip-s chip-add" data-act="q-newp" aria-expanded="false" aria-controls="q-np">+ Neue Person</button></div>
       <div class="row gap q-np" id="q-np" hidden><label class="sr-only" for="q-np-name">Name der neuen Person</label><input id="q-np-name" class="input" placeholder="Name, z. B. Frank" data-enter="q-np" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" data-act="q-np-add">Anlegen</button></div></div>
-    ${(() => { const up = upcoming().filter((u) => u.days <= 60).slice(0, 3); return up.length ? `<section class="section-s upcoming" aria-labelledby="up-h"><h2 class="h-small" id="up-h">Demnächst</h2><ul class="list">${up.map((u) => `<li><a class="list-row" href="${u.href}">${countBlock(u)}<span class="grow"><strong>${esc(u.text)}</strong><span class="muted small">${esc(u.sub)}</span></span><span class="sr-only">${inDays(u.days)}</span></a></li>`).join('')}</ul></section>` : ''; })()}
+    ${(() => { const up = upcoming().filter((u) => u.days <= 60).slice(0, 3); upShown = new Set(up.map((u) => u.bdOf).filter(Boolean)); return up.length ? `<section class="section-s upcoming" aria-labelledby="up-h"><h2 class="h-small" id="up-h">Demnächst</h2><ul class="list">${up.map((u) => `<li><a class="list-row" href="${u.href}">${countBlock(u)}<span class="grow"><strong>${esc(u.text)}</strong><span class="muted small">${esc(u.sub)}</span></span><span class="sr-only">${inDays(u.days)}</span></a></li>`).join('')}</ul></section>` : ''; })()}
     ${data.v1Imported && people.length ? '<p class="hint">Deine Daten aus der alten Wishes-Version wurden übernommen.</p>' : ''}
     <ul class="list section${sortMode ? ' sorting' : ''}" id="home-lists">
       ${sortMode ? '<li class="sort-bar"><span class="grow muted small">Ziehen oder Pfeile nutzen</span><button type="button" class="btn btn-small" data-act="sort-done">Fertig</button></li>' : ''}
@@ -1285,8 +1286,7 @@ function viewPersonForm(id) {
   draft = { p_interests: p.interests.slice(), p_noGos: p.noGos.slice() };
   return {
     title: (me ? 'Meine Angaben' : id ? p.name + ' bearbeiten' : 'Person hinzufügen') + ' – Wishes', tab: 'menschen',
-    html: `<p class="crumb"><a href="${id ? '#/menschen/' + id : '#/menschen'}">← Zurück</a></p>
-    <h1>${me ? 'Meine Angaben' : id ? esc(p.name) + ' bearbeiten' : 'Person hinzufügen'}</h1>
+    html: `<div class="li-head"><a class="ic-back" href="${id ? '#/menschen/' + id : '#/menschen'}" aria-label="Zurück">←</a><h1 class="grow">${me ? 'Meine Angaben' : id ? esc(p.name) + ' bearbeiten' : 'Person hinzufügen'}</h1></div>
     <form data-form="person" data-id="${esc(id || '')}" novalidate><div id="p-errors"></div>
       <div class="field"><label for="p-name">${me ? 'Dein Name' : 'Name'}</label><input id="p-name" class="input" name="name" value="${esc(p.name)}" placeholder="${me ? 'z. B. Anna' : 'z. B. Mama'}" autocomplete="${me ? 'given-name' : 'off'}" required>${me ? '<p class="hint">Steht auf deiner geteilten Wunschliste.</p>' : ''}</div>
       ${occasionFields(p, !id)}
@@ -1494,7 +1494,7 @@ function viewPerson(id) {
   const editHref = p ? '#/menschen/' + p.id + '/bearbeiten' : '';
   return {
     title: l.name + ' – Wishes', tab: 'menschen',
-    html: `<div class="li-head"><a class="ic-back" href="#/menschen" aria-label="Zurück zu Meine Menschen">←</a>${l.all ? '<span class="avatar av-gift" aria-hidden="true"></span>' : `<span class="avatar" aria-hidden="true">${me ? (p.name ? initial(p.name) : '★') : initial(l.name)}</span>`}<div class="grow"><h1>${esc(l.name)}</h1><p class="muted small li-sub">${esc(l.all ? 'Ideen ohne feste Person' : facts || (me ? 'Teile sie mit Familie und Freunden' : p.relation || cntTxt(l.ideas)))}</p></div>
+    html: `<div class="li-head"><a class="ic-back" href="#/menschen" aria-label="Zurück zu Meine Menschen">←</a>${l.all ? '<span class="avatar av-all" aria-hidden="true">' + ST_ICON.idee + '</span>' : `<span class="avatar" aria-hidden="true">${me ? (p.name ? initial(p.name) : '★') : initial(l.name)}</span>`}<div class="grow"><h1>${esc(l.name)}</h1><p class="muted small li-sub">${esc(l.all ? 'Ideen ohne feste Person' : facts || (me ? 'Teile sie mit Familie und Freunden' : p.relation || cntTxt(l.ideas)))}</p></div>
       ${l.ideas.length || p ? `<details class="dd"><summary class="ic-btn" aria-label="Mehr zu ${esc(l.name)}" title="Mehr">${ICON_MORE}</summary><div class="dd-menu">
         ${l.ideas.length ? `<button type="button" class="dd-item" data-act="li-share" data-l="${l.id}">${ICON_SHARE}<span>${me ? 'Wunschliste teilen' : 'Liste teilen'}</span></button>` : ''}
         ${p ? `<a class="dd-item" href="${editHref}">${ICON_EDIT}<span>${me ? 'Meine Angaben bearbeiten' : 'Bearbeiten'}</span></a>` : ''}
@@ -1540,7 +1540,7 @@ function viewHelp() {
   ];
   return {
     title: 'Hilfe – Wishes', tab: '',
-    html: `<p class="crumb"><a href="#/" data-act="back">← Zurück</a></p><h1>Hilfe</h1><div class="faq">${qa.map(([q, a]) => `<details class="card"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>${mail}`,
+    html: `<div class="li-head"><a class="ic-back" href="#/" data-act="back" aria-label="Zurück">←</a><h1 class="grow">Hilfe</h1></div><div class="faq">${qa.map(([q, a]) => `<details class="card"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>${mail}`,
   };
 }
 function viewNotFound(msg) {
