@@ -47,7 +47,7 @@ const EXPERIENCES = [
   { title: 'Bogenschießen-Kurs', price: 49, q: 'bogenschießen', tags: ['Outdoor & Natur', 'Bushcraft', 'Sport'] },
   { title: 'Alpaka-Wanderung', price: 45, q: 'alpaka wanderung', tags: ['Wandern', 'Haustiere', 'Outdoor & Natur'] },
   { title: 'Floating-Erlebnis', price: 69, q: 'floating', tags: ['Wellness', 'Meditation & Achtsamkeit', 'Sauna & Spa'] },
-  { title: 'Messer schmieden', price: 199, q: 'messer schmieden', tags: ['DIY & Handwerk', 'Kochen', 'Holzarbeiten', 'Werkstatt & Werkzeug'] },
+  { title: 'Messer schmieden', price: 199, q: 'schmieden', tags: ['DIY & Handwerk', 'Kochen', 'Holzarbeiten', 'Werkstatt & Werkzeug'] },
   { title: 'Hubschrauber-Rundflug', price: 199, q: 'hubschrauber rundflug', tags: ['Reisen', 'Technik', 'Drohnen'] },
   { title: 'Survival-Training', price: 89, q: 'survival', tags: ['Bushcraft', 'Outdoor & Natur', 'Camping'] },
   { title: 'Graffiti-Workshop', price: 49, q: 'graffiti', tags: ['Graffiti & Street Art', 'Kunst'] },
@@ -167,7 +167,7 @@ function awin(merchantKey, url) {
     (channel() ? '&clickref=' + encodeURIComponent(channel()) : '') + '&ued=' + encodeURIComponent(url);
 }
 /* Feste Link-Ziele für Ideen, bei denen die Suche nach dem Titel nichts Sinnvolles zeigt
-   (Abos, Tickets, Erlebnisse, Dienste vor Ort). [Ziel, Suchbegriff]. Suchen geprüft am 29.11.2026.
+   (Abos, Tickets, Erlebnisse, Dienste vor Ort). [Ziel, Suchbegriff]. Suchen geprüft am 29.11.2026, neue Erlebnisse am 02.12.2026.
    amazon/thalia/js = Partner-Shops, eventim = Tickets, near = Google Maps in der Nähe, web = Google-Suche. */
 const LINK_FIX = {
   // Abos und digitale Geschenke → kaufbare Variante
