@@ -529,7 +529,8 @@ p.orow-top { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .tog, .tog::after { transition: none; } }
 .person-head .grow { min-width: 0; }
 .person-head h1 { overflow-wrap: break-word; hyphens: auto; font-size: clamp(1.6rem, 7vw, 2.4rem); }
-.occ-budget { max-width: 170px; }
+.occ-budget { max-width: 240px; }
+.occ-budget span { white-space: nowrap; }
 /* Hobby-Baum in der Auswahl */
 .hob-group { display: grid; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .hob-group:last-child { border-bottom: 0; }

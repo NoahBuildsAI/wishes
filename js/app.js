@@ -395,6 +395,7 @@ let ideaSeq = 0;
 const forSelf = (ctx) => !!(ctx && finder.pid && selfP() && finder.pid === selfP().id && ctx === finder.pidName);
 const ICON_SHARE = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
 const ICON_MORE = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+const ICON_RESET = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
 const ICON_EDIT = '<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 /* Geschenkkarte: Icon-Kachel (Thema des Hobbys) mit Status-Abzeichen – gleich in Finder und Listen */
 const svgI = (d, w) => `<svg aria-hidden="true" viewBox="0 0 24 24" width="${w || 18}" height="${w || 18}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -796,7 +797,7 @@ function viewFinder(q) {
   return {
     title: 'Geschenkfinder – Wishes',
     tab: 'finden',
-    html: `<div class="row gap wrap head-row"><h1 class="grow">Geschenk finden</h1><a class="btn btn-ghost btn-small" id="f-reset" href="#/finden?reset=1" ${finder.name || finder.gender || finder.age || finder.rel || finder.interests.length || finder.noGos.length || finder.lastMinute ? '' : 'hidden'}>Neue Suche</a></div>
+    html: `<div class="row gap wrap head-row"><h1 class="grow">Geschenk finden</h1><a class="ic-btn" id="f-reset" aria-label="Neue Suche" title="Neue Suche" href="#/finden?reset=1" ${finder.name || finder.gender || finder.age || finder.rel || finder.interests.length || finder.noGos.length || finder.lastMinute ? '' : 'hidden'}>${ICON_RESET}</a></div>
     <div class="facets" id="f-facets" role="group" aria-label="Filter">${facetsHtml()}</div>
     <div class="finder">
       <div class="fpanel" id="fp-who" ${finder.open === 'who' ? '' : 'hidden'}>
@@ -1242,7 +1243,7 @@ function viewPeople() {
 }
 const dayOpts = (sel) => Array.from({ length: 31 }, (_, i) => `<option ${sel === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
 const monOpts = (sel) => MONTHS.map((m, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>${m}</option>`).join('');
-const budgetIn = (k, v) => `<div class="input-unit occ-budget"><label class="sr-only" for="ob-${k}">Budget</label><input id="ob-${k}" class="input" name="ob_${k}" type="number" inputmode="numeric" min="1" value="${esc(v || '')}" placeholder="Budget"><span>€</span></div>`;
+const budgetIn = (k, v) => `<div class="input-unit occ-budget"><label class="sr-only" for="ob-${k}">Budget</label><input id="ob-${k}" class="input" name="ob_${k}" type="number" inputmode="numeric" min="1" value="${esc(v || '')}" placeholder="Budget"><span>€ Budget</span></div>`;
 const yearOpts = (sel) => { const y0 = today().getFullYear(); const ys = Array.from({ length: 6 }, (_, i) => y0 + i); if (sel && !ys.includes(Number(sel))) ys.unshift(Number(sel)); return ys.map((y) => `<option value="${y}" ${Number(sel) === y ? 'selected' : ''}>nur ${y}</option>`).join(''); };
 function customOccRow(o) {
   const md = /^(\d{2})-(\d{2})$/.exec(o.date || '') || [0, 0, 0];
@@ -1405,7 +1406,7 @@ function listRow(l, i) {
     <div class="row gap-s li-actions"><button type="button" class="ic-btn" data-act="li-edit-open" data-i="${i.id}" aria-label="${esc(i.title)}: Bearbeiten">${ICON_EDIT}</button>
       <button type="button" class="ic-btn" data-act="idea-share" data-title="${esc(i.title)}" data-price="${esc(i.price || '')}" data-url="${esc(i.url ? hrefOf(i.url) : '')}" data-me="${l.p && l.p.self ? 1 : ''}" aria-label="${esc(i.title)}: ${l.p && l.p.self ? 'Wunsch teilen' : 'Teilen'}">${ICON_SHARE}</button>
       <button type="button" class="ic-btn" data-act="li-del" data-l="${l.id}" data-i="${i.id}" aria-label="${esc(i.title)}: Löschen">${ICON_TRASH}</button>
-      <span class="grow"></span><button type="button" class="btn btn-small" data-act="li-open" data-i="${i.id}">Fertig</button></div>`;
+      <span class="grow"></span><button type="button" class="btn btn-ghost btn-small" data-act="li-open" data-i="${i.id}">Fertig</button></div>`;
   return `<li class="li-row${o ? ' is-open' : ''}${i.status === 'verschenkt' ? ' is-given' : ''}">
     ${(() => {
     const subHtml = sub || linkIc ? `<span class="li-sub">${sub}${sub && linkIc ? ' · ' : ''}${linkIc}</span>` : '';
