@@ -3,6 +3,8 @@
 'use strict';
 /* Reihenfolge zählt: spezifische Begriffe vor allgemeinen */
 const RULES = [
+  [/münz|briefmark/i, '🪙'], [/hühner/i, '🐔'], [/geige|violin|kolophon|streichquartett/i, '🎻'], [/trompete|saxophon|mundstück|bläser/i, '🎺'],
+  [/trinkhorn|mittelalter|larp|gewandung/i, '⚔️'], [/kreuzworträtsel|sudoku/i, '✏️'], [/schlittschuh|rollschuh|eishalle|kufen/i, '⛸️'], [/poker|roulette|dealer/i, '♠️'],
   [/einhorn|fabelwes/i, '🦄'], [/\bdino/i, '🦖'], [/\bdart/i, '🎯'], [/feuerwehr|bagger|traktor|parkhaus|rennbahn/i, '🚒'], [/rakete|astronaut|leuchtsterne|weltall/i, '🚀'],
   [/pokémon|pikachu/i, '⚡'], [/minecraft/i, '⛏️'], [/ritter|burg\b/i, '🏰'], [/pirat|schatzsuche/i, '🏴‍☠️'], [/zauberkasten|zaubertrick|zauberhut|zauberworkshop|magische/i, '🎩'],
   [/\bbart|rasier|barbier|aftershave/i, '🪒'], [/nagel|nägel|manikür|nail/i, '💅'], [/tarot|orakel|edelstein|sternzeichen|astrolog|mondkalender/i, '🔮'],
@@ -56,6 +58,9 @@ const RULES = [
 ];
 /* Fallback je Hobby (und Themenbereich) */
 const HOBBY = {
+  'Münzen & Briefmarken': '🪙', Sammelkarten: '🃏', 'Nordic Walking': '🚶', 'Kreuzworträtsel & Sudoku': '✏️', Kreuzfahrten: '🚢', 'Rock & Metal': '🤘', 'Hip-Hop': '🎧',
+  'Schlager & Volksmusik': '🎶', Ukulele: '🎸', 'Geige & Streicher': '🎻', Blasinstrumente: '🎺', Cosplay: '🦹', 'Mittelalter & LARP': '⚔️', Liebesromane: '💕',
+  'Klassische Literatur': '📜', 'Dekorieren & Feste': '🕯️', 'Hühner halten': '🐔', 'Eislaufen & Inliner': '⛸️', 'E-Bike': '🚲', 'Großeltern & Enkel': '👵', 'Poker & Casinospiele': '♠️',
   Dinosaurier: '🦖', 'Einhörner & Fabelwesen': '🦄', 'Weltraum & Planeten': '🚀', 'Fahrzeuge & Baustelle': '🚒', 'Pokémon': '⚡', Minecraft: '⛏️', 'Hörspiele': '🎧',
   'Ritter & Piraten': '🏰', Zaubertricks: '🎩', Basteln: '✂️', 'Slime & Knete': '🫧', Lernspiele: '🧠', 'Draußen spielen': '🌳', 'Puppen & Rollenspiel': '🪆',
   'K-Pop': '🎤', 'Content Creation': '📹', 'Festivals & Partys': '🎉', Darts: '🎯', 'Formel 1 & Motorsport': '🏎️', Handball: '🤾', Volleyball: '🏐', Tischtennis: '🏓',

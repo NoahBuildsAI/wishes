@@ -83,6 +83,39 @@ export const SEO = {
     ['Was schenke ich meiner Freundin zum Jahrestag?', 'Etwas, das an euren Anfang erinnert: Sternenkarte, Fotobuch oder ein Tanzkurs für zwei.'],
   ],
 },
+'geschenke-fuer-darts-fans': {
+  more: [
+    ['Was schenkt man einem Darts-Spieler?', ['Am meisten freuen sich Darts-Fans über Zubehör, das ihr Spiel besser macht: eigene Steeldarts aus Tungsten, eine gute Sisal-Scheibe oder eine Beleuchtung ohne Schatten. Für Einsteiger ist eine elektronische Dartscheibe ideal, weil sie die Punkte automatisch zählt.', 'Kleine Geschenke wie neue Flights, Schäfte oder ein Etui passen immer, denn sie gehen beim Spielen kaputt oder verloren.']],
+    ['Geschenke zur Darts-WM', ['Die Darts-WM läuft jedes Jahr rund um Weihnachten und Neujahr. Ein Ticket für ein Turnier oder eine Dartecke für den WM-Abend mit Freunden ist dann ein Geschenk mit perfektem Timing.']],
+  ],
+  faq: [
+    ['Welche Darts für Anfänger?', 'Steeldarts mit 20 bis 24 Gramm aus Tungsten oder Messing. Tungsten ist schlanker und liegt Fortgeschrittenen besser.'],
+    ['Steeldarts oder Softdarts?', 'Steeldarts mit Metallspitze für Sisal-Scheiben, Softdarts mit Kunststoffspitze für elektronische Scheiben.'],
+    ['Was kostet ein gutes Darts-Geschenk?', 'Zubehör gibt es ab etwa 10 Euro, gute Darts und Scheiben ab 45 Euro, eine komplette Dartecke ab etwa 120 Euro.'],
+  ],
+},
+'pokemon-geschenke': {
+  more: [
+    ['Pokémon-Geschenke für Kinder', ['Jüngere Kinder freuen sich über Plüschfiguren, Figuren-Sets und das Pokémon-Lexikon. Ab etwa acht Jahren werden Sammelkarten spannend, dann sind Booster, eine Top-Trainer-Box oder ein Sammelalbum beliebte Wünsche.']],
+    ['Pokémon-Geschenke für Sammler', ['Erwachsene Sammler achten auf Sprache, Edition und Zustand der Karten. Hochwertige Hüllen, Toploader und ein gutes Album zeigen, dass du das Hobby ernst nimmst.']],
+  ],
+  faq: [
+    ['Ab welchem Alter sind Pokémon-Karten geeignet?', 'Das Sammelkartenspiel ist ab 6 Jahren freigegeben, richtig gespielt wird meist ab 8 Jahren.'],
+    ['Was ist eine Top-Trainer-Box?', 'Eine Box mit mehreren Boostern, Kartenhüllen, Würfeln und Spielzubehör, ein beliebtes Geschenk für Fans.'],
+    ['Was schenke ich einem Pokémon-Fan für wenig Geld?', 'Einen Booster, Kartenhüllen oder das Pokémon-Lexikon, alles unter 15 Euro.'],
+  ],
+},
+'erlebnisgeschenke-ab-100-euro': {
+  more: [
+    ['Für wen lohnt sich ein großes Erlebnisgeschenk?', ['Erlebnisse ab 100 Euro eignen sich für runde Geburtstage, Hochzeitstage, den Ruhestand oder als Gemeinschaftsgeschenk. Sie sind besonders schön für Menschen, die sich nichts mehr wünschen, weil sie schon alles haben.']],
+    ['Tipp: gemeinsam schenken', ['Legt im Freundeskreis oder in der Familie zusammen. In Wishes kannst du die Idee auf die Liste der Person setzen und den anderen den Link schicken.']],
+  ],
+  faq: [
+    ['Wie lange sind Erlebnisgutscheine gültig?', 'Meist mehrere Jahre. Die genauen Bedingungen stehen beim jeweiligen Anbieter.'],
+    ['Kann ich ein Erlebnis kurzfristig verschenken?', 'Ja, die meisten Gutscheine kannst du sofort ausdrucken oder per E-Mail verschicken.'],
+    ['Was ist ein besonderes Erlebnisgeschenk für Paare?', 'Ring-Schmiedekurs, Ballonfahrt, Kochkurs für Paare oder ein Wellness-Wochenende.'],
+  ],
+},
 'geschenke-fuer-freund': {
   more: [
     ['Was schenke ich meinem Freund?', ['Viele Männer sagen, sie wünschen sich nichts. Dann sind Erlebnisse und Geschenke zum Hobby die beste Wahl. Ein Escape Room, ein Whisky-Tasting oder ein Grillkurs machen Spaß und sind gemeinsame Zeit, die ihr beide genießt.', 'Wer es persönlich mag, schenkt eine Sternenkarte vom Kennenlerntag, eine Geldbörse mit Gravur oder ein Fotobuch eurer schönsten Momente.']],
