@@ -22,7 +22,7 @@ const PARENT = {
   Astronomie: 'Wissenschaft & Experimente',
 };
 
-const T = { tech: 'Technik & Spiele', sport: 'Sport & Draußen', gen: 'Genuss', kreativ: 'Kreativ', home: 'Zuhause & Wohlfühlen', kultur: 'Kultur & Lernen' };
+const T = { tech: 'Technik & Spiele', sport: 'Sport & Draußen', gen: 'Genuss', kreativ: 'Kreativ', home: 'Zuhause & Wohlfühlen', kultur: 'Kultur & Lernen', kids: 'Kinder & Teens' };
 
 const HOBBYS = [
   /* ---------- Technik & Spiele ---------- */
@@ -507,6 +507,354 @@ const HOBBYS = [
     'Poster eines Kultfilms;20;Horror Poster', 'Bildband über Horrorfilme;35;Horror Bildband', '*Gruselführung durch die Stadt;25;Gruselführung',
     'Kerze in Totenkopfform;15;Totenkopf Kerze', 'Horror-Kartenspiel;15;Horror Kartenspiel',
   ]],
+  /* ---------- Ausbau 02.12.2026: Kinderwelt ---------- */
+  ['Dinosaurier', '', T.kids, 'Dinosaurier liebt', 'dino urzeit fossilien kinder t-rex', [
+    'Dino-Ausgrabungsset;15;Dino Ausgrabungsset', 'Dinosaurier-Figuren-Set;25;Dinosaurier Figuren Set', 'Ferngesteuerter Dinosaurier;35;Ferngesteuerter Dinosaurier',
+    'Dino-Sachbuch mit Klappen;15;Dinosaurier Kinderbuch', 'Dino-Nachtlicht;20;Dinosaurier Nachtlicht', 'Dino-Puzzle mit 100 Teilen;12;Dinosaurier Puzzle Kinder',
+    'Dino-Rucksack;25;Dinosaurier Rucksack Kinder', '*Besuch im Naturkundemuseum;15;Naturkundemuseum', 'Dino-Bettwäsche;30;Dinosaurier Bettwäsche',
+    'Großer Dino-Spielteppich;39;Dinosaurier Spielteppich',
+  ]],
+  ['Einhörner & Fabelwesen', '', T.kids, 'Einhörner liebt', 'einhorn fee drache glitzer zauber kinder', [
+    'Einhorn-Kuscheltier;20;Einhorn Kuscheltier', 'Einhorn-Bastelset;15;Einhorn Bastelset', 'Glitzer-Tattoos;8;Glitzer Tattoos Kinder',
+    'Feen-Kostüm mit Flügeln;25;Feenflügel Kinder', 'Einhorn-Nachtlicht;20;Einhorn Nachtlicht', 'Kinderbuch mit Fabelwesen;14;Fabelwesen Kinderbuch',
+    'Schmuck-Bastelset;18;Schmuck basteln Kinder', 'Einhorn-Bettwäsche;30;Einhorn Bettwäsche', 'Zauberstab mit Licht;12;Zauberstab Kinder Licht',
+  ]],
+  ['Weltraum & Planeten', 'Astronomie', T.kids, 'vom Weltall träumt', 'weltall rakete planeten astronaut sterne kinder', [
+    'Sternenhimmel-Projektor;25;Sternenhimmel Projektor', 'Raketen-Bausatz;29;Rakete Bausatz Kinder', 'Leuchtsterne für die Zimmerdecke;10;Leuchtsterne Decke',
+    'Kinder-Teleskop;59;Teleskop Kinder', 'Planeten-Mobile zum Bauen;20;Planeten Mobile', 'Sachbuch über das Weltall;15;Weltall Kinderbuch',
+    'Astronauten-Kostüm;25;Astronaut Kostüm Kinder', '*Planetariumsbesuch für zwei;20;Planetarium', 'Globus mit Sternbildern;45;Leuchtglobus Kinder',
+  ]],
+  ['Fahrzeuge & Baustelle', '', T.kids, 'Bagger und Feuerwehr liebt', 'bagger feuerwehr traktor auto polizei kinder fahrzeuge', [
+    'Spielzeug-Bagger zum Draufsitzen;39;Sitzbagger Kinder', 'Feuerwehrauto mit Licht und Ton;30;Feuerwehrauto Spielzeug', 'Ferngesteuertes Auto;35;Ferngesteuertes Auto Kinder',
+    'Holz-Autorennbahn;35;Holz Rennbahn Kinder', 'Traktor mit Anhänger;29;Traktor Spielzeug Anhänger', 'Wimmelbuch Baustelle;14;Wimmelbuch Baustelle',
+    'Feuerwehr-Kostüm;25;Feuerwehr Kostüm Kinder', 'Straßen-Spielteppich;25;Spielteppich Straße', 'Garage mit Aufzug;45;Spielzeug Parkhaus',
+  ]],
+  ['Pokémon', 'Anime & Manga', T.kids, 'Pokémon sammelt', 'pokemon sammelkarten pikachu kinder anime', [
+    'Pokémon-Sammelkarten-Booster;6;Pokemon Booster deutsch', 'Pokémon-Top-Trainer-Box;55;Pokemon Top Trainer Box', 'Sammelalbum für Karten;20;Pokemon Sammelalbum',
+    'Pikachu-Plüschfigur;20;Pikachu Plüsch', 'Pokémon-Figuren-Set;25;Pokemon Figuren Set', 'Pokémon-Lexikon;15;Pokemon Lexikon',
+    'Pokémon-Adventskalender;30;Pokemon Adventskalender', 'Pokémon-Spiel für die Switch;50;Pokemon Switch Spiel', 'Kartenhüllen zum Schutz;8;Pokemon Kartenhüllen',
+  ]],
+  ['Minecraft', 'Gaming', T.kids, 'Minecraft liebt', 'minecraft gaming pixel bauen kinder', [
+    'LEGO-Minecraft-Set;40;LEGO Minecraft', 'Minecraft-Handbuch;12;Minecraft Handbuch', 'Minecraft-Plüschfigur;18;Minecraft Plüsch',
+    'Leuchtende Minecraft-Fackel;20;Minecraft Fackel Lampe', 'Minecraft-Kochbuch für Kinder;15;Minecraft Kochbuch', 'Minecraft-Hoodie;30;Minecraft Hoodie Kinder',
+    'Minecraft-Brettspiel;30;Minecraft Brettspiel', 'Minecraft-Rucksack;25;Minecraft Rucksack', 'Pixel-Schwert aus Schaumstoff;15;Minecraft Schwert',
+  ]],
+  ['Hörspiele', '', T.kids, 'Hörspiele liebt', 'hoerspiel hoerbuch toniebox figuren kinder', [
+    'Hörfigur für die Hörspielbox;17;Tonies Figur', 'Hörspielbox für Kinder;79;Toniebox Starterset', 'Kreativ-Hörfigur zum Selbstbespielen;15;Kreativ Tonie',
+    'Hörspiel-Box mit Klassikern;20;Hörspiel Kinder CD Box', 'Kinderkopfhörer mit Lautstärkebegrenzung;20;Kinderkopfhörer', 'Regal für Hörfiguren;25;Tonie Regal',
+    'Transporttasche für die Hörspielbox;20;Toniebox Tasche', 'Kinder-MP3-Player;40;MP3 Player Kinder',
+  ]],
+  ['Ritter & Piraten', '', T.kids, 'Ritter und Piraten liebt', 'ritter burg pirat schatz abenteuer kinder', [
+    'Ritterburg aus Holz;59;Ritterburg Holz', 'Piratenschiff zum Spielen;49;Piratenschiff Spielzeug', 'Schaumstoff-Schwert mit Schild;20;Ritter Schwert Schild Kinder',
+    'Schatzsuche-Set für den Kindergeburtstag;15;Schatzsuche Kinder', 'Piraten-Kostüm;25;Piratenkostüm Kinder', 'Wimmelbuch Ritterzeit;14;Wimmelbuch Ritter',
+    'Fernrohr für kleine Kapitäne;12;Fernrohr Kinder', '*Besuch auf einer Burg mit Führung;12;Burg Führung Kinder',
+  ]],
+  ['Zaubertricks', '', T.kids, 'gerne zaubert', 'zaubern magie tricks zauberkasten show', [
+    'Zauberkasten mit 150 Tricks;30;Zauberkasten', 'Zauberhut mit Umhang;20;Zauberer Kostüm Kinder', 'Kartentrick-Set;12;Zauberkarten Trick',
+    'Buch: Zaubertricks für Kinder;12;Zaubertricks Buch Kinder', 'Zauberstab mit Trickfunktion;10;Zauberstab Trick', '*Zauberworkshop für Kinder;25;Zauberkurs Kinder',
+    'Magische Würfel und Münzen;15;Zaubertrick Set Münzen',
+  ]],
+  ['Basteln', 'DIY & Handwerk', T.kids, 'gerne bastelt', 'basteln kleben schneiden papier kreativ kinder', [
+    'Großes Bastelkoffer-Set;30;Bastelkoffer Kinder', 'Bügelperlen-Set;15;Bügelperlen Set', 'Window-Color-Set;15;Window Color Set',
+    'Perlen zum Auffädeln;12;Perlen Set Kinder', 'Origami-Papier mit Anleitungen;10;Origami Kinder', 'Kinder-Heißklebepistole;15;Heißklebepistole Kinder',
+    'Gips-Figuren zum Bemalen;15;Gipsfiguren bemalen', 'Freundschaftsband-Set;12;Freundschaftsbänder Set', 'Kinderschürze mit Ärmeln;12;Malschürze Kinder',
+  ]],
+  ['Slime & Knete', '', T.kids, 'gerne knetet', 'schleim slime knete kinetischer sand', [
+    'Slime-Set zum Selbermachen;18;Slime Set', 'Kinetischer Sand mit Formen;20;Kinetischer Sand', 'Großes Knete-Set mit Werkzeug;20;Knete Set Kinder',
+    'Leuchtschleim-Set;15;Glow Slime Set', 'Knet-Eismaschine;25;Knete Eismaschine', 'Sandtisch mit Deckel;35;Sandkasten Tisch Indoor',
+  ]],
+  ['Lernspiele', '', T.kids, 'gerne knobelt und lernt', 'lernen lernspiel mathe lesen schule kinder', [
+    'Lernspiel für die Grundschule;20;Lernspiel Grundschule', 'Programmier-Roboter für Kinder;59;Programmieren Kinder Roboter', 'Logik-Spiel für Kinder;20;Logikspiel Kinder',
+    'Erstes Lexikon für Kinder;15;Kinderlexikon', 'Weltkarte zum Puzzeln;20;Weltkarte Puzzle Kinder', 'Elektronik-Baukasten für Kinder;35;Elektronik Baukasten Kinder',
+    'Kinder-Mikroskop;45;Mikroskop Kinder', 'Leselern-Stift mit Büchern;45;Lesestift Kinder', 'Rechenspiel mit Würfeln;12;Rechenspiel Kinder',
+  ]],
+  ['Draußen spielen', 'Outdoor & Natur', T.kids, 'am liebsten draußen spielt', 'draussen garten wald natur toben kinder', [
+    'Entdecker-Rucksack mit Lupe;25;Entdecker Set Kinder', 'Kinder-Fernglas;20;Fernglas Kinder', 'Wasserbahn für den Garten;35;Wasserbahn Kinder',
+    'Stelzen für Kinder;20;Stelzen Kinder', 'Seifenblasen-Maschine;20;Seifenblasenmaschine', 'Kinder-Schubkarre;25;Schubkarre Kinder',
+    'Matschküche für den Garten;69;Matschküche', 'Insekten-Becherlupe;8;Becherlupe', 'Slackline für Kinder;35;Slackline Kinder',
+  ]],
+  ['Puppen & Rollenspiel', '', T.kids, 'gerne Rollenspiele spielt', 'puppe puppenhaus kaufladen spielkueche rollenspiel kinder', [
+    'Kaufladen aus Holz;79;Kaufladen Holz', 'Spielküche;89;Spielküche Holz', 'Puppenhaus mit Möbeln;69;Puppenhaus Holz',
+    'Babypuppe mit Zubehör;30;Babypuppe', 'Arztkoffer für Kinder;20;Arztkoffer Kinder', 'Spielgeld und Kasse;20;Spielkasse Kinder',
+    'Verkleidungskiste;35;Verkleidung Kinder Set', 'Puppenwagen;45;Puppenwagen',
+  ]],
+
+  /* ---------- Teens und junge Leute ---------- */
+  ['K-Pop', 'Musik', T.kids, 'K-Pop liebt', 'kpop korea musik band bts fan', [
+    'Album der Lieblingsband;25;K-Pop Album', 'Lightstick der Lieblingsband;55;K-Pop Lightstick', 'Fotokarten-Sammelordner;15;Photocard Binder',
+    'Korea-Snackbox;25;Korean Snack Box', 'Koreanisch-Lernbuch für Einsteiger;20;Koreanisch lernen', 'Hoodie im K-Pop-Stil;35;K-Pop Hoodie',
+    'Korean-Skincare-Set;25;Korean Skincare Set', '*Tickets für ein K-Pop-Konzert;90;K-Pop',
+  ]],
+  ['Content Creation', 'Technik', T.tech, 'Videos dreht', 'youtube tiktok instagram video vlog streamen influencer', [
+    'Ringlicht mit Handyhalter;25;Ringlicht Stativ', 'Ansteck-Mikrofon kabellos;45;Lavalier Mikrofon kabellos', 'Handy-Gimbal;79;Smartphone Gimbal',
+    'Greenscreen faltbar;40;Green Screen faltbar', 'Action-Kamera;149;Action Cam 4K', 'Buch: Erfolgreich auf YouTube;20;YouTube Buch',
+    'Tageslicht-Leuchten-Set;59;Softbox Set', 'Handy-Stativ mit Fernbedienung;20;Handy Stativ Fernbedienung', 'Webcam in 4K;99;Webcam 4K',
+  ]],
+  ['Festivals & Partys', 'Konzerte & Festivals', T.kultur, 'gerne feiert', 'party feiern festival tanzen freunde', [
+    'Partyspiel für große Runden;20;Partyspiel', 'Bluetooth-Partylautsprecher;69;Party Lautsprecher Bluetooth', 'Lichterkette mit Musiksteuerung;25;LED Lichterkette Musik',
+    'Bauchtasche für Festivals;20;Bauchtasche', 'Festival-Pocket-Chair;30;Festival Stuhl', 'Polaroid-Kamera für den Abend;79;Sofortbildkamera',
+    'Glitzer-Set für Festivals;12;Festival Glitzer', 'Karaoke-Maschine;59;Karaoke Maschine',
+  ]],
+
+  /* ---------- Sport ---------- */
+  ['Darts', 'Sport', T.sport, 'Darts spielt', 'dart dartscheibe pfeile kneipe wm', [
+    'Steeldarts aus Tungsten;45;Steeldarts Tungsten', 'Sisal-Dartscheibe;45;Dartscheibe Sisal', 'Dart-Surround-Ring;25;Dart Surround',
+    'Beleuchtung für die Dartscheibe;45;Dart Beleuchtung', 'Elektronische Dartscheibe;79;Elektronische Dartscheibe', 'Dart-Abwurflinie;12;Dart Abwurflinie',
+    'Dart-Etui;20;Dart Etui', 'Dartkabinett aus Holz;69;Dartkabinett', 'Ersatz-Flights und Schäfte;12;Dart Flights Set',
+    '*Tickets für ein Darts-Turnier;60;Darts',
+  ]],
+  ['Formel 1 & Motorsport', 'Autos & Motorrad', T.sport, 'Formel 1 schaut', 'formel 1 f1 rennen motorsport rennstrecke', [
+    'Modellauto eines F1-Rennwagens;35;Formel 1 Modellauto', 'LEGO-Technic-Rennwagen;49;LEGO Technic Formel 1', 'Bildband über die Formel 1;40;Formel 1 Buch',
+    'Teamkappe des Lieblingsteams;35;Formel 1 Cap', 'Rennstrecken-Poster;25;Rennstrecke Poster', 'Rennsport-Lenkrad für die Konsole;99;Gaming Lenkrad',
+    '*Kartfahren mit Freunden;35;kartfahren', '*Rennwagen selbst fahren;149;rennwagen fahren', 'Biografie einer F1-Legende;22;Formel 1 Biografie',
+  ]],
+  ['Handball', 'Sport', T.sport, 'Handball spielt', 'handball verein halle bundesliga', [
+    'Handball in Spielgröße;30;Handball Ball', 'Harzentferner und Haftmittel;15;Handball Harz', 'Hallenschuhe;89;Handballschuhe',
+    'Sporttasche mit Schuhfach;40;Sporttasche Schuhfach', 'Trikot des Lieblingsvereins;70;Handball Trikot', '*Tickets für ein Handballspiel;35;Handball',
+    'Kniebandage;20;Kniebandage Sport', 'Taktiktafel;20;Handball Taktiktafel',
+  ]],
+  ['Volleyball', 'Sport', T.sport, 'Volleyball spielt', 'volleyball beachvolleyball halle strand', [
+    'Volleyball;30;Volleyball Ball', 'Beachvolleyball-Set mit Netz;69;Beachvolleyball Netz Set', 'Knieschoner für Volleyball;20;Volleyball Knieschoner',
+    'Hallenschuhe für Volleyball;89;Volleyballschuhe', 'Ballpumpe;10;Ballpumpe', 'Sonnenbrille für Beachsport;30;Sport Sonnenbrille',
+    'Sporttasche;35;Sporttasche', 'Fingertape;8;Fingertape',
+  ]],
+  ['Tischtennis', 'Sport', T.sport, 'Tischtennis spielt', 'tischtennis pingpong schlaeger platte', [
+    'Tischtennisschläger für Fortgeschrittene;45;Tischtennisschläger', 'Tischtennisbälle 3 Sterne;12;Tischtennisbälle', 'Tischtennis-Netz für jeden Tisch;15;Tischtennisnetz ausziehbar',
+    'Schlägerhülle;12;Tischtennis Schlägerhülle', 'Outdoor-Tischtennisplatte;299;Tischtennisplatte Outdoor', 'Ballroboter für das Training;79;Tischtennis Roboter',
+    'Belagreiniger;8;Tischtennis Belagreiniger',
+  ]],
+  ['Triathlon', 'Sport', T.sport, 'Triathlon macht', 'triathlon schwimmen radfahren laufen ironman ausdauer', [
+    'Neoprenanzug zum Schwimmen;179;Triathlon Neoprenanzug', 'GPS-Multisportuhr;249;Triathlon Uhr', 'Startnummernband;10;Startnummernband',
+    'Wechselzonen-Rucksack;69;Triathlon Rucksack', 'Elastische Schnürsenkel;8;Schnellschnürsystem', 'Buch: Triathlon-Training;22;Triathlon Training Buch',
+    'Trinksystem fürs Rad;30;Trinksystem Triathlon', 'Schwimmbrille mit Antibeschlag;20;Schwimmbrille', 'Massagepistole;79;Massagepistole',
+  ]],
+  ['Eishockey', 'Wintersport', T.sport, 'Eishockey liebt', 'eishockey eis schlittschuhe del puck', [
+    'Trikot des Lieblingsteams;80;Eishockey Trikot', '*Tickets für ein Eishockeyspiel;35;Eishockey', 'Schlittschuh-Schleifset;20;Schlittschuh Schleifer',
+    'Puck-Set für das Training;15;Eishockey Puck', 'Schläger für Streethockey;30;Streethockey Schläger', 'Eishockey-Tasche;69;Eishockey Tasche',
+    'Fanschal;20;Eishockey Schal',
+  ]],
+  ['Kajak & Kanu', 'Wassersport', T.sport, 'paddelt', 'kajak kanu paddeln fluss see boot', [
+    'Aufblasbares Kajak;199;Kajak aufblasbar', 'Wasserdichter Packsack;20;Packsack wasserdicht', 'Paddelhandschuhe;20;Paddelhandschuhe',
+    'Schwimmweste;49;Schwimmweste Kajak', 'Handyhülle wasserdicht;12;Handyhülle wasserdicht', '*Kanutour für zwei;59;kanu',
+    'Gewässerführer für Paddler;20;Kanuführer', 'Kajak-Sitzkissen;30;Kajak Sitz',
+  ]],
+  ['Crossfit & Functional', 'Fitness', T.sport, 'Crossfit macht', 'crossfit functional training wod calisthenics kettlebell', [
+    'Kettlebell;40;Kettlebell', 'Springseil aus Stahl;20;Speed Rope', 'Klimmzugstange für den Türrahmen;30;Klimmzugstange',
+    'Turnringe aus Holz;35;Turnringe Holz', 'Gewichtsweste;59;Gewichtsweste', 'Handschoner für Klimmzüge;20;Grips Crossfit',
+    'Faszienrolle;25;Faszienrolle', 'Parallettes;40;Parallettes', 'Trainingsschuhe für Functional;99;Crossfit Schuhe',
+  ]],
+  ['Billard', 'Sport', T.sport, 'Billard spielt', 'billard queue pool kneipe kugeln', [
+    'Eigenes Queue im Koffer;89;Billard Queue', 'Queue-Tasche;30;Queue Tasche', 'Billard-Kreide-Set;8;Billard Kreide',
+    'Billard-Handschuh;10;Billard Handschuh', 'Mini-Billardtisch;99;Billardtisch klein', 'Buch: Billard-Technik;20;Billard Buch',
+    'Queue-Ständer für die Wand;35;Queue Halter',
+  ]],
+
+  /* ---------- Draußen ---------- */
+  ['Pilze sammeln', 'Outdoor & Natur', T.sport, 'Pilze sammelt', 'pilze wald sammeln natur kochen', [
+    'Pilzmesser mit Bürste;15;Pilzmesser', 'Pilzkorb aus Weide;25;Pilzkorb', 'Pilzbestimmungsbuch;20;Pilze Bestimmungsbuch',
+    'Pilzzuchtset für Zuhause;20;Pilzzucht Set', 'Dörrautomat;59;Dörrautomat', 'Pilz-Kochbuch;20;Pilze Kochbuch',
+    'Lupe für unterwegs;12;Einschlaglupe', '*Pilzwanderung mit Experten;35;Pilzwanderung',
+  ]],
+  ['Imkern', 'Garten', T.sport, 'Bienen hält', 'bienen imker honig garten natur', [
+    'Imker-Schutzjacke;45;Imkerjacke', 'Stockmeißel;12;Stockmeißel', 'Honiggläser mit Etiketten;25;Honiggläser',
+    'Buch: Imkern für Einsteiger;20;Imkern Buch', 'Bienenwachs-Kerzen-Set;20;Bienenwachskerzen', 'Smoker für Imker;30;Imker Smoker',
+    'Wildbienen-Nisthilfe;30;Wildbienenhotel', '*Imker-Schnupperkurs;49;imkerkurs',
+  ]],
+  ['Jagd & Natur', 'Outdoor & Natur', T.sport, 'auf die Jagd geht', 'jagd jaeger hochsitz wild natur revier', [
+    'Fernglas für die Dämmerung;199;Fernglas 8x56', 'Wildkamera;79;Wildkamera', 'Sitzkissen für den Hochsitz;25;Jagd Sitzkissen',
+    'Wild-Kochbuch;25;Wild Kochbuch', 'Thermoskanne aus Edelstahl;30;Thermoskanne Edelstahl', 'Rucksack mit Sitz;69;Jagdrucksack',
+    'Stirnlampe mit Rotlicht;30;Stirnlampe Rotlicht', 'Handwärmer zum Aufladen;22;Handwärmer elektrisch',
+  ]],
+
+  /* ---------- Genuss ---------- */
+  ['Pizza backen', 'Italienisch kochen', T.gen, 'Pizza liebt', 'pizza pizzaofen neapel teig italien', [
+    'Pizzaofen für den Garten;249;Pizzaofen Outdoor', 'Pizzastein & Schieber-Set;45;Pizzastein Schieber Set', 'Pizzaschieber aus Aluminium;25;Pizzaschieber',
+    'Pizzaschneider-Wiegemesser;20;Pizza Wiegemesser', 'Pizzamehl Tipo 00;12;Pizzamehl Tipo 00', 'Teigbox für Pizzaballen;30;Pizzateig Box',
+    'Infrarot-Thermometer;25;Infrarot Thermometer', 'Buch: Die perfekte Pizza;25;Pizza Buch', '*Pizzakurs;59;pizzakurs',
+  ]],
+  ['Sushi', 'Asiatisch kochen', T.gen, 'Sushi liebt', 'sushi japan reis fisch maki', [
+    'Sushi-Set zum Selbermachen;25;Sushi Set', 'Sushi-Messer;45;Sushi Messer', 'Essstäbchen-Set aus Holz;15;Essstäbchen Set',
+    'Sushi-Geschirr für zwei;35;Sushi Geschirr Set', 'Sushi-Kochbuch;20;Sushi Buch', 'Reiskocher;49;Reiskocher',
+    '*Sushi-Kurs;79;sushi kurs', 'Sojasaucen-Schälchen;15;Sojasoßen Schälchen',
+  ]],
+  ['Scharf essen & Chili', 'Kochen', T.gen, 'es gern scharf mag', 'chili scharf hot sauce schaerfe pfeffer', [
+    'Hot-Sauce-Probierset;25;Hot Sauce Set', 'Chili-Anzuchtset;15;Chili Anzucht Set', 'Chili-Gewürz-Set aus aller Welt;20;Chili Gewürze Set',
+    'Chili-Kochbuch;20;Chili Kochbuch', 'Chili-Mühle;20;Chili Mühle', 'Chili-Adventskalender;30;Chili Adventskalender',
+    'Hot-Sauce-Selbermach-Set;25;Hot Sauce selber machen', 'Getrocknete Chili-Raritäten;15;Chili getrocknet',
+  ]],
+  ['Rum', 'Whisky & Gin', T.gen, 'guten Rum schätzt', 'rum karibik spirituosen tasting', [
+    'Rum-Tasting-Set;35;Rum Tasting Set', 'Rum-Gläser im Set;25;Rum Gläser', 'Buch über Rum;25;Rum Buch',
+    'Rum-Adventskalender;65;Rum Adventskalender', 'Karaffe mit Gravur;35;Karaffe Gravur', 'Eiswürfelform für XXL-Kugeln;12;Eiskugel Form',
+  ]],
+  ['Sekt & Champagner', 'Wein', T.gen, 'gerne anstößt', 'sekt champagner prosecco crémant anstossen', [
+    'Champagnergläser-Set;35;Champagnergläser', 'Sektkühler;30;Sektkühler', 'Sektflaschen-Verschluss;12;Sektverschluss',
+    'Buch über Champagner;30;Champagner Buch', 'Champagnersäbel;49;Champagnersäbel', 'Gravierte Sektgläser für zwei;30;Sektgläser Gravur',
+  ]],
+  ['Gesund essen', 'Kochen', T.gen, 'sich gesund ernährt', 'gesund ernaehrung mealprep smoothie protein clean eating', [
+    'Hochleistungsmixer;89;Standmixer', 'Meal-Prep-Dosen aus Glas;30;Meal Prep Glas', 'Gesundes Kochbuch;25;Gesund kochen Buch',
+    'Smoothie-Maker to go;35;Smoothie Maker', 'Sprossenglas-Set;20;Sprossenglas', 'Dampfgarer;59;Dampfgarer',
+    'Digitale Küchenwaage;15;Küchenwaage', 'Heißluftfritteuse;79;Heißluftfritteuse',
+  ]],
+  ['Eis & Desserts', 'Schokolade & Süßes', T.gen, 'Desserts liebt', 'eis eismaschine dessert nachtisch suess', [
+    'Eismaschine mit Kompressor;199;Eismaschine Kompressor', 'Eisportionierer;12;Eisportionierer', 'Eis-Rezeptbuch;20;Eis Rezeptbuch',
+    'Crème-brûlée-Set mit Brenner;30;Creme Brulee Set', 'Dessertgläser-Set;25;Dessertgläser', 'Waffeleisen;35;Waffeleisen',
+  ]],
+
+  /* ---------- Kreativ ---------- */
+  ['Diamond Painting', 'Basteln', T.kreativ, 'Diamond Painting macht', 'diamond painting diamant malen steine glitzer', [
+    'Diamond-Painting-Set mit Motiv;20;Diamond Painting Set', 'Diamond Painting mit eigenem Foto;30;Diamond Painting eigenes Foto', 'Leuchttisch A4;25;Diamond Painting Leuchttisch',
+    'Sortierbox für Steine;15;Diamond Painting Box', 'Zubehör-Set mit Stiften;12;Diamond Painting Zubehör', 'Bilderrahmen für fertige Bilder;20;Diamond Painting Rahmen',
+    'Diamond-Painting-Adventskalender;25;Diamond Painting Adventskalender',
+  ]],
+  ['Malen nach Zahlen', 'Malen & Zeichnen', T.kreativ, 'gerne entspannt malt', 'malen nach zahlen leinwand acryl entspannen', [
+    'Malen nach Zahlen mit Rahmen;20;Malen nach Zahlen Erwachsene', 'Malen nach Zahlen vom eigenen Foto;35;Malen nach Zahlen eigenes Foto', 'Pinsel-Set in Profiqualität;15;Pinselset Acryl',
+    'Tischstaffelei aus Holz;25;Tischstaffelei', 'Lupe mit Licht;25;Standlupe Licht', 'Malen-nach-Zahlen-Set für zwei;30;Malen nach Zahlen Paare',
+  ]],
+  ['Makramee', 'Basteln', T.kreativ, 'Makramee knüpft', 'makramee knuepfen garn boho deko', [
+    'Makramee-Starterset;25;Makramee Set', 'Makramee-Garn in Naturfarben;20;Makramee Garn', 'Holzringe und Stäbe;12;Makramee Holzstab',
+    'Buch: Makramee-Projekte;18;Makramee Buch', 'Knüpfbrett mit Klammern;20;Makramee Brett', '*Makramee-Workshop;45;makramee',
+  ]],
+  ['Epoxidharz', 'Basteln', T.kreativ, 'mit Epoxidharz gießt', 'epoxidharz resin giessen silikonform schmuck', [
+    'Epoxidharz-Starterset;35;Epoxidharz Set', 'Silikonformen-Set;20;Silikonformen Epoxidharz', 'Farbpigmente in Perlmutt;15;Epoxidharz Pigmente',
+    'Getrocknete Blüten zum Eingießen;12;Trockenblumen Epoxidharz', 'UV-Lampe zum Aushärten;20;UV Lampe Harz', 'Schutzhandschuhe und Messbecher;12;Epoxidharz Zubehör',
+  ]],
+  ['Floristik & Trockenblumen', 'Garten', T.kreativ, 'Blumen liebt', 'blumen strauss floristik trockenblumen kraenze', [
+    'Trockenblumenstrauß;30;Trockenblumen Strauß', 'Blumenschere aus Japan;30;Floristen Schere', 'Vasen-Set aus Keramik;35;Vasen Set',
+    'Blumenpresse aus Holz;20;Blumenpresse', 'Buch: Blumen binden;22;Floristik Buch', 'Steckschaum und Draht-Set;15;Floristik Zubehör',
+    '*Kranzbinde-Workshop;49;floristik', 'Blumen-Abo für einen Monat;45;Blumen Abo',
+  ]],
+  ['Scrapbooking & Fotoalben', 'Fotografie', T.kreativ, 'Erinnerungen gestaltet', 'scrapbooking fotoalbum erinnerungen kleben sticker', [
+    'Fotoalbum zum Selbstgestalten;25;Fotoalbum selbstgestalten', 'Mini-Fotodrucker;69;Mini Fotodrucker', 'Washi-Tape-Set;12;Washi Tape Set',
+    'Sticker-Set für Alben;10;Scrapbooking Sticker', 'Stanzer-Set mit Motiven;20;Motivstanzer', 'Gelstifte für dunkles Papier;12;Gelstifte',
+    'Scrapbook-Papierblock;15;Scrapbooking Papier',
+  ]],
+  ['Linoldruck & Stempel', 'Malen & Zeichnen', T.kreativ, 'gerne druckt', 'linoldruck stempel drucken schnitzen grafik', [
+    'Linoldruck-Starterset;30;Linoldruck Set', 'Stempelgummi zum Schnitzen;15;Stempelgummi', 'Druckfarbe-Set;20;Linoldruckfarbe',
+    'Farbwalze und Druckplatte;15;Farbwalze Linoldruck', 'Personalisierter Stempel;25;Personalisierter Stempel', 'Buch: Drucken mit Linol;20;Linoldruck Buch',
+  ]],
+  ['Leder & Schmuck selber machen', 'DIY & Handwerk', T.kreativ, 'Schmuck und Leder selbst macht', 'leder naehen schmuck perlen ringe selber machen', [
+    'Lederwerkzeug-Set;35;Leder Werkzeug Set', 'Leder-Reststücke;20;Lederreste', 'Schmuck-Bastelset mit Zangen;25;Schmuck selber machen Set',
+    'Silber-Draht und Perlen;20;Schmuckdraht Perlen', 'Bausatz Ledergeldbörse;25;Leder Geldbörse Bausatz', '*Ringe-schmieden-Workshop;99;ringe schmieden',
+    'Buch: Lederarbeiten;22;Lederarbeiten Buch',
+  ]],
+  ['Graffiti & Street Art', 'Kunst', T.kreativ, 'Street Art liebt', 'graffiti spray street art sprayen urban', [
+    'Marker-Set für Graffiti;30;Graffiti Marker', 'Blackbook für Skizzen;15;Blackbook Graffiti', 'Bildband über Street Art;35;Street Art Buch',
+    'Sprühdosen-Set;35;Sprühdosen Set Graffiti', 'Atemschutzmaske;25;Atemschutzmaske Lack', '*Graffiti-Workshop;49;graffiti',
+  ]],
+  ['Videografie & Filmen', 'Fotografie', T.kreativ, 'filmt', 'video filmen kamera schnitt kurzfilm', [
+    'Gimbal für die Kamera;199;Gimbal Kamera', 'Richtmikrofon für die Kamera;69;Kamera Mikrofon', 'Video-Leuchte;45;LED Videoleuchte',
+    'Speicherkarte mit viel Platz;35;SD Karte 256GB', 'Buch: Filmemachen;25;Filmemachen Buch', 'Kamera-Slider;69;Kamera Slider',
+    'Action-Kamera;149;Action Cam 4K',
+  ]],
+
+  /* ---------- Pflege und Stil ---------- */
+  ['Parfum & Düfte', 'Beauty & Kosmetik', T.home, 'Düfte liebt', 'parfum parfuem duft eau de parfum duefte', [
+    'Eau de Parfum des Lieblingsdufts;79;Eau de Parfum', 'Parfum-Probierset;35;Parfum Probenset', 'Reise-Zerstäuber zum Nachfüllen;15;Parfum Zerstäuber nachfüllbar',
+    'Duftkerze einer Parfummarke;49;Luxus Duftkerze', 'Raumduft mit Stäbchen;30;Raumduft Stäbchen', 'Buch über Düfte;25;Parfum Buch',
+    '*Parfum-Workshop: eigenen Duft mischen;89;parfum workshop', 'Duschgel und Bodylotion im Duft-Set;45;Parfum Geschenkset',
+  ]],
+  ['Bartpflege', 'Beauty & Kosmetik', T.home, 'Bart trägt', 'bart bartoel rasur barbier herren pflege', [
+    'Bartpflege-Set mit Öl und Balsam;30;Bartpflege Set', 'Bartbürste aus Wildschweinborsten;15;Bartbürste', 'Bartschneider;59;Bartschneider',
+    'Rasierhobel;35;Rasierhobel', 'Rasierpinsel mit Ständer;30;Rasierpinsel Set', 'Bart-Kamm aus Holz mit Gravur;15;Bartkamm Gravur',
+    '*Barbier-Besuch;35;Barbier', 'Aftershave-Balsam;25;Aftershave Balsam',
+  ]],
+  ['Nägel & Maniküre', 'Beauty & Kosmetik', T.home, 'gerne Nägel lackiert', 'naegel nagellack manikuere gel nageldesign', [
+    'Nagellack-Set in Trendfarben;25;Nagellack Set', 'UV-Lampe mit Gel-Set;45;Gelnägel Set', 'Maniküre-Set im Etui;25;Maniküre Set',
+    'Nagelöl-Stift;12;Nagelöl', 'Nail-Art-Sticker;10;Nail Art Sticker', '*Maniküre im Studio;35;Maniküre',
+  ]],
+  ['Haare & Styling', 'Beauty & Kosmetik', T.home, 'gern die Haare stylt', 'haare styling locken glaetten fohn friseur', [
+    'Haartrockner mit Diffusor;79;Haartrockner Diffusor', 'Warmluft-Lockenbürste;59;Warmluftbürste', 'Seiden-Kopfkissenbezug;35;Seidenkissen',
+    'Haarpflege-Set;30;Haarpflege Set', 'Haarklammern-Set;12;Haarklammern', '*Friseur-Gutschein;45;Friseur',
+  ]],
+  ['Taschen & Accessoires', 'Mode', T.home, 'schöne Accessoires liebt', 'tasche handtasche rucksack accessoires leder guertel', [
+    'Ledertasche;129;Ledertasche', 'Rucksack aus Canvas und Leder;89;Rucksack Leder Canvas', 'Gürtel aus Leder;45;Ledergürtel',
+    'Kleines Portemonnaie;39;Portemonnaie Leder', 'Seidentuch;39;Seidentuch', 'Kartenetui mit Gravur;25;Kartenetui Gravur',
+    'Kulturbeutel aus Leder;45;Kulturbeutel Leder', 'Weekender-Reisetasche;99;Weekender Tasche',
+  ]],
+
+  /* ---------- Kultur und Wissen ---------- */
+  ['True Crime', 'Krimis & Thriller', T.kultur, 'True Crime hört', 'true crime kriminalfaelle podcast krimi verbrechen', [
+    'True-Crime-Buch eines Podcasts;20;True Crime Buch', 'Krimi-Fall zum Lösen in der Box;30;Cold Case Box', 'Detektivspiel für zwei;25;Krimispiel zwei Personen',
+    'Hörbuch zu echten Kriminalfällen;20;True Crime Hörbuch', '*Krimidinner;69;krimidinner', 'Kriminalistik-Sachbuch;22;Kriminalistik Buch',
+    '*True-Crime-Stadtführung;20;Krimi Stadtführung',
+  ]],
+  ['Philosophie', 'Sachbücher', T.kultur, 'gerne nachdenkt', 'philosophie denken sinn ethik buecher', [
+    'Buch: Philosophie für Einsteiger;20;Philosophie Einführung', 'Philosophisches Kartenspiel;18;Philosophie Kartenspiel', 'Philosophie-Magazin im Abo;60;Philosophie Magazin',
+    'Bildband über große Denker;30;Philosophen Buch', 'Notizbuch für Gedanken;18;Notizbuch Leinen', 'Hörbuch mit Klassikern der Philosophie;20;Philosophie Hörbuch',
+  ]],
+  ['Börse & Finanzen', '', T.kultur, 'sich für Geld und Börse interessiert', 'boerse aktien etf finanzen geld investieren', [
+    'Buch: ETFs für Einsteiger;20;ETF Buch', 'Brettspiel rund ums Investieren;30;Börsenspiel', 'Bulle-und-Bär-Skulptur;35;Bulle Bär Figur',
+    'Finanzplaner zum Ausfüllen;20;Finanzplaner', 'Klassiker: Der intelligente Investor;30;Der intelligente Investor', 'Finanz-Magazin im Abo;60;Finanzen Zeitschrift Abo',
+    'Hochwertiger Taschenrechner;25;Taschenrechner', 'Spardose für das nächste Ziel;20;Spardose Erwachsene',
+  ]],
+  ['Politik & Gesellschaft', 'Sachbücher', T.kultur, 'politisch interessiert ist', 'politik gesellschaft nachrichten zeitung debatte', [
+    'Sachbuch-Bestseller zur Gesellschaft;22;Gesellschaft Sachbuch', 'Debatten-Kartenspiel;18;Diskussion Kartenspiel',
+    'Bildband: Geschichte in Bildern;35;Zeitgeschichte Bildband', 'Weltkarte für die Wand;30;Weltkarte Poster', 'Hörbuch zu Politik;20;Politik Hörbuch',
+  ]],
+  ['Japan', 'Reisen', T.kultur, 'Japan liebt', 'japan tokio japanisch kultur matcha anime', [
+    'Matcha-Set mit Besen;35;Matcha Set', 'Japanische Keramik-Schalen;30;Japanische Schalen', 'Japanisch-Lernbuch;20;Japanisch lernen',
+    'Reiseführer Japan;22;Reiseführer Japan', 'Japanisches Kochbuch;25;Japanisch Kochbuch', 'Furoshiki-Tücher;20;Furoshiki',
+    'Japanisches Messer;79;Japanisches Messer', 'Bonsai-Starterset;30;Bonsai Set', '*Japanischer Kochkurs;79;kochkurs japanisch',
+  ]],
+  ['Italien & Dolce Vita', 'Reisen', T.kultur, 'Italien liebt', 'italien dolce vita espresso pasta toskana', [
+    'Italienisches Feinkost-Paket;45;Italienisches Feinkost Geschenk', 'Espressokocher;30;Espressokocher', 'Pasta-Maschine;49;Nudelmaschine',
+    'Italienisch-Lernbuch mit Audio;25;Italienisch lernen', 'Reiseführer Italien;20;Reiseführer Italien', 'Olivenöl-Probierset;32;Olivenöl Probierset',
+    'Bildband Italien;35;Italien Bildband', '*Italienischer Kochabend (Kurs);79;kochkurs italienisch',
+  ]],
+  ['Spiritualität & Tarot', 'Meditation & Achtsamkeit', T.home, 'sich für Spirituelles interessiert', 'tarot astrologie sternzeichen kristalle edelsteine spirituell', [
+    'Tarot-Kartendeck mit Buch;25;Tarot Karten Deutsch', 'Edelstein-Set;20;Edelsteine Set', 'Astrologie-Buch;20;Astrologie Buch',
+    'Sternzeichen-Kette;35;Sternzeichen Kette', 'Räucherstäbchen-Set;12;Räucherstäbchen Set', 'Mondkalender;15;Mondkalender 2027',
+    'Orakelkarten;20;Orakelkarten', 'Klangschale;35;Klangschale',
+  ]],
+
+  /* ---------- Zuhause und Lebensphasen ---------- */
+  ['Homeoffice', 'Technik', T.home, 'im Homeoffice arbeitet', 'homeoffice buero schreibtisch arbeit remote', [
+    'Monitor-Lampe;45;Monitor Lampe', 'Ergonomische Maus;49;Ergonomische Maus', 'Höhenverstellbarer Laptop-Ständer;30;Laptop Ständer',
+    'Schreibtisch-Organizer aus Holz;30;Schreibtisch Organizer Holz', 'Noise-Cancelling-Kopfhörer;149;Noise Cancelling Kopfhörer', 'Fußstütze;25;Fußstütze Schreibtisch',
+    'Webcam mit Licht;59;Webcam Licht', 'Tassenwärmer;20;Tassenwärmer', 'Stehpult-Aufsatz;129;Stehpult Aufsatz',
+  ]],
+  ['Ordnung & Organisation', 'Wohnen & Einrichten', T.home, 'Ordnung liebt', 'ordnung aufraeumen organisieren minimalismus planer', [
+    'Label-Drucker;35;Etikettendrucker', 'Aufbewahrungsboxen-Set;30;Aufbewahrungsboxen Set', 'Wochenplaner für die Wand;20;Wochenplaner Wand',
+    'Buch über Aufräumen;15;Aufräumen Buch', 'Schubladen-Organizer;20;Schubladen Organizer', 'Vakuum-Beutel für Kleidung;20;Vakuumbeutel Kleidung',
+    'Kabel-Box;20;Kabelbox',
+  ]],
+  ['Erste eigene Wohnung', 'Wohnen & Einrichten', T.home, 'gerade umgezogen ist', 'umzug wohnung einzug neue wohnung studium wg', [
+    'Werkzeugkoffer für den Haushalt;35;Werkzeugkoffer Haushalt', 'Grundausstattung Messer;49;Messerset', 'Kochbuch für Einsteiger;15;Kochbuch Anfänger',
+    'Akku-Bohrschrauber;59;Akkuschrauber', 'Topfset;69;Topfset', 'Brot und Salz im Geschenkset;20;Brot und Salz Geschenk',
+    'Mini-Staubsauger;49;Akku Handstaubsauger', 'Wäscheständer platzsparend;30;Wäscheständer', 'Pflanze für die neue Wohnung;25;Zimmerpflanze',
+  ]],
+  ['Ruhestand', '', T.home, 'den Ruhestand genießt', 'rente ruhestand pension freizeit zeit', [
+    'Erinnerungsbuch zum Ausfüllen;22;Erinnerungsbuch', 'Fahrradtaschen für Touren;49;Fahrradtaschen', 'Gartenbank-Kissen;35;Gartenkissen',
+    'Bildband für Reiseträume;35;Reise Bildband', 'Hängematte mit Gestell;99;Hängematte Gestell', 'Fernglas;79;Fernglas',
+    '*Kurzurlaub für zwei;149;kurzurlaub für zwei', 'Digitaler Bilderrahmen;89;Digitaler Bilderrahmen',
+  ]],
+  ['Hochzeit & Verlobung', '', T.home, 'bald heiratet', 'hochzeit verlobung brautpaar heiraten', [
+    'Gästebuch für die Hochzeit;30;Hochzeit Gästebuch', 'Gravierte Sektgläser für zwei;30;Sektgläser Gravur', 'Fotoalbum für die Hochzeit;35;Hochzeitsalbum',
+    'Hochzeitsplaner zum Ausfüllen;25;Hochzeitsplaner', 'Personalisiertes Holzschild;30;Holzschild Hochzeit', '*Fotoshooting für Paare;99;fotoshooting paar',
+    'Kissen mit Hochzeitsdatum;25;Kissen personalisiert Hochzeit', '*Wellness-Wochenende;199;wellness wochenende',
+  ]],
+  ['Studium', '', T.home, 'studiert', 'studium uni student studentin lernen hochschule', [
+    'Rucksack mit Laptopfach;49;Laptop Rucksack', 'Noise-Cancelling-Kopfhörer;149;Noise Cancelling Kopfhörer', 'Studenten-Kochbuch;15;Studentenkochbuch',
+    'Tablet-Stift für Notizen;35;Tablet Stift', 'Schreibtischlampe;35;Schreibtischlampe LED', 'Thermobecher;20;Thermobecher',
+    'Lernplaner;15;Studienplaner', 'Powerbank;25;Powerbank',
+  ]],
+
+  /* ---------- Tiere ---------- */
+  ['Aquaristik', 'Haustiere', T.home, 'ein Aquarium hat', 'aquarium fische garnelen nano aquaristik', [
+    'Nano-Aquarium-Set;79;Nano Aquarium Set', 'LED-Aquarienlicht;45;Aquarium LED', 'Wassertest-Set;25;Aquarium Wassertest',
+    'Aquarienpflanzen-Set;20;Aquarium Pflanzen Set', 'Mulmglocke;15;Mulmglocke', 'Buch: Aquarium für Einsteiger;18;Aquarium Buch',
+    'Deko-Wurzel;20;Aquarium Wurzel',
+  ]],
+  ['Pferde', 'Reiten', T.home, 'Pferde liebt', 'pferd pony stall reiten', [
+    'Putzbox mit Bürsten;35;Putzbox Pferd', 'Pferdedecke;69;Pferdedecke', 'Halfter mit Namen;30;Halfter personalisiert',
+    'Leckerli-Backset für Pferde;15;Pferdeleckerli backen', 'Pferde-Kalender;15;Pferde Kalender', 'Pferdebuch für Kinder;14;Pferdebuch Kinder',
+    'Schleich-Pferdestall;45;Schleich Pferdestall', 'Reithelm;69;Reithelm',
+  ]],
+  ['Kleintiere', 'Haustiere', T.home, 'Kaninchen oder Meerschweinchen hat', 'kaninchen meerschweinchen hamster kleintiere stall', [
+    'Kleintier-Häuschen aus Holz;25;Kleintier Haus Holz', 'Heuraufe;15;Heuraufe', 'Kuschelhöhle für Kleintiere;15;Kuschelhöhle Kleintier',
+    'Auslaufgehege;45;Freigehege Kaninchen', 'Snack-Set für Nager;12;Nager Snacks', 'Buch: Kaninchen richtig halten;15;Kaninchen Buch',
+    'Weidenbrücke zum Knabbern;10;Weidenbrücke',
+  ]],
 ];
 
 /* Einspielen */
@@ -524,6 +872,43 @@ HOBBYS.forEach(([name, parent, theme, verb, related, ideas]) => {
     return Object.assign({ title: exp ? t.slice(1) : t, price: Number(p) }, q ? { q } : {}, exp ? { experience: true } : {});
   }));
 });
+/* Ausbau 02.12.2026: größere Geschenke (ab 100 €) für bestehende Hobbys – bei hohem Budget fehlten sie fast ganz */
+const PREMIUM = {
+  Kochen: ['Gusseiserner Bräter;129;Gusseisen Bräter', 'Küchenmaschine mit Zubehör;299;Küchenmaschine', 'Japanisches Kochmesser aus Damast;149;Damastmesser'],
+  Backen: ['Küchenmaschine mit Knethaken;249;Küchenmaschine Knethaken'],
+  Kaffee: ['Elektrische Kaffeemühle mit Kegelmahlwerk;129;Kaffeemühle Kegelmahlwerk', 'Siebträgermaschine für Einsteiger;299;Siebträgermaschine'],
+  Lesen: ['E-Reader mit warmem Licht;139;E Reader', 'Lesesessel;249;Lesesessel'],
+  Musik: ['Plattenspieler mit Bluetooth;199;Plattenspieler Bluetooth', 'Premium-Kopfhörer;249;Over Ear Kopfhörer'],
+  Technik: ['Smartwatch;249;Smartwatch', 'Tablet für Zuhause;199;Tablet'],
+  Fotografie: ['Festbrennweite mit Offenblende;199;Festbrennweite 50mm', 'Kamerarucksack;119;Kamerarucksack'],
+  Reisen: ['Hartschalenkoffer;149;Hartschalenkoffer', 'Noise-Cancelling-Kopfhörer für Flüge;199;Noise Cancelling Kopfhörer'],
+  Wandern: ['Wanderschuhe;149;Wanderschuhe', 'GPS-Outdooruhr;299;GPS Outdoor Uhr'],
+  Laufen: ['GPS-Laufuhr;199;GPS Laufuhr', 'Laufschuhe;139;Laufschuhe'],
+  Radfahren: ['Fahrradcomputer mit Navigation;149;Fahrradcomputer GPS', 'Gravelbike-Taschen-Set;129;Bikepacking Taschen'],
+  Fitness: ['Fitnessuhr mit Pulsmessung;149;Fitnessuhr', 'Verstellbare Kurzhanteln;199;Verstellbare Hanteln'],
+  Garten: ['Hochbeet aus Lärchenholz;149;Hochbeet Holz', 'Akku-Heckenschere;129;Akku Heckenschere'],
+  Grillen: ['Kugelgrill;199;Kugelgrill', 'Gusseisen-Grillplatte;99;Grillplatte Gusseisen'],
+  Wellness: ['Massagekissen mit Wärme;69;Shiatsu Massagekissen', 'Massage-Sitzauflage;149;Massageauflage'],
+  Mode: ['Kaschmirpullover;149;Kaschmir Pullover', 'Armbanduhr;179;Armbanduhr'],
+  Uhren: ['Automatikuhr;249;Automatikuhr'],
+  Schmuck: ['Goldkette;199;Goldkette', 'Diamant-Ohrstecker;249;Diamant Ohrstecker'],
+  Gaming: ['Gaming-Stuhl;199;Gaming Stuhl'],
+  'DIY & Handwerk': ['Akku-Werkzeugset im Koffer;199;Akku Werkzeug Set', 'Werkbank zum Klappen;129;Klappwerkbank'],
+  Camping: ['Ultraleichtes Zelt;199;Ultraleicht Zelt', 'Daunenschlafsack;179;Daunenschlafsack'],
+  Golf: ['Laser-Entfernungsmesser;199;Golf Entfernungsmesser'],
+  Wintersport: ['Skihelm mit Visier;149;Skihelm Visier', 'Skibrille mit Wechselscheibe;119;Skibrille'],
+  Smarthome: ['Saugroboter;249;Saugroboter'],
+  'Beauty & Kosmetik': ['Pflege-Set einer Luxusmarke;99;Luxus Pflegeset', 'Haartrockner der Premiumklasse;299;Haartrockner Premium'],
+  Hautpflege: ['LED-Gesichtsmaske;149;LED Maske Gesicht'],
+  Wein: ['Weinkühlschrank;199;Weinkühlschrank'],
+  Zimmerpflanzen: ['Große Zimmerpflanze im Übertopf;99;Große Zimmerpflanze'],
+  'Wohnen & Einrichten': ['Designer-Leuchte;149;Designer Lampe', 'Wolldecke aus Merino;119;Merino Decke'],
+};
+Object.keys(PREMIUM).forEach((h) => {
+  pool[h] = (pool[h] || []).concat(PREMIUM[h].map((s) => { const [t, p, q] = s.split(';'); return Object.assign({ title: t, price: Number(p) }, q ? { q } : {}); }));
+});
+/* Alkohol-Hobbys nicht für Minderjährige */
+['Rum', 'Sekt & Champagner'].forEach((c) => { if (!DB.ADULT_CATS.includes(c)) DB.ADULT_CATS.push(c); });
 const CHILDREN = {};
 Object.keys(PARENT).forEach((c) => { (CHILDREN[PARENT[c]] = CHILDREN[PARENT[c]] || []).push(c); });
 
@@ -534,6 +919,16 @@ Object.assign(DB.INTEREST_AFFINITY, {
   'Oper & Klassik': { old: 1.3, young: 0.6 }, 'Museen & Ausstellungen': { old: 1.2 }, Disney: { young: 1.2 }, Horror: { young: 1.2, old: 0.6 },
   Pilates: { f: 1.3 }, Krafttraining: { m: 1.2, young: 1.2 }, Vogelbeobachtung: { old: 1.3 }, 'Gemüse & Kräuter': { old: 1.2 },
   Häkeln: { f: 1.3 }, Sticken: { f: 1.3 }, 'Torten & Patisserie': { f: 1.2 }, 'BBQ & Smoker': { m: 1.3 },
+  /* kid: Gewicht bei Kindern bis 12 (Vorschläge im Profil und Finder) */
+  Dinosaurier: { kid: 1.8, old: 0.1 }, 'Einhörner & Fabelwesen': { kid: 1.8, old: 0.1 }, 'Weltraum & Planeten': { kid: 1.8, old: 0.1 }, 'Fahrzeuge & Baustelle': { kid: 1.8, old: 0.1 }, Pokémon: { kid: 1.8, old: 0.1 }, Minecraft: { kid: 1.8, old: 0.1 }, Hörspiele: { kid: 1.8, old: 0.1 }, 'Ritter & Piraten': { kid: 1.8, old: 0.1 }, Zaubertricks: { kid: 1.8, old: 0.1 }, Basteln: { kid: 1.8, old: 0.1 }, 'Slime & Knete': { kid: 1.8, old: 0.1 }, Lernspiele: { kid: 1.8, old: 0.1 }, 'Draußen spielen': { kid: 1.8, old: 0.1 }, 'Puppen & Rollenspiel': { kid: 1.8, old: 0.1 },
+  'K-Pop': { young: 1.5, old: 0.1, f: 1.3 }, 'Content Creation': { young: 1.5, old: 0.2 }, 'Festivals & Partys': { young: 1.4, old: 0.3 },
+  Darts: { m: 1.3 }, 'Formel 1 & Motorsport': { m: 1.3 }, Handball: { young: 1.1 }, Triathlon: { old: 0.6 }, 'Crossfit & Functional': { young: 1.2, old: 0.4 },
+  'Pilze sammeln': { old: 1.2 }, Imkern: { old: 1.2 }, 'Jagd & Natur': { m: 1.2, old: 1.1 }, 'Pizza backen': { m: 1.15 }, Rum: { m: 1.15 },
+  'Diamond Painting': { f: 1.3, old: 1.1 }, 'Malen nach Zahlen': { old: 1.2 }, Makramee: { f: 1.3 }, 'Floristik & Trockenblumen': { f: 1.3 },
+  'Parfum & Düfte': { f: 1.2 }, Bartpflege: { m: 1.3, f: 0.05 }, 'Nägel & Maniküre': { f: 1.5, m: 0.1 }, 'Haare & Styling': { f: 1.3, m: 0.6 },
+  'Taschen & Accessoires': { f: 1.3 }, 'Spiritualität & Tarot': { f: 1.3 }, 'Börse & Finanzen': { m: 1.2 }, Ruhestand: { old: 1.6, young: 0.1 },
+  Studium: { young: 1.5, old: 0.1 }, 'Erste eigene Wohnung': { young: 1.5, old: 0.2 }, Homeoffice: { old: 0.7 },
+  Pferde: { kid: 1.4, f: 1.2 }, Kleintiere: { kid: 1.4 },
 });
 
 DB.INTEREST_PARENT = PARENT;

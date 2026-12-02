@@ -3,6 +3,12 @@
 'use strict';
 /* Reihenfolge zählt: spezifische Begriffe vor allgemeinen */
 const RULES = [
+  [/einhorn|fabelwes/i, '🦄'], [/\bdino/i, '🦖'], [/\bdart/i, '🎯'], [/feuerwehr|bagger|traktor|parkhaus|rennbahn/i, '🚒'], [/rakete|astronaut|leuchtsterne|weltall/i, '🚀'],
+  [/pokémon|pikachu/i, '⚡'], [/minecraft/i, '⛏️'], [/ritter|burg\b/i, '🏰'], [/pirat|schatzsuche/i, '🏴‍☠️'], [/zauberkasten|zaubertrick|zauberhut|zauberworkshop|magische/i, '🎩'],
+  [/\bbart|rasier|barbier|aftershave/i, '🪒'], [/nagel|nägel|manikür|nail/i, '💅'], [/tarot|orakel|edelstein|sternzeichen|astrolog|mondkalender/i, '🔮'],
+  [/aquari|garnele|mulm/i, '🐠'], [/kaninchen|meerschwein|nager|kleintier|heuraufe/i, '🐰'], [/imker|biene|stockmeißel/i, '🐝'], [/\bpilz/i, '🍄'],
+  [/volleyball/i, '🏐'], [/handball/i, '🤾'], [/tischtennis/i, '🏓'], [/eishockey|puck|streethockey/i, '🏒'], [/billard|queue/i, '🎱'], [/diamond painting/i, '💎'],
+  [/k-pop|lightstick|photocard/i, '🎤'], [/slime|schleim|kinetisch/i, '🫧'], [/puppe|kaufladen|spielküche/i, '🪆'], [/alpaka/i, '🦙'], [/bogenschie/i, '🏹'],
   [/\bhund|leine|hundemarke/i, '🐶'], [/katze|kratzbaum/i, '🐱'], [/aquarium|haustier/i, '🐾'], [/zoo/i, '🦁'],
   [/ballon|fallschirm|flugsimulator|fliegen\b/i, '🪂'], [/rennstrecke|rennwagen|go-kart|\bkart\b/i, '🏎️'], [/hütte|berg/i, '🏔️'],
   [/reise|urlaub|kurztrip|städtetrip|weltkarte|rubbel|backpack|roadtrip|vanlife|globus|bildband/i, '✈️'],
@@ -50,6 +56,16 @@ const RULES = [
 ];
 /* Fallback je Hobby (und Themenbereich) */
 const HOBBY = {
+  Dinosaurier: '🦖', 'Einhörner & Fabelwesen': '🦄', 'Weltraum & Planeten': '🚀', 'Fahrzeuge & Baustelle': '🚒', 'Pokémon': '⚡', Minecraft: '⛏️', 'Hörspiele': '🎧',
+  'Ritter & Piraten': '🏰', Zaubertricks: '🎩', Basteln: '✂️', 'Slime & Knete': '🫧', Lernspiele: '🧠', 'Draußen spielen': '🌳', 'Puppen & Rollenspiel': '🪆',
+  'K-Pop': '🎤', 'Content Creation': '📹', 'Festivals & Partys': '🎉', Darts: '🎯', 'Formel 1 & Motorsport': '🏎️', Handball: '🤾', Volleyball: '🏐', Tischtennis: '🏓',
+  Triathlon: '🏊', Eishockey: '🏒', 'Kajak & Kanu': '🛶', 'Crossfit & Functional': '🏋️', Billard: '🎱', 'Pilze sammeln': '🍄', Imkern: '🐝', 'Jagd & Natur': '🦌',
+  'Pizza backen': '🍕', Sushi: '🍣', 'Scharf essen & Chili': '🌶️', Rum: '🥃', 'Sekt & Champagner': '🍾', 'Gesund essen': '🥗', 'Eis & Desserts': '🍨',
+  'Diamond Painting': '💎', 'Malen nach Zahlen': '🖌️', Makramee: '🪢', Epoxidharz: '💧', 'Floristik & Trockenblumen': '💐', 'Scrapbooking & Fotoalben': '📔',
+  'Linoldruck & Stempel': '🖋️', 'Leder & Schmuck selber machen': '🧵', 'Graffiti & Street Art': '🎨', 'Videografie & Filmen': '🎥', 'Parfum & Düfte': '🌸',
+  Bartpflege: '🧔', 'Nägel & Maniküre': '💅', 'Haare & Styling': '💇', 'Taschen & Accessoires': '👜', 'True Crime': '🔍', Philosophie: '🤔', 'Börse & Finanzen': '📈',
+  'Politik & Gesellschaft': '🗞️', Japan: '🗾', 'Italien & Dolce Vita': '🇮🇹', 'Spiritualität & Tarot': '🔮', Homeoffice: '🏠', 'Ordnung & Organisation': '🗂️',
+  'Erste eigene Wohnung': '🔑', Ruhestand: '🌅', 'Hochzeit & Verlobung': '💒', Studium: '🎓', Aquaristik: '🐠', Pferde: '🐴', Kleintiere: '🐰',
   Sport: '🏅', Fitness: '🏋️', Laufen: '🏃', Yoga: '🧘', Wandern: '🥾', Radfahren: '🚴', Klettern: '🧗', 'Fußball': '⚽', Golf: '⛳', Wintersport: '⛷️', Wassersport: '🏄',
   Angeln: '🎣', Reiten: '🐴', Tanzen: '💃', Camping: '🏕️', Garten: '🌿', Kochen: '🍳', Backen: '🧁', Kaffee: '☕', Tee: '🍵', Grillen: '🔥', Wein: '🍷',
   'Bier & Craft Beer': '🍺', Cocktails: '🍸', 'Whisky & Gin': '🥃', Fotografie: '📷', 'DIY & Handwerk': '🛠️', 'Nähen & Stricken': '🧶', 'Malen & Zeichnen': '🎨',
