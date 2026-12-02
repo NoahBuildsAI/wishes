@@ -444,7 +444,7 @@ const HOBBYS = [
   ]],
   ['Sachbücher', 'Lesen', T.kultur, 'Sachbücher liest', 'sachbuch wissen lernen buecher', [
     'Sachbuch-Bestseller;25;Sachbuch Bestseller', 'Wissens-Bildband;35;Bildband Wissen', 'Buch über Psychologie;20;Psychologie Buch',
-    'Buch über Philosophie für Einsteiger;20;Philosophie Buch', 'Zeitschrift im Jahresabo;50;Zeitschrift Abo', 'E-Reader;119;E Reader',
+    'Buch über Philosophie für Einsteiger;20;Philosophie Buch', 'Lesejournal zum Ausfüllen;15;Lesetagebuch', 'E-Reader;119;E Reader',
     'Buchumschlag aus Leder;25;Buchhülle Leder', 'Leselampe mit Klemme;25;Leselampe Klemme',
   ]],
   ['Städtereisen', 'Reisen', T.kultur, 'Städte entdeckt', 'staedte reisen kultur sightseeing', [
@@ -475,7 +475,7 @@ const HOBBYS = [
   ['Musicals', 'Theater & Kultur', T.kultur, 'Musicals liebt', 'musical buehne tanz gesang show', [
     '*Musical-Tickets;99;Musical', 'Soundtrack auf Vinyl;30;Musical Soundtrack Vinyl', 'Liederbuch mit Musical-Hits;20;Musical Songbook',
     'Musical-Poster;20;Musical Poster', 'Karaoke-Mikrofon;30;Karaoke Mikrofon', 'Buch über die Geschichte des Musicals;25;Musical Buch',
-    '*Musical-Workshop;59;musical workshop', 'Glitzer-Notizbuch;12;Glitzer Notizbuch',
+    '*Musical-Workshop;59;musical workshop', 'Rahmen für Eintrittskarten;20;Ticket Bilderrahmen',
   ]],
   ['Stand-up & Kabarett', 'Theater & Kultur', T.kultur, 'gern lacht', 'comedy kabarett humor lachen buehne', [
     '*Comedy-Tickets;45;Comedy', '*Kabarett-Abend;35;Kabarett', 'Buch eines Lieblingskomikers;20;Comedian Buch',
@@ -532,7 +532,7 @@ const HOBBYS = [
   ['Pokémon', 'Anime & Manga', T.kids, 'Pokémon sammelt', 'pokemon sammelkarten pikachu kinder anime', [
     'Pokémon-Sammelkarten-Booster;6;Pokemon Booster deutsch', 'Pokémon-Top-Trainer-Box;55;Pokemon Top Trainer Box', 'Sammelalbum für Karten;20;Pokemon Sammelalbum',
     'Pikachu-Plüschfigur;20;Pikachu Plüsch', 'Pokémon-Figuren-Set;25;Pokemon Figuren Set', 'Pokémon-Lexikon;15;Pokemon Lexikon',
-    'Pokémon-Adventskalender;30;Pokemon Adventskalender', 'Pokémon-Spiel für die Switch;50;Pokemon Switch Spiel', 'Kartenhüllen zum Schutz;8;Pokemon Kartenhüllen',
+    'Pokémon-Adventskalender;30;Pokemon Adventskalender', 'Pokémon-Spiel für die Switch;50;Pokemon Switch Spiel', 'Kartenhüllen zum Schutz;8;Pokemon Kartenhüllen', 'Pokémon-Kochbuch für Kinder;15;Pokemon Kochbuch',
   ]],
   ['Minecraft', 'Gaming', T.kids, 'Minecraft liebt', 'minecraft gaming pixel bauen kinder', [
     'LEGO-Minecraft-Set;40;LEGO Minecraft', 'Minecraft-Handbuch;12;Minecraft Handbuch', 'Minecraft-Plüschfigur;18;Minecraft Plüsch',
@@ -601,6 +601,7 @@ const HOBBYS = [
     'Steeldarts aus Tungsten;45;Steeldarts Tungsten', 'Sisal-Dartscheibe;45;Dartscheibe Sisal', 'Dart-Surround-Ring;25;Dart Surround',
     'Beleuchtung für die Dartscheibe;45;Dart Beleuchtung', 'Elektronische Dartscheibe;79;Elektronische Dartscheibe', 'Dart-Abwurflinie;12;Dart Abwurflinie',
     'Dart-Etui;20;Dart Etui', 'Dartkabinett aus Holz;69;Dartkabinett', 'Ersatz-Flights und Schäfte;12;Dart Flights Set',
+    'Steel-Spitzen zum Wechseln;10;Dart Steel Spitzen', 'Spitzenschärfer für Steeldarts;8;Dart Spitzenschärfer', 'Kreidetafel für Spielstände;18;Dart Kreidetafel', 'Checkout-Tabelle als Poster;12;Dart Checkout Poster', 'Darts-Shirt mit Spruch;20;Darts T-Shirt',
     '*Tickets für ein Darts-Turnier;60;Darts',
   ]],
   ['Formel 1 & Motorsport', 'Autos & Motorrad', T.sport, 'Formel 1 schaut', 'formel 1 f1 rennen motorsport rennstrecke', [
@@ -855,6 +856,111 @@ const HOBBYS = [
     'Auslaufgehege;45;Freigehege Kaninchen', 'Snack-Set für Nager;12;Nager Snacks', 'Buch: Kaninchen richtig halten;15;Kaninchen Buch',
     'Weidenbrücke zum Knabbern;10;Weidenbrücke',
   ]],
+  /* ---------- Ausbau 02.12.2026, Runde 2 ---------- */
+  ['Münzen & Briefmarken', '', T.kultur, 'Münzen oder Briefmarken sammelt', 'sammeln muenzen briefmarken numismatik philatelie', [
+    'Münzalbum mit Hüllen;30;Münzalbum', 'Einsteckbuch für Briefmarken;20;Einsteckbuch Briefmarken', 'Lupe mit LED;20;Lupe LED Sammler',
+    'Briefmarkenpinzette;8;Briefmarkenpinzette', 'Münzkatalog Deutschland;25;Münzkatalog Deutschland', 'Gedenkmünzen-Set;35;Gedenkmünzen Set',
+    'Vitrine für Münzen;45;Münzvitrine', 'Briefmarken-Katalog;30;Michel Katalog', 'Münzkapseln-Set;12;Münzkapseln',
+  ]],
+  ['Sammelkarten', 'Kartenspiele', T.tech, 'Sammelkarten sammelt', 'trading cards tcg magic yugioh sammelkarten booster', [
+    'Display mit Boostern;99;Booster Display', 'Sammelordner mit 9er-Seiten;25;Sammelkarten Ordner', 'Kartenhüllen in Premiumqualität;12;Kartenhüllen Premium',
+    'Deckbox;20;Deckbox', 'Spielmatte;25;TCG Spielmatte', 'Grading-Toploader-Set;15;Toploader',
+    'Starter-Deck;15;Starter Deck', 'Vitrine für Karten;30;Kartenständer Display',
+  ]],
+  ['Nordic Walking', 'Wandern', T.sport, 'Nordic Walking macht', 'nordic walking stoecke spazieren gehen bewegung', [
+    'Nordic-Walking-Stöcke aus Carbon;69;Nordic Walking Stöcke Carbon', 'Ersatz-Gummipuffer;10;Nordic Walking Puffer', 'Walkingschuhe;99;Walkingschuhe',
+    'Leichte Regenjacke;59;Regenjacke leicht', 'Trinkgürtel;20;Trinkgürtel', 'Schrittzähler-Uhr;49;Fitnessarmband',
+    'Reflektorweste;12;Reflektorweste', 'Buch: Nordic Walking richtig;15;Nordic Walking Buch',
+  ]],
+  ['Kreuzworträtsel & Sudoku', 'Rätsel & Escape-Spiele', T.kultur, 'gerne rätselt', 'kreuzwortraetsel sudoku raetselheft denksport', [
+    'Rätselblock mit 500 Kreuzworträtseln;10;Kreuzworträtsel Block', 'Sudoku-Buch für Profis;10;Sudoku Buch schwer', 'Rätsel-Abreißkalender;12;Rätselkalender 2027',
+    'Kreuzworträtsel-Lexikon;20;Kreuzworträtsel Lexikon', 'Leselampe zum Klemmen;20;Leselampe Klemme', 'Rätselzeitschrift im Abo;40;Rätselheft Abo',
+    'Hochwertiger Druckbleistift;15;Druckbleistift', 'Großdruck-Rätselbuch;10;Rätselbuch Großdruck',
+  ]],
+  ['Kreuzfahrten', 'Reisen', T.kultur, 'gerne mit dem Schiff reist', 'kreuzfahrt schiff meer reisen hafen', [
+    'Reiseführer für die Route;20;Kreuzfahrt Reiseführer', 'Magnetische Haken für die Kabine;12;Magnethaken', 'Wasserdichte Handyhülle;12;Handyhülle wasserdicht',
+    'Kabinen-Organizer zum Aufhängen;20;Hängeorganizer', 'Reisetagebuch für die Kreuzfahrt;15;Reisetagebuch', 'Fernglas kompakt;59;Fernglas kompakt',
+    'Abendtasche;35;Abendtasche', 'Reise-Steckdosenleiste;20;Reise Steckdosenleiste',
+  ]],
+  ['Rock & Metal', 'Musik', T.kultur, 'Rock und Metal liebt', 'rock metal band konzert gitarre heavy', [
+    'Vinyl der Lieblingsband;30;Vinyl Rock', 'Band-Shirt;25;Band T-Shirt', 'Biografie einer Rocklegende;22;Rock Biografie',
+    'Gehörschutz für Konzerte;25;Gehörschutz Konzert', 'Bildband über Rockgeschichte;40;Rock Bildband', '*Tickets für ein Rockkonzert;70;Rock',
+    'Lederarmband;20;Lederarmband Herren', 'Plektren-Kette;15;Plektrum Kette',
+  ]],
+  ['Hip-Hop', 'Musik', T.kultur, 'Hip-Hop liebt', 'hip hop rap beats deutschrap musik', [
+    'Vinyl eines Rap-Klassikers;30;Hip Hop Vinyl', 'Buch über die Geschichte des Hip-Hop;25;Hip Hop Buch', 'Bluetooth-Lautsprecher;69;Bluetooth Lautsprecher',
+    'Kopfhörer mit starkem Bass;79;Kopfhörer Bass', 'Cap im Streetwear-Stil;30;Snapback Cap', '*Tickets für ein Rap-Konzert;60;Rap',
+    'Beat-Pad-Controller;99;Pad Controller', 'Graffiti-Kunstdruck;25;Graffiti Poster',
+  ]],
+  ['Schlager & Volksmusik', 'Musik', T.kultur, 'Schlager liebt', 'schlager volksmusik mitsingen party', [
+    '*Tickets für ein Schlagerkonzert;60;Schlager', 'CD-Box mit Schlager-Hits;20;Schlager CD Box', 'Karaoke-Mikrofon;30;Karaoke Mikrofon',
+    'Liederbuch mit Schlagern;15;Schlager Liederbuch', 'Autobiografie eines Schlagerstars;22;Schlager Biografie', 'CD-Player mit Radio;59;CD Player Radio',
+    'Fan-Kalender;15;Schlager Kalender',
+  ]],
+  ['Ukulele', 'Gitarre', T.kultur, 'Ukulele spielt', 'ukulele saiten musik hawaii lernen', [
+    'Konzert-Ukulele;69;Konzertukulele', 'Ukulele-Tasche gepolstert;25;Ukulele Tasche', 'Liederbuch für Ukulele;15;Ukulele Liederbuch',
+    'Clip-Stimmgerät;12;Stimmgerät Clip', 'Ersatzsaiten;10;Ukulele Saiten', 'Wandhalter;12;Ukulele Wandhalter',
+    'Ukulele-Gurt;15;Ukulele Gurt',
+  ]],
+  ['Geige & Streicher', 'Musik', T.kultur, 'Geige spielt', 'geige violine cello bratsche orchester streicher', [
+    'Kolophonium in Profiqualität;15;Kolophonium', 'Notenpult aus Holz;59;Notenpult Holz', 'Schulterstütze;25;Schulterstütze Geige',
+    'Saitensatz;35;Violinsaiten', 'Notenmappe;15;Notenmappe', 'Metronom-Stimmgerät;20;Stimmgerät Metronom',
+    '*Konzertkarten für ein Streichquartett;40;Klassik', 'Dämpfer-Set;10;Geige Dämpfer',
+  ]],
+  ['Blasinstrumente', 'Musik', T.kultur, 'ein Blasinstrument spielt', 'trompete saxophon klarinette posaune blaskapelle', [
+    'Reinigungsset fürs Instrument;20;Blasinstrument Reinigungsset', 'Instrumentenständer;25;Saxophonständer', 'Notenklammer für draußen;10;Notenklammer',
+    'Dämpfer zum leisen Üben;30;Übungsdämpfer Trompete', 'Mundstück;45;Mundstück', 'Notenbuch mit Hits;20;Notenbuch Bläser',
+    'Konzerttasche;59;Instrumententasche',
+  ]],
+  ['Cosplay', 'Anime & Manga', T.kreativ, 'Cosplay macht', 'cosplay kostuem convention verkleiden anime', [
+    'EVA-Schaum-Platten;25;EVA Foam', 'Perücke in Wunschfarbe;30;Cosplay Perücke', 'Heißluftföhn für Schaumstoff;30;Heißluftföhn',
+    'Buch: Cosplay-Rüstungen bauen;25;Cosplay Buch', 'Kontaktlinsen-Etui und Make-up-Set;20;Cosplay Make up', '*Ticket für eine Comic-Convention;45;Comic Con Tickets',
+    'Schneiderpuppe;79;Schneiderpuppe', 'Nähmaschine für Einsteiger;149;Nähmaschine',
+  ]],
+  ['Mittelalter & LARP', 'Geschichte', T.kultur, 'Mittelalter liebt', 'mittelalter larp ritter markt gewandung met', [
+    'Trinkhorn mit Halter;25;Trinkhorn', 'Gewandung aus Leinen;49;Mittelalter Hemd', 'Lederbeutel für den Gürtel;20;Gürteltasche Leder Mittelalter',
+    'Schaumstoffschwert für LARP;59;LARP Schwert', 'Buch: Leben im Mittelalter;20;Mittelalter Buch', 'Holzbecher;15;Holzbecher',
+    '*Tagesausflug zum Mittelalter-Markt;20;Mittelaltermarkt Termine', 'Umhang mit Fibel;45;Umhang Mittelalter',
+  ]],
+  ['Liebesromane', 'Lesen', T.kultur, 'Liebesromane liest', 'romance liebesroman booktok new adult romantik', [
+    'Romance-Bestseller mit Farbschnitt;20;Farbschnitt Roman', 'Buchbox mit Überraschungsbuch;35;Buchbox', 'Lese-Kerze mit Buchduft;20;Kerze Buch',
+    'Buchumschlag aus Stoff;15;Buchhülle Stoff', 'Lesejournal;15;Lesetagebuch', 'Buchclip-Leselicht;12;Leselicht Buch',
+    'Signierte Ausgabe;25;signiertes Buch', 'Kuschelige Lesedecke;35;Kuscheldecke',
+  ]],
+  ['Klassische Literatur', 'Lesen', T.kultur, 'Klassiker liest', 'klassiker literatur goethe roman bibliothek', [
+    'Schmuckausgabe eines Klassikers;30;Klassiker Schmuckausgabe', 'Werkausgabe im Schuber;59;Werkausgabe Schuber', 'Literatur-Quiz;20;Literatur Quiz',
+    'Poster mit Klassiker-Zitaten;20;Literatur Poster', 'Biografie eines großen Dichters;25;Dichter Biografie', 'Bücherstütze aus Messing;30;Buchstütze Messing',
+    'Literaturkalender;20;Literaturkalender',
+  ]],
+  ['Dekorieren & Feste', 'Wohnen & Einrichten', T.home, 'gerne dekoriert', 'deko dekorieren weihnachten ostern feste saisonal tisch', [
+    'Lichterkette mit Timer;20;Lichterkette Timer', 'Adventskranz-Set;30;Adventskranz Deko', 'Tischläufer aus Leinen;25;Tischläufer Leinen',
+    'LED-Kerzen mit Fernbedienung;25;LED Kerzen', 'Deko-Tablett;25;Dekotablett', 'Schwibbogen aus dem Erzgebirge;69;Schwibbogen',
+    'Saisonaler Türkranz;35;Türkranz', 'Buch: Deko-Ideen fürs Jahr;20;Deko Buch',
+  ]],
+  ['Hühner halten', 'Garten', T.home, 'Hühner hält', 'huehner huhn eier stall garten federvieh', [
+    'Automatische Hühnerklappe;79;Automatische Hühnerklappe', 'Eierbox für frische Eier;15;Eierhalter Holz', 'Futterspender für Hühner;30;Hühner Futterautomat',
+    'Buch: Hühner halten;20;Hühner Buch', 'Tränke mit Frostschutz;35;Hühnertränke beheizt', 'Eierschale aus Keramik;20;Eierschale Keramik',
+    'Sandbad-Mischung;15;Hühner Sandbad',
+  ]],
+  ['Eislaufen & Inliner', 'Skaten', T.sport, 'gerne Schlittschuh oder Inliner fährt', 'eislaufen schlittschuh inliner rollschuhe skaten', [
+    'Rollschuhe;79;Rollschuhe', 'Schlittschuh-Kufenschoner;12;Kufenschoner', 'Protektoren-Set;30;Protektoren Set',
+    'Schlittschuhtasche;25;Schlittschuhtasche', 'Inlineskates;99;Inline Skates', 'Leuchtrollen;30;Inliner Rollen LED',
+    '*Eintritt in die Eishalle;15;Eishalle',
+  ]],
+  ['E-Bike', 'Radfahren', T.sport, 'E-Bike fährt', 'ebike pedelec fahrrad akku touren', [
+    'Fahrradschloss mit Alarm;69;Fahrradschloss Alarm', 'Fahrradhelm mit Licht;79;Fahrradhelm LED', 'Akku-Schutzhülle;25;E-Bike Akku Schutzhülle',
+    'Handyhalterung mit Ladefunktion;35;Fahrrad Handyhalterung', 'Gepäckträgertasche;49;Gepäckträgertasche', 'GPS-Tracker fürs Rad;45;Fahrrad GPS Tracker',
+    'Abdeckplane fürs Fahrrad;20;Fahrradgarage Plane', 'Radtourenbuch der Region;18;Radtouren Buch',
+  ]],
+  ['Großeltern & Enkel', '', T.home, 'gern Zeit mit den Enkeln verbringt', 'oma opa enkel familie grosseltern', [
+    'Erinnerungsbuch „Oma, erzähl mal“;20;Oma erzähl mal', 'Digitaler Bilderrahmen;89;Digitaler Bilderrahmen', 'Fotokalender mit Enkelbildern;25;Fotokalender',
+    'Spiel für Groß und Klein;25;Familienspiel', 'Vorlesebuch-Klassiker;20;Vorlesebuch', 'Kissen mit Namen der Enkel;25;Kissen personalisiert',
+    'Fotobuch mit Familienbildern;35;Fotobuch', 'Backset für Oma und Enkel;25;Backset Kinder',
+  ]],
+  ['Poker & Casinospiele', 'Kartenspiele', T.tech, 'gerne pokert', 'poker casino karten chips roulette', [
+    'Pokerkoffer mit 500 Chips;45;Pokerkoffer', 'Pokertisch-Auflage;45;Pokertisch Auflage', 'Plastik-Spielkarten in Profiqualität;15;Plastik Spielkarten',
+    'Buch: Poker-Strategie;20;Poker Buch', 'Dealer-Button und Kartenschutz;12;Dealer Button', 'Roulette-Set;25;Roulette Set',
+  ]],
 ];
 
 /* Einspielen */
@@ -880,24 +986,21 @@ const PREMIUM = {
   Lesen: ['E-Reader mit warmem Licht;139;E Reader', 'Lesesessel;249;Lesesessel'],
   Musik: ['Plattenspieler mit Bluetooth;199;Plattenspieler Bluetooth', 'Premium-Kopfhörer;249;Over Ear Kopfhörer'],
   Technik: ['Smartwatch;249;Smartwatch', 'Tablet für Zuhause;199;Tablet'],
-  Fotografie: ['Festbrennweite mit Offenblende;199;Festbrennweite 50mm', 'Kamerarucksack;119;Kamerarucksack'],
+  Fotografie: ['Festbrennweite mit Offenblende;199;Festbrennweite 50mm', 'Reisestativ aus Carbon;129;Reisestativ Carbon'],
   Reisen: ['Hartschalenkoffer;149;Hartschalenkoffer', 'Noise-Cancelling-Kopfhörer für Flüge;199;Noise Cancelling Kopfhörer'],
   Wandern: ['Wanderschuhe;149;Wanderschuhe', 'GPS-Outdooruhr;299;GPS Outdoor Uhr'],
   Laufen: ['GPS-Laufuhr;199;GPS Laufuhr', 'Laufschuhe;139;Laufschuhe'],
   Radfahren: ['Fahrradcomputer mit Navigation;149;Fahrradcomputer GPS', 'Gravelbike-Taschen-Set;129;Bikepacking Taschen'],
-  Fitness: ['Fitnessuhr mit Pulsmessung;149;Fitnessuhr', 'Verstellbare Kurzhanteln;199;Verstellbare Hanteln'],
+  Fitness: ['Fitnessuhr mit Pulsmessung;149;Fitnessuhr', 'Rudergerät für zu Hause;249;Rudergerät'],
   Garten: ['Hochbeet aus Lärchenholz;149;Hochbeet Holz', 'Akku-Heckenschere;129;Akku Heckenschere'],
   Grillen: ['Kugelgrill;199;Kugelgrill', 'Gusseisen-Grillplatte;99;Grillplatte Gusseisen'],
   Wellness: ['Massagekissen mit Wärme;69;Shiatsu Massagekissen', 'Massage-Sitzauflage;149;Massageauflage'],
-  Mode: ['Kaschmirpullover;149;Kaschmir Pullover', 'Armbanduhr;179;Armbanduhr'],
-  Uhren: ['Automatikuhr;249;Automatikuhr'],
+  Mode: ['Kaschmirpullover;149;Kaschmir Pullover', 'Wollmantel;199;Wollmantel'],
   Schmuck: ['Goldkette;199;Goldkette', 'Diamant-Ohrstecker;249;Diamant Ohrstecker'],
   Gaming: ['Gaming-Stuhl;199;Gaming Stuhl'],
   'DIY & Handwerk': ['Akku-Werkzeugset im Koffer;199;Akku Werkzeug Set', 'Werkbank zum Klappen;129;Klappwerkbank'],
   Camping: ['Ultraleichtes Zelt;199;Ultraleicht Zelt', 'Daunenschlafsack;179;Daunenschlafsack'],
-  Golf: ['Laser-Entfernungsmesser;199;Golf Entfernungsmesser'],
   Wintersport: ['Skihelm mit Visier;149;Skihelm Visier', 'Skibrille mit Wechselscheibe;119;Skibrille'],
-  Smarthome: ['Saugroboter;249;Saugroboter'],
   'Beauty & Kosmetik': ['Pflege-Set einer Luxusmarke;99;Luxus Pflegeset', 'Haartrockner der Premiumklasse;299;Haartrockner Premium'],
   Hautpflege: ['LED-Gesichtsmaske;149;LED Maske Gesicht'],
   Wein: ['Weinkühlschrank;199;Weinkühlschrank'],
@@ -906,6 +1009,57 @@ const PREMIUM = {
 };
 Object.keys(PREMIUM).forEach((h) => {
   pool[h] = (pool[h] || []).concat(PREMIUM[h].map((s) => { const [t, p, q] = s.split(';'); return Object.assign({ title: t, price: Number(p) }, q ? { q } : {}); }));
+});
+/* Ausbau 02.12.2026 (Runde 2): mehr passende Ideen für häufig gewählte Hobbys – konkret, zum Hobby gehörend, keine Allrounder */
+const MORE = {
+  Sport: ['Massagepistole;79;Massagepistole', 'Sportuhr mit GPS;149;GPS Sportuhr', 'Kühlende Sporthandtücher;15;Kühltuch Sport', 'Kompressions-Wadenbandagen;25;Kompression Wadenbandage'],
+  Kochen: ['Kupfer-Kochtopf;89;Kupfertopf', 'Messerschärfer mit Schleifsteinen;39;Schleifstein Messer', 'Kräuter-Schneidebrett aus Olivenholz;35;Schneidebrett Olivenholz', 'Fleischthermometer mit Kerntemperatur;25;Fleischthermometer digital', 'Kochbuch eines Spitzenkochs;35;Kochbuch Spitzenkoch'],
+  Lesen: ['Buchhandlungs-Gutschein;25;Buch Gutschein', 'Bücherregal-Leiter-Lampe;35;Bücherregal Lampe', 'Lesezeichen-Set aus Messing;15;Lesezeichen Messing', 'Buch-Tagebuch zum Ausfüllen;15;Lesetagebuch'],
+  Technik: ['Kabellose Ohrhörer mit Noise Cancelling;99;Noise Cancelling Ohrhörer', 'Elektrischer Präzisions-Schraubendreher;35;Elektrischer Präzisionsschraubendreher', 'Mechanische Tastatur;89;Mechanische Tastatur', 'USB-C-Ladegerät mit 3 Anschlüssen;39;USB C Ladegerät 65W'],
+  Reisen: ['Reise-Rucksack fürs Handgepäck;59;Handgepäck Rucksack', 'Tracker für den Koffer;30;Gepäck Tracker', 'Reise-Schmuckrolle;20;Schmuckrolle Reise', 'Reiseführer für das nächste Ziel;20;Reiseführer'],
+  Musik: ['Bluetooth-Lautsprecher mit gutem Klang;99;Bluetooth Lautsprecher', 'Gerahmtes Songtext-Poster;35;Songtext Poster', 'Biografie eines Lieblingsmusikers;22;Musiker Biografie', 'Kalimba;25;Kalimba'],
+  Gaming: ['Gaming-Monitor;199;Gaming Monitor', 'Controller mit Paddles;69;Pro Controller', 'Buch: Die Kunst eines Lieblingsspiels;35;Artbook Videospiel', 'Gaming-Kalender;15;Gaming Kalender'],
+  Mode: ['Lederhandschuhe;45;Lederhandschuhe', 'Krawatte aus Seide;39;Seidenkrawatte', 'Reisekleidersack;35;Kleidersack', 'Schuhpflege-Set im Holzkasten;35;Schuhputzset'],
+  Wellness: ['Fußbad mit Massage;49;Fußbad Massage', 'Duftöl-Set für den Diffuser;20;Ätherische Öle Set', 'Waffelpiqué-Bademantel;45;Bademantel Waffelpique', 'Wellness-Adventskalender;35;Wellness Adventskalender'],
+  Garten: ['Gartenwerkzeug-Set aus Edelstahl;39;Gartenwerkzeug Set', 'Rosenschere mit Amboss;30;Rosenschere', 'Gartenbuch für jede Jahreszeit;25;Gartenbuch', 'Pflanzkalender als Poster;15;Pflanzkalender', 'Feuerschale für den Garten;79;Feuerschale'],
+  Fotografie: ['Kamera-Reinigungsset;20;Kamera Reinigungsset', 'Fotodrucker für Fotos in Laborqualität;129;Fotodrucker', 'Speicherkarten-Etui;12;Speicherkarten Etui', 'Bildband eines großen Fotografen;45;Fotografie Bildband'],
+  Backen: ['Backbuch eines Konditors;30;Backbuch', 'Spritzbeutel mit Tüllen;15;Spritzbeutel Set', 'Kuchenplatte mit Glashaube;35;Tortenplatte Glashaube', 'Backform für Gugelhupf;25;Gugelhupfform'],
+  Kaffee: ['Handfilter mit Kanne;35;Pour Over Set', 'Kaffeewaage mit Timer;25;Kaffeewaage', 'Kaffee-Abo von einer Rösterei;35;Kaffee Abo', 'Buch: Kaffee-Wissen;25;Kaffee Buch'],
+  Grillen: ['Grillbuch eines Grillweltmeisters;30;Grillbuch', 'Grillbesteck im Koffer;39;Grillbesteck Koffer', 'Steakmesser-Set;45;Steakmesser Set', 'Dutch Oven;59;Dutch Oven'],
+  Wein: ['Weinatlas;40;Weinatlas', 'Weingläser für Rotwein;39;Rotweingläser', 'Weinkonservierer mit Argon;45;Weinkonservierer', 'Weinführer;25;Weinführer'],
+  Tee: ['Teewaage und Teelöffel-Set;20;Teelöffel Messlöffel', 'Teebuch;20;Tee Buch', 'Tee-Adventskalender;30;Tee Adventskalender', 'Teedose aus Japan;25;Teedose'],
+  Wandern: ['Wanderführer der Lieblingsregion;18;Wanderführer', 'Regenhose zum Überziehen;45;Regenhose Wandern', 'Faltbecher;12;Faltbecher Outdoor', 'Gamaschen;25;Gamaschen'],
+  Laufen: ['Stirnlampe zum Laufen;35;Stirnlampe Laufen', 'Laufjacke mit Reflektoren;69;Laufjacke', 'Laufmütze und Handschuhe für den Winter;25;Laufhandschuhe Winter', 'Buch eines Ultraläufers;20;Laufen Buch'],
+  Fitness: ['Kettlebell;40;Kettlebell', 'Massagepistole;79;Massagepistole', 'Klimmzug-Bänder;25;Klimmzug Bänder', 'Trainingstagebuch;12;Trainingstagebuch'],
+  Yoga: ['Yogakissen aus Buchweizen;30;Yogakissen', 'Yoga-Gurt;10;Yoga Gurt', 'Yogahandtuch rutschfest;25;Yoga Handtuch', 'Buch: Yoga-Anatomie;25;Yoga Anatomie', 'Klangschale;35;Klangschale'],
+  Radfahren: ['Fahrradschloss mit App;69;Fahrradschloss Smart', 'Fahrradlicht-Set mit Akku;35;Fahrradlicht Set', 'Fahrradhelm mit Licht;79;Fahrradhelm LED', 'Regencape fürs Rad;30;Regencape Fahrrad'],
+  Fußball: ['Fußballbuch des Lieblingsvereins;25;Vereinschronik', 'Fußball-Bildband der WM-Geschichte;35;WM Bildband', 'Torwarthandschuhe;35;Torwarthandschuhe', 'Fußball in Spielgröße;30;Fußball Größe 5'],
+  'DIY & Handwerk': ['Akku-Multitool;79;Akku Multifunktionswerkzeug', 'Werkzeugkoffer bestückt;59;Werkzeugkoffer bestückt', 'Schleifmaus;45;Schleifmaus', 'Holzleim und Zwingen-Set;30;Schraubzwingen Set'],
+  Brettspiele: ['Kennerspiel des Jahres;35;Kennerspiel des Jahres', 'Kooperatives Brettspiel;35;Kooperatives Brettspiel', 'Brettspiel für zwei Personen;25;Brettspiel 2 Personen', 'Spieleabend-Würfelturm;20;Würfelturm'],
+  Haustiere: ['Tier-Erste-Hilfe-Set;25;Erste Hilfe Hund Katze', 'Fellpflege-Set;25;Fellpflege Set', 'Fotobuch mit Tierfotos;30;Fotobuch'],
+  'Filme & Serien': ['Beamer für den Filmabend;199;Beamer Full HD', 'Kinosessel-Kissen;30;Kissen Kino', 'Filmposter des Lieblingsfilms;20;Filmposter', 'Buch: 1001 Filme;30;1001 Filme Buch'],
+  'Beauty & Kosmetik': ['Beauty-Adventskalender;59;Beauty Adventskalender', 'Parfum-Probierset;35;Parfum Probenset', 'Gesichtsreinigungsbürste;39;Gesichtsreinigungsbürste'],
+  Schreiben: ['Federhalter für Kalligrafie;25;Kalligrafie Füller', 'Buch: Schreiben lernen;20;Schreiben lernen Buch', 'Notizbuch mit Fadenheftung;22;Notizbuch Fadenheftung'],
+  Zimmerpflanzen: ['Pflanzenständer aus Holz;35;Pflanzenständer', 'Feuchtigkeitsmesser für Pflanzen;12;Feuchtigkeitsmesser Pflanzen', 'Terrarium im Glas;35;Flaschengarten'],
+  'Lego & Modellbau': ['LEGO-Set für Erwachsene;99;LEGO Icons', 'LEGO-Botanik-Blumenstrauß;49;LEGO Blumenstrauß', 'Wandhalterung für LEGO-Modelle;25;LEGO Wandhalterung'],
+  Camping: ['Campingstuhl mit Armlehnen;45;Campingstuhl', 'Kühlbox;49;Kühlbox', 'Campinglaterne mit Akku;30;Campinglampe Akku'],
+  Angeln: ['Angelrute für Einsteiger;59;Angelrute Set', 'Angelrucksack mit Kühlfach;45;Angelrucksack', 'Kunstköder-Set für Raubfische;30;Kunstköder Set', 'Angelbuch;22;Angeln Buch'],
+  'Autos & Motorrad': ['Auto-Staubsauger mit Akku;45;Auto Staubsauger', 'Starthilfe-Powerbank;69;Starthilfe Powerbank', 'Bildband über Sportwagen;40;Sportwagen Bildband'],
+  Astronomie: ['Mondkarte als Poster;20;Mondkarte Poster', 'Rotlicht-Taschenlampe;15;Rotlicht Taschenlampe', 'Smartphone-Adapter fürs Teleskop;25;Teleskop Smartphone Adapter'],
+  Smarthome: ['Smarte Steckdosenleiste;39;Smarte Steckdosenleiste'],
+  Programmieren: ['Monitor-Lampe;45;Monitor Lampe', 'Laptopständer aus Aluminium;35;Laptopständer', 'Noise-Cancelling-Kopfhörer;149;Noise Cancelling Kopfhörer'],
+  Wintersport: ['Skihandschuhe beheizbar;99;Beheizbare Handschuhe', 'Skitasche;45;Skitasche', 'Halswärmer aus Merino;20;Buff Merino'],
+  Klettern: ['Kletterseil-Tasche;35;Seilsack', 'Kletterbuch;25;Klettern Buch', 'Kletterhose;59;Kletterhose'],
+  Tanzen: ['Tanzschuhbeutel;15;Tanzschuhbeutel', 'Tanzschuhbürste;10;Tanzschuhbürste', 'Tanzhose;35;Tanzhose'],
+  'Nähen & Stricken': ['Nähmaschine für Einsteiger;149;Nähmaschine', 'Strickset mit Anleitung;35;Strickset', 'Schneiderpuppe;79;Schneiderpuppe', 'Rundstricknadel-Set;45;Rundstricknadeln Set'],
+  'Malen & Zeichnen': ['Grafiktablett;69;Grafiktablett', 'Buntstifte in Künstlerqualität;45;Künstler Buntstifte', 'Zeichenkurs-Buch;20;Zeichnen lernen Buch'],
+  Kunst: ['Kunstbuch eines Lieblingskünstlers;35;Kunstbuch', 'Kunst-Kalender;20;Kunstkalender'],
+  Golf: ['Golftasche mit Ständer;149;Golfbag Standbag', 'Golfball-Sammler;20;Golfball Sammler', 'Golf-Trainingsnetz;59;Golf Übungsnetz'],
+  Reiten: ['Reithelm;69;Reithelm', 'Reitjacke für den Winter;79;Reitjacke', 'Pferdedecke;69;Pferdedecke'],
+};
+Object.keys(MORE).forEach((h) => {
+  const have = new Set((pool[h] || []).map((i) => i.title.toLowerCase()));
+  pool[h] = (pool[h] || []).concat(MORE[h].map((s) => { const [t, p, q] = s.split(';'); return Object.assign({ title: t, price: Number(p) }, q ? { q } : {}); }).filter((i) => !have.has(i.title.toLowerCase())));
 });
 /* Alkohol-Hobbys nicht für Minderjährige */
 ['Rum', 'Sekt & Champagner'].forEach((c) => { if (!DB.ADULT_CATS.includes(c)) DB.ADULT_CATS.push(c); });
@@ -929,6 +1083,10 @@ Object.assign(DB.INTEREST_AFFINITY, {
   'Taschen & Accessoires': { f: 1.3 }, 'Spiritualität & Tarot': { f: 1.3 }, 'Börse & Finanzen': { m: 1.2 }, Ruhestand: { old: 1.6, young: 0.1 },
   Studium: { young: 1.5, old: 0.1 }, 'Erste eigene Wohnung': { young: 1.5, old: 0.2 }, Homeoffice: { old: 0.7 },
   Pferde: { kid: 1.4, f: 1.2 }, Kleintiere: { kid: 1.4 },
+  'Münzen & Briefmarken': { old: 1.3, m: 1.2, young: 0.6 }, Sammelkarten: { young: 1.3, kid: 1.2, old: 0.3 }, 'Nordic Walking': { old: 1.5, young: 0.3 },
+  'Kreuzworträtsel & Sudoku': { old: 1.5, young: 0.4 }, Kreuzfahrten: { old: 1.3, young: 0.5 }, 'Schlager & Volksmusik': { old: 1.3, young: 0.5 },
+  'Hip-Hop': { young: 1.4, old: 0.2 }, Cosplay: { young: 1.4, old: 0.1 }, 'Liebesromane': { f: 1.4, m: 0.3 }, 'Großeltern & Enkel': { old: 1.8, young: 0.05 },
+  'Hühner halten': { old: 1.1 }, 'Dekorieren & Feste': { f: 1.3 }, 'Poker & Casinospiele': { m: 1.2 }, 'Rock & Metal': { m: 1.1 }, 'Mittelalter & LARP': { young: 1.1 },
 });
 
 DB.INTEREST_PARENT = PARENT;

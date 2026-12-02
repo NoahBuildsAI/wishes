@@ -99,6 +99,63 @@ const HUBS = [
     ],
   },
   {
+    slug: 'geschenke-fuer-darts-fans', finder: 'hobby=Darts', title: 'Geschenke für Darts-Fans: 10 Ideen vom Einsteiger bis zum Profi',
+    nav: 'Geschenke für Darts-Fans',
+    desc: 'Geschenkideen für Darts-Spieler: Steeldarts, Dartscheibe, Beleuchtung, Surround und Tickets – mit Preisen und Tipps.',
+    intro: ['Spätestens zur Darts-WM zwischen Weihnachten und Neujahr fiebern viele mit. Wer selbst wirft, freut sich über gutes Zubehör. Die Ideen reichen vom kleinen Mitbringsel bis zum Geschenk für die eigene Dartecke.',
+      'Tipp: Frag vorher, ob Steel- oder Softdarts gespielt wird. Steeldarts gehören auf eine Sisal-Scheibe, Softdarts auf eine elektronische.'],
+    items: [
+      X('Steeldarts aus Tungsten', 45, 'Schlanker und schwerer als Messing-Darts – der Klassiker unter den Upgrades.', { q: 'Steeldarts Tungsten', h: 'Darts' }),
+      X('Sisal-Dartscheibe', 45, 'Die Turnierscheibe für Steeldarts, hält jahrelang.', { q: 'Dartscheibe Sisal', h: 'Darts' }),
+      X('Beleuchtung für die Dartscheibe', 45, 'Ringlicht ohne Schatten – macht die Dartecke sofort professionell.', { q: 'Dart Beleuchtung', h: 'Darts' }),
+      X('Dart-Surround-Ring', 25, 'Schützt die Wand vor Fehlwürfen.', { q: 'Dart Surround', h: 'Darts' }),
+      X('Dartkabinett aus Holz', 69, 'Schrank mit Tafel: Scheibe zu, Zimmer aufgeräumt.', { q: 'Dartkabinett', h: 'Darts' }),
+      X('Elektronische Dartscheibe', 79, 'Zählt automatisch – ideal für Partys und Einsteiger.', { q: 'Elektronische Dartscheibe', h: 'Darts' }),
+      X('Dart-Etui', 20, 'Für Darts, Flights und Schäfte unterwegs.', { q: 'Dart Etui', h: 'Darts' }),
+      X('Ersatz-Flights und Schäfte', 12, 'Verschleißteile, die man immer braucht – gutes Wichtelgeschenk.', { q: 'Dart Flights Set', h: 'Darts' }),
+      X('Dart-Abwurflinie', 12, 'Zeigt den richtigen Abstand von 2,37 Metern.', { q: 'Dart Abwurflinie', h: 'Darts' }),
+      X('Tickets für ein Darts-Turnier', 60, 'Einmal live dabei sein, wenn die Profis werfen.', { ...EXP, h: 'Darts' }),
+    ],
+  },
+  {
+    slug: 'pokemon-geschenke', finder: 'hobby=Pok%C3%A9mon&age=9', title: 'Pokémon-Geschenke: 10 Ideen für kleine und große Fans',
+    nav: 'Pokémon-Geschenke',
+    desc: 'Pokémon-Geschenkideen für Kinder und Sammler: Sammelkarten, Top-Trainer-Box, Plüsch, Lexikon und mehr – mit Preisen.',
+    intro: ['Pokémon begeistert Kinder ab etwa sechs Jahren genauso wie erwachsene Sammler. Die Ideen reichen vom Booster fürs Taschengeld bis zur großen Sammelbox.',
+      'Tipp: Sammelkarten gibt es auf Deutsch und Englisch. Frag nach, welche Sprache gesammelt wird, damit die Karten zusammenpassen.'],
+    items: [
+      X('Pokémon-Top-Trainer-Box', 55, 'Booster, Hüllen und Zubehör in einer Box – der Wunschzettel-Klassiker.', { q: 'Pokemon Top Trainer Box', h: 'Pokémon' }),
+      X('Pokémon-Sammelkarten-Booster', 6, 'Kleines Geschenk mit großem Auspack-Effekt.', { q: 'Pokemon Booster deutsch', h: 'Pokémon' }),
+      X('Sammelalbum für Karten', 20, 'Damit die besten Karten geschützt und sortiert sind.', { q: 'Pokemon Sammelalbum', h: 'Pokémon' }),
+      X('Pikachu-Plüschfigur', 20, 'Zum Kuscheln für jüngere Fans.', { q: 'Pikachu Plüsch', h: 'Pokémon' }),
+      X('Pokémon-Lexikon', 15, 'Alle Pokémon mit Werten und Entwicklungen – wird stundenlang gelesen.', { q: 'Pokemon Lexikon', h: 'Pokémon' }),
+      X('Pokémon-Spiel für die Switch', 50, 'Für Fans mit Konsole das größte Highlight.', { q: 'Pokemon Switch Spiel', h: 'Pokémon' }),
+      X('Pokémon-Figuren-Set', 25, 'Zum Spielen und Sammeln im Kinderzimmer.', { q: 'Pokemon Figuren Set', h: 'Pokémon' }),
+      X('Pokémon-Adventskalender', 30, '24 Türchen mit Figuren – auch nach Weihnachten ein Hit.', { q: 'Pokemon Adventskalender', h: 'Pokémon' }),
+      X('Kartenhüllen zum Schutz', 8, 'Schützt seltene Karten vor Knicken.', { q: 'Pokemon Kartenhüllen', h: 'Pokémon' }),
+      X('Pokémon-Kochbuch für Kinder', 15, 'Gemeinsam Pokémon-Snacks backen und kochen.', { q: 'Pokemon Kochbuch', h: 'Pokémon' }),
+    ],
+  },
+  {
+    slug: 'erlebnisgeschenke-ab-100-euro', finder: 'erlebnis=1&budget=200', title: 'Erlebnisgeschenke ab 100 €: 10 Ideen für besondere Anlässe',
+    nav: 'Erlebnisgeschenke ab 100 €',
+    desc: 'Besondere Erlebnisgeschenke ab 100 Euro: Hubschrauber-Rundflug, Messer schmieden, Ringe schmieden, Ballonfahrt und mehr.',
+    intro: ['Für runde Geburtstage, Hochzeitstage oder als Geschenk von mehreren darf es etwas Größeres sein. Diese Erlebnisse bleiben in Erinnerung, lange nachdem andere Geschenke vergessen sind.',
+      'Die Preise sind Richtwerte und hängen von Ort und Anbieter ab. Fast alle Erlebnisse gibt es als Gutschein zum Ausdrucken.'],
+    items: [
+      X('Hubschrauber-Rundflug', 199, 'Die Heimat von oben – für alle, die schon alles haben.', { ...EXP, q: 'hubschrauber rundflug', h: 'Reisen' }),
+      X('Messer schmieden', 199, 'Ein Tag in der Schmiede, am Ende geht das eigene Messer mit nach Hause.', { ...EXP, q: 'schmieden', h: 'Kochen' }),
+      X('Ring-Schmiedekurs für zwei', 149, 'Die eigenen Ringe schmieden – romantischer geht es kaum.', { ...EXP, q: 'ringe schmieden', h: 'Schmuck' }),
+      X('Ballonfahrt', 199, 'Stille, Weite und ein Sektempfang nach der Landung.', { ...EXP, q: 'ballonfahrt', h: 'Reisen' }),
+      X('Rennwagen selbst fahren', 149, 'Ein paar Runden auf der Rennstrecke, mit Adrenalin-Garantie.', { ...EXP, q: 'rennwagen fahren', h: 'Autos & Motorrad' }),
+      X('Fallschirm-Tandemsprung', 229, 'Für Mutige: freier Fall aus 4.000 Metern.', { ...EXP, q: 'fallschirmsprung', h: 'Reisen' }),
+      X('Kurzurlaub für zwei', 149, 'Ein Wochenende raus aus dem Alltag.', { ...EXP, q: 'kurzurlaub für zwei', h: 'Reisen' }),
+      X('Kochkurs für Paare', 129, 'Gemeinsam kochen, genießen und Neues lernen.', { ...EXP, q: 'kochkurs für zwei', h: 'Kochen' }),
+      X('Wellness-Wochenende', 199, 'Zwei Tage Sauna, Massage und Ruhe.', { ...EXP, q: 'wellness wochenende', h: 'Wellness' }),
+      X('Fotoshooting für Paare', 99, 'Schöne Bilder zu zweit – ideal zum Jahrestag.', { ...EXP, q: 'fotoshooting paar', h: 'Fotografie' }),
+    ],
+  },
+  {
     slug: 'geschenk-fuer-papa-der-alles-hat', finder: 'rel=eltern&gender=m&budget=50', title: 'Geschenk für Papa, der alles hat: 10 Ideen',
     nav: 'Geschenk für Papa, der alles hat',
     desc: 'Papa hat schon alles? 10 Geschenkideen, die trotzdem überraschen – von Erlebnissen bis zu persönlichen Erinnerungen.',
@@ -237,7 +294,7 @@ function hubPage(h) {
   const seo = SEO[h.slug] || { more: [], faq: [] };
   const items = h.items.map((it, i) => {
     const l = E.linkFor(it);
-    const hob = hobbyFor(it.title); const th = themeOf(hob);
+    const hob = it.h || hobbyFor(it.title); const th = themeOf(hob);
     const add = '../#/merken?' + new URLSearchParams({ t: it.title, p: String(it.price), u: l.url, h: hob }).toString();
     const shop = l.local
       ? `<a class="rg-shop" href="${esc(l.url)}" target="_blank" rel="noopener nofollow">${esc(E.localLabel(l.shop))} ${OUT}<span class="sr-only"> (öffnet neues Fenster)</span></a>`
@@ -258,7 +315,7 @@ ${h.intro.map((p) => `<p class="lead">${esc(p)}</p>`).join('\n')}
 ${items}
 </ul>
 <p class="hint center">Mit „+“ merkst du dir eine Idee in Wishes, für dich oder jemand anderen.</p>
-<section class="section card soft rg-cta"><h2>Nichts Passendes dabei?</h2><p>Wähl Interessen und Budget, Wishes schlägt dir passende Ideen aus über 300 Geschenken vor.</p><a class="btn rg-go" href="../#/finden${h.finder ? '?' + h.finder : ''}">Passende Ideen finden</a></section>
+<section class="section card soft rg-cta"><h2>Nichts Passendes dabei?</h2><p>Wähl Interessen und Budget, Wishes schlägt dir passende Ideen aus über 2.000 Geschenken vor.</p><a class="btn rg-go" href="../#/finden${h.finder ? '?' + h.finder : ''}">Passende Ideen finden</a></section>
 <article class="rg-text">
 ${seo.more.map(([t, ps]) => `<h2>${esc(t)}</h2>\n${ps.map((p) => `<p>${esc(p)}</p>`).join('\n')}`).join('\n')}
 ${seo.faq.length ? `<h2>Häufige Fragen</h2>\n<dl class="rg-faq">${seo.faq.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>` : ''}

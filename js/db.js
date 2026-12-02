@@ -127,7 +127,7 @@ const GIFT_POOL = {
   Kochen: [
     { title: 'Gewürzset aus aller Welt', price: 28 }, { title: 'Kochbuch: Mediterrane Küche', price: 22 },
     { title: 'Scharfes Messer-Set', price: 65 }, { title: 'Kochkurs-Gutschein', price: 89 },
-    { title: 'Schürze mit Spruch', price: 19 }, { title: 'Multikocher', price: 120 },
+    { title: 'Kochschürze aus Leinen', price: 29, q: 'Kochschürze Leinen' }, { title: 'Multikocher', price: 120 },
     { title: 'Gusseiserne Pfanne', price: 49 }, { title: 'Pastamaschine', price: 45 },
     { title: 'Mörser aus Granit', price: 24 }, { title: 'Sous-vide-Stick', price: 79 },
     { title: 'Olivenöl-Probierset', price: 32 }, { title: 'Japanisches Santoku-Messer', price: 59 },
@@ -167,7 +167,7 @@ const GIFT_POOL = {
   Reisen: [
     { title: 'Reise-Fotobuch gestalten', price: 35 }, { title: 'Personalisierter Reiseführer', price: 18 },
     { title: 'Gepäck-Organizer-Set', price: 27 }, { title: 'Ergonomisches Reisekissen', price: 22 },
-    { title: 'Sprachkurs-Komplettpaket', price: 40 }, { title: 'Weltkarte zum Freirubbeln', price: 25 },
+    { title: 'Kulturbeutel zum Aufhängen', price: 25, q: 'Kulturbeutel zum Aufhängen' }, { title: 'Weltkarte zum Freirubbeln', price: 25 },
     { title: 'Reisetagebuch mit Landkarten', price: 19 }, { title: 'Packing-Cubes-Set', price: 24 },
     { title: 'Universal-Reiseadapter', price: 21 }, { title: 'Digitale Kofferwaage', price: 13 },
     { title: 'Reise-Powerbank, ultraleicht', price: 28 }, { title: 'Reisehängematte', price: 32 },
@@ -191,7 +191,7 @@ const GIFT_POOL = {
   Technik: [
     { title: 'Kabelloses Ladepad', price: 25 }, { title: 'Bluetooth-Lautsprecher', price: 45 },
     { title: 'Smart-Home-Stecker', price: 20 }, { title: 'Powerbank', price: 30 },
-    { title: 'Webcam-Abdeckung Set', price: 10 }, { title: 'E-Book-Reader', price: 110 },
+    { title: 'Tragbare SSD mit 1 TB', price: 89, q: 'Externe SSD 1TB' }, { title: 'E-Book-Reader', price: 110 },
     { title: 'Smarte Glühbirnen, 3er-Set', price: 35 }, { title: 'Kabel-Organizer-Set', price: 14 },
     { title: 'Mini-Beamer', price: 129 }, { title: 'Streaming-Stick 4K', price: 39 },
     { title: 'Bluetooth-Tracker für Schlüssel', price: 25 }, { title: 'Smarte Wetterstation', price: 55 },
@@ -231,7 +231,7 @@ const GIFT_POOL = {
     { title: 'Digitale Küchenwaage', price: 22 }, { title: 'Macarons-Backkurs', price: 69 },
     { title: 'Gärkörbchen für Brot', price: 19 }, { title: 'Silikon-Backmatte', price: 13 },
     { title: 'Tortenheber personalisiert', price: 21 }, { title: 'Echte Bourbon-Vanille', price: 16 },
-    { title: 'Standmixer-Aufsatz-Set', price: 39 },
+    { title: 'Verstellbarer Backrahmen', price: 15, q: 'Backrahmen verstellbar' },
   ],
   Kaffee: [
     { title: 'French Press aus Glas', price: 32 }, { title: 'Handmühle mit Keramikmahlwerk', price: 45 },
@@ -324,7 +324,7 @@ const GIFT_POOL = {
   ],
   Golf: [
     { title: 'Personalisierte Golfbälle', price: 29 }, { title: 'Premium-Golfhandschuh', price: 22 },
-    { title: 'Laser-Entfernungsmesser', price: 99 }, { title: 'Putting-Matte fürs Büro', price: 39 },
+    { title: 'Laser-Entfernungsmesser', price: 149, q: 'Golf Laser Entfernungsmesser' }, { title: 'Putting-Matte fürs Büro', price: 39 },
     { title: 'Schlägerhauben-Set', price: 25 }, { title: 'Greenfee-Gutschein', price: 55 },
     { title: 'Golf-Regenschirm XXL', price: 32 }, { title: 'Bambus-Tees im Set', price: 12 },
   ],
@@ -338,7 +338,7 @@ const GIFT_POOL = {
     { title: 'Wasserdichter Packsack', price: 22 }, { title: 'SUP-Tageskurs', price: 59 },
     { title: 'Neopren-Handschuhe', price: 25 }, { title: 'Wasserdichte Handyhülle', price: 15 },
     { title: 'Schnorchel-Set', price: 35 }, { title: 'Mikrofaser-Handtuch XL', price: 19 },
-    { title: 'Segeltörn-Schnuppertag', price: 95 }, { title: 'Trockenshampoo & Salzspray-Set', price: 16 },
+    { title: 'Segeltörn-Schnuppertag', price: 95 }, { title: 'Wasserdichte Action-Cam', price: 79, q: 'Action Cam wasserdicht' },
   ],
   Angeln: [
     { title: 'Angel-Multitool', price: 22 }, { title: 'Sortierte Köderbox', price: 29 },
@@ -368,7 +368,7 @@ const GIFT_POOL = {
   'DIY & Handwerk': [
     { title: 'Kompakter Akkuschrauber', price: 59 }, { title: 'Werkzeug-Set, 48-teilig', price: 38 },
     { title: 'Heißklebepistole', price: 19 }, { title: 'Personalisierter Zollstock', price: 14 },
-    { title: 'Makramee-Starterset', price: 22 }, { title: 'Workshop: Möbel selber bauen', price: 95 },
+    { title: 'Kreuzlinienlaser', price: 45, q: 'Kreuzlinienlaser' }, { title: 'Workshop: Möbel selber bauen', price: 95 },
     { title: 'Multitool fürs Werkeln', price: 35 }, { title: 'Magnetarmband für Schrauben', price: 12 },
     { title: 'Lötkolben-Set', price: 29 },
   ],
@@ -398,8 +398,8 @@ const GIFT_POOL = {
   ],
   Brettspiele: [
     { title: 'Strategiespiel-Neuheit', price: 45 }, { title: 'Escape-Room-Gutschein', price: 32 },
-    { title: 'Würfelset in Metallbox', price: 19 }, { title: 'Spieleabend-Snackbox', price: 24 },
-    { title: 'Kartenspiel-Sammlung', price: 15 }, { title: 'Puzzle 1000 Teile, Kunstmotiv', price: 17 },
+    { title: 'Würfelset in Metallbox', price: 19 }, { title: 'Organizer-Einsatz für die Spielebox', price: 25, q: 'Brettspiel Insert Organizer' },
+    { title: 'Kartenspiel-Sammlung', price: 15 }, { title: 'Spiel des Jahres', price: 30, q: 'Spiel des Jahres' },
     { title: 'Spielmatte für Kartenspiele', price: 28 }, { title: 'Brettspiel-Klassiker in Holz-Edition', price: 39 },
   ],
   'Lego & Modellbau': [
@@ -440,7 +440,7 @@ const GIFT_POOL = {
   ],
   'Theater & Kultur': [
     { title: 'Theatergutschein für zwei', price: 59 }, { title: 'Opernglas', price: 35 },
-    { title: 'Kulturkalender der Region', price: 15 }, { title: 'Improtheater-Workshop', price: 49 },
+    { title: 'Bildband: Die großen Bühnen der Welt', price: 35, q: 'Theater Bildband' }, { title: 'Improtheater-Workshop', price: 49 },
     { title: 'Karten für ein Klassik-Konzert', price: 65 }, { title: 'Buch: Theatergeschichte', price: 28 },
     { title: 'Museumsnacht-Tickets', price: 24 }, { title: 'Poetry-Slam-Abend', price: 19 },
   ],

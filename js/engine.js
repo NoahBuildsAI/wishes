@@ -41,14 +41,14 @@ const EXPERIENCES = [
   { title: 'Kanutour für zwei', price: 59, q: 'kanu', tags: ['Kajak & Kanu', 'Wassersport', 'Outdoor & Natur'] },
   { title: 'Pizzakurs', price: 59, q: 'pizzakurs', tags: ['Pizza backen', 'Italienisch kochen', 'Italien & Dolce Vita'] },
   { title: 'Sushi-Kurs', price: 79, q: 'sushi kurs', tags: ['Sushi', 'Asiatisch kochen', 'Japan'] },
-  { title: 'Ringe schmieden für Paare', price: 149, q: 'ringe schmieden', tags: ['Schmuck', 'Hochzeit & Verlobung', 'Leder & Schmuck selber machen'] },
+  { title: 'Ring-Schmiedekurs für zwei', price: 149, q: 'ringe schmieden', tags: ['Schmuck', 'Hochzeit & Verlobung', 'Leder & Schmuck selber machen'] },
   { title: 'Parfum-Workshop: eigenen Duft mischen', price: 89, q: 'parfum workshop', tags: ['Parfum & Düfte', 'Beauty & Kosmetik'] },
   { title: 'Fotoshooting für Paare', price: 99, q: 'fotoshooting paar', tags: ['Hochzeit & Verlobung', 'Fotografie'] },
   { title: 'Bogenschießen-Kurs', price: 49, q: 'bogenschießen', tags: ['Outdoor & Natur', 'Bushcraft', 'Sport'] },
   { title: 'Alpaka-Wanderung', price: 45, q: 'alpaka wanderung', tags: ['Wandern', 'Haustiere', 'Outdoor & Natur'] },
   { title: 'Floating-Erlebnis', price: 69, q: 'floating', tags: ['Wellness', 'Meditation & Achtsamkeit', 'Sauna & Spa'] },
   { title: 'Messer schmieden', price: 199, q: 'schmieden', tags: ['DIY & Handwerk', 'Kochen', 'Holzarbeiten', 'Werkstatt & Werkzeug'] },
-  { title: 'Hubschrauber-Rundflug', price: 199, q: 'hubschrauber rundflug', tags: ['Reisen', 'Technik', 'Drohnen'] },
+  { title: 'Hubschrauber-Rundflug', price: 199, q: 'hubschrauber rundflug', tags: ['Reisen', 'Drohnen', 'Städtereisen'] },
   { title: 'Survival-Training', price: 89, q: 'survival', tags: ['Bushcraft', 'Outdoor & Natur', 'Camping'] },
   { title: 'Graffiti-Workshop', price: 49, q: 'graffiti', tags: ['Graffiti & Street Art', 'Kunst'] },
   { title: 'Segway-Tour', price: 59, q: 'segway', tags: ['Städtereisen', 'Gadgets'] },
@@ -93,7 +93,7 @@ const CHEAP = {
 };
 
 const BOOK_RE = /(buch|roman|bildband|manga|comic|lektüre|ratgeber)/i;
-const NOT_BOOK_RE = /(fotobuch|buchstütze|buchständer|lesezeichen|tagebuch|skizzenbuch|notizbuch|buchlicht|hörbuch|gipfelbuch|fangbuch|gästebuch|lesebuch|hörbücher|buchumschlag|kochbuch-ständer)/i;
+const NOT_BOOK_RE = /(fotobuch|buchstütze|buchständer|lesezeichen|tagebuch|skizzenbuch|notizbuch|buchlicht|hörbuch|gipfelbuch|fangbuch|gästebuch|lesebuch|hörbücher|buchumschlag|buchweizen|buchhülle|buchclip|kombucha|buchduft)/i;
 const NOT_EXP_RE = /(set\b|-set|app|abo|pistole|roller|spinne|ball|online)/i;
 const EXPERIENCE_RE = /(kurs|workshop|tasting|tickets|eintrittskarte|konzertkarte|ballett-karten|führung|erlebnis|weinprobe|seminar|massage|10er-karte|reitstunde|probetraining|schnupper)/i;
 
@@ -314,6 +314,12 @@ const LINK_FIX = {
   'Blumen-Abo für einen Monat': ['amazon', 'Blumen Abo'],
   'Philosophie-Magazin im Abo': ['amazon', 'Philosophie Magazin'],
   'Finanz-Magazin im Abo': ['amazon', 'Finanzen Zeitschrift'],
+  'Tickets für ein Rockkonzert': ['eventim', 'Rock'],
+  'Tickets für ein Rap-Konzert': ['eventim', 'Rap'],
+  'Tickets für ein Schlagerkonzert': ['eventim', 'Schlager'],
+  'Konzertkarten für ein Streichquartett': ['eventim', 'Streichquartett'],
+  'Ticket für eine Comic-Convention': ['web', 'Comic Con Tickets'],
+  'Eintritt in die Eishalle': ['near', 'Eishalle'],
 };
 const enc = encodeURIComponent;
 const JS_URL = (q) => awin('jochenschweizer', 'https://www.jochen-schweizer.de/search?q=' + enc(q));
@@ -504,17 +510,30 @@ function suggest(opts) {
   cands.sort((a, b) => b._s - a._s);
 
   /* Abwechslung: begrenzte Anzahl Ideen pro Kategorie (bei wenigen Interessen mehr pro Interesse) */
-  const perLimit = interests.length <= 1 ? 4 : interests.length === 2 ? 3 : 2;
+  /* Gewählte Hobbys zuerst und reichlich (sie passen am besten); Ideen aus Ober-/Unterhobbys nur als Ergänzung */
+  const perLimit = interests.length <= 1 ? 12 : interests.length === 2 ? 6 : interests.length === 3 ? 4 : 3;
+  const famLimit = interests.length <= 2 ? 3 : 2;
+  /* Ober-/Unterhobbys insgesamt höchstens 6 Ideen, je Unterhobby 1 (wer „Sport“ mag, reitet nicht unbedingt) */
+  let famN = 0; const famOk = (c) => !c.fam || (famN < 6 && (c.fam > 0.5 ? (perCat[c.category] || 0) < 1 : (perCat[c.category] || 0) < famLimit));
   const out = []; const perCat = {};
   for (const c of cands) {
     if ((perCat[c.category] || 0) >= (c.category === 'Allrounder' ? 2 : c.relPick ? (interests.length ? 5 : 8) : c.agePick ? (interests.length ? 3 : ag === 'kid' ? 20 : 6) : perLimit)) continue;
+    if (!famOk(c)) continue;
+    if (c.fam) famN++;
     perCat[c.category] = (perCat[c.category] || 0) + 1;
     const l = linkFor(c);
     out.push(Object.assign(c, l));
     if (out.length >= o.count) break;
   }
   if (out.length < o.count) {
-    for (const c of cands) { if (out.includes(c)) continue; out.push(Object.assign(c, linkFor(c))); if (out.length >= o.count) break; }
+    /* Auffüllen – aber keine weiteren Ideen aus dem Ober-Hobby (Darts → allgemeiner Sportkram passt nicht) */
+    for (const c of cands) {
+      if (out.includes(c)) continue;
+      if (!famOk(c)) continue;
+      if (c.fam) famN++;
+      perCat[c.category] = (perCat[c.category] || 0) + 1;
+      out.push(Object.assign(c, linkFor(c))); if (out.length >= o.count) break;
+    }
   }
   return out;
 }
