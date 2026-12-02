@@ -441,12 +441,6 @@ footer.page .foot-band { margin-bottom: 0; padding-bottom: calc(28px + env(safe-
 .li-head.is-bare .gemoji { font-size: 24px; }
 .li-lens-note { display: flex; align-items: center; gap: 6px; margin: 12px 4px 0; font-size: .8125rem; color: var(--muted); }
 .li-lens-note svg { flex: none; width: 13px; height: 13px; }
-.li-chev, .occ-chev { flex: none; align-self: center; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--accent); }
-.li-chev svg, .occ-chev svg { transition: transform .15s; }
-.li-row.is-open .li-chev svg, .occ-h[aria-expanded="true"] .occ-chev svg { transform: rotate(90deg); }
-.occ-b .li-chev { background: var(--soft); }
-.li-head-p .li-chev { cursor: pointer; border: 0; padding: 0; font: inherit; }
-@media (prefers-reduced-motion: reduce) { .li-chev svg, .occ-chev svg { transition: none; } }
 .li-main-i { flex: none; padding: 0; }
 .li-ttl { border: 0; background: none; padding: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: 6px; }
 .li-shoplink { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--accent); text-decoration: none; padding: 6px 0; margin: -6px 0; }
