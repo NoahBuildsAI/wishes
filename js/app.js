@@ -409,7 +409,6 @@ const ICON_LINK = svgI('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1
 const ICON_NOTE = svgI('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>', 16);
 const ICON_CAL = svgI('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', 16);
 const ICON_PLUS_S = svgI('<path d="M12 5v14M5 12h14"/>', 16);
-const ICON_CHEV = svgI('<path d="M9 6l6 6-6 6"/>', 18);
 const ICON_OUT = svgI('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/>', 15);
 const ICON_TAG = svgI('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>', 16);
 const ST_ICON = { idee: svgI('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'), gekauft: ICON_CHECK, verschenkt: svgI('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/>') };
@@ -1417,8 +1416,8 @@ function listRow(l, i) {
     const srTxt = `<span class="sr-only"> (${esc(sr)})</span>`;
     /* Offen mit Produkt: der Shop-Link darf nicht in einem Button liegen, deshalb Kachel und Titel als eigene Knöpfe */
     return o && prod
-      ? `<div class="li-head li-head-p${bare}"><button type="button" class="li-main li-main-i" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${giftTile(i.title, i.hobby, i.status)}</button><span class="li-tx"><button type="button" class="li-ttl" data-act="li-open" data-i="${i.id}" aria-expanded="true"><strong class="li-title">${esc(i.title)}</strong>${srTxt}</button>${subHtml}</span><button type="button" class="li-chev" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${ICON_CHEV}</button></div>`
-      : `<div class="li-head${bare}"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.title, i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${subHtml}</span>${srTxt}${lens ? '' : `<span class="li-chev" aria-hidden="true">${ICON_CHEV}</span>`}</button>${lens ? `<a class="li-lens" href="${esc(shopUrl)}" target="_blank" rel="${ad ? 'sponsored noopener' : 'noopener nofollow'}" data-pick-l="${l.id}" data-pick-i="${i.id}" aria-label="${esc(i.title)} bei ${esc(shopName)} suchen${ad ? ' (Anzeige)' : ''}, öffnet neues Fenster"><span aria-hidden="true">Suchen</span>${ICON_OUT}</a>` : ''}</div>`;
+      ? `<div class="li-head li-head-p${bare}"><button type="button" class="li-main li-main-i" data-act="li-open" data-i="${i.id}" tabindex="-1" aria-hidden="true">${giftTile(i.title, i.hobby, i.status)}</button><span class="li-tx"><button type="button" class="li-ttl" data-act="li-open" data-i="${i.id}" aria-expanded="true"><strong class="li-title">${esc(i.title)}</strong>${srTxt}</button>${subHtml}</span></div>`
+      : `<div class="li-head${bare}"><button type="button" class="li-main" data-act="li-open" data-i="${i.id}" aria-expanded="${o}">${giftTile(i.title, i.hobby, i.status)}<span class="li-tx"><strong class="li-title">${esc(i.title)}</strong>${subHtml}</span>${srTxt}</button>${lens ? `<a class="li-lens" href="${esc(shopUrl)}" target="_blank" rel="${ad ? 'sponsored noopener' : 'noopener nofollow'}" data-pick-l="${l.id}" data-pick-i="${i.id}" aria-label="${esc(i.title)} bei ${esc(shopName)} suchen${ad ? ' (Anzeige)' : ''}, öffnet neues Fenster"><span aria-hidden="true">Suchen</span>${ICON_OUT}</a>` : ''}</div>`;
   })()}
     ${o ? `<div class="li-body">
     <div class="steps" role="group" aria-label="Status">${Object.keys(STATUS).map((st, n) => `<button type="button" class="step${n === k ? ' on' : n < k ? ' past' : ''}" aria-pressed="${n === k}" data-act="li-status" data-l="${l.id}" data-i="${i.id}" data-s="${st}"><span class="step-c">${ST_ICON[st]}</span>${STATUS[st]}</button>`).join('')}</div>
@@ -1458,7 +1457,7 @@ function occCard(l, x, items, loose, findHref) {
   return `<section class="occ${n || me ? '' : ' occ-empty'}">
     <button type="button" class="occ-h" data-act="occ-toggle" data-o="${x.o.id}" aria-expanded="${open}" aria-controls="occ-${x.o.id}">${dateTile(x)}
       <span class="occ-t"><strong>${esc(x.name)}</strong><span class="occ-sub">${sub}<span aria-hidden="true">·</span>${state}</span></span>
-      <span class="occ-chev" aria-hidden="true">${ICON_CHEV}</span></button>
+</button>
     <div class="occ-b" id="occ-${x.o.id}" ${open ? '' : 'hidden'}>
       ${x.budget ? `<div class="occ-bud"><span class="occ-bartxt">${spent} € von ${x.budget} €</span><div class="occ-bar${spent > x.budget ? ' over' : ''}" role="img" aria-label="${spent} von ${x.budget} € verplant"><i style="width:${pc}%"></i></div></div>` : ''}
       ${n ? `<ul class="li-list">${items.map((i) => listRow(l, i)).join('')}</ul>` : `<p class="small occ-none">${me ? 'Was wünschst du dir zu ' + esc(x.name) + '?' : 'Für ' + esc(x.name) + ' ist noch nichts dabei.'}${loose.length ? ' Nimm eine Idee von unten:' : ''}</p>`}
