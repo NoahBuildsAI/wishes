@@ -1178,7 +1178,7 @@ function homeRow(x, n, total, cnt) {
   const plain = x.all ? 'Allgemein' : self ? 'Meine Wunschliste' : p.name;
   if (sortMode) return `<li class="list-row sort-row" data-sort-id="${esc(x.id)}"><span class="sort-handle" aria-hidden="true">⠿</span>${av}<span class="grow"><strong>${name}</strong></span><button type="button" class="ic-btn ic-s" data-act="sort-move" data-id="${esc(x.id)}" data-d="-1" aria-label="${esc(plain)} nach oben"${n === 0 ? ' disabled' : ''}>↑</button><button type="button" class="ic-btn ic-s" data-act="sort-move" data-id="${esc(x.id)}" data-d="1" aria-label="${esc(plain)} nach unten"${n === total - 1 ? ' disabled' : ''}>↓</button></li>`;
   const nb = p && !upShown.has(p.id) ? nextBirthday(p) : null;
-  const right = nb ? `<span class="pill${self ? ' pill-lite' : ''}"><span class="sr-only">Geburtstag </span>${inDays(nb.days)}</span>` : '';
+  const right = nb ? `<span class="pill"><span class="sr-only">Geburtstag </span>${inDays(nb.days)}</span>` : '';
   return `<li><a class="list-row" href="#/menschen/${esc(x.id)}" data-sort-id="${esc(x.id)}">${av}<span class="grow"><strong>${name}</strong><span class="muted small">${sub}</span></span>${right}</a></li>`;
 }
 function setSort(on) { sortMode = on; render(true); }
